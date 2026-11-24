@@ -1,0 +1,31 @@
+{
+  "_comment": "Numbers shared by the Blender art scripts (art_source/blender) and the game. Units are Godot units; 1 Blender unit = 1 Godot unit.",
+  "camera": {"yaw_deg": 45.0, "pitch_deg": -35.0, "raid_pitch_deg": -32.0},
+  "board": {
+    "slot_spacing": 2.55,
+    "pad_top_y": 0.16,
+    "deck_top_y": 0.0,
+    "slab_margin": 1.0,
+    "slab_thickness": 1.8,
+    "pad_radius": 1.06,
+    "pad_inner_radius": 0.8,
+    "layouts": [[2, 3], [2, 4], [2, 5], [3, 4], [2, 7], [4, 4]]
+  },
+  "bomb": {
+    "factory_scale": 1.15,
+    "max_radius": 0.62,
+    "max_height": 1.6,
+    "max_height_milestone": 1.75,
+    "max_height_tier_100": 1.9,
+    "label_gap": 0.24
+  },
+  "budget": {
+    "bomb": {"triangles": 900, "body_surfaces": 3, "moving_parts": 3},
+    "milestone": {"triangles": 1200, "body_surfaces": 3, "moving_parts": 5, "draw_items": 6},
+    "tier_100": {"triangles": 1500, "body_surfaces": 3, "moving_parts": 8, "draw_items": 8},
+    "deck": {"triangles": 2500, "draw_items": 2},
+    "raid_target": {"triangles": 3000, "draw_items": 4},
+    "fx": {"flame": 48, "smoke": 40, "mushroom": 320, "blob_shadow": 36}
+  },
+  "raid": {"target_footprint": 6.0, "target_top_y": 0.0, "missile_scale": 2.0}
+}

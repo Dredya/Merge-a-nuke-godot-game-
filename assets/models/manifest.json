@@ -1,0 +1,865 @@
+{
+  "models": {
+    "base/deck_2x3": {
+      "file": "base/deck_2x3.glb",
+      "kind": "deck",
+      "triangles": 1500,
+      "draw_items": 2,
+      "size": [
+        7.22,
+        2.028,
+        9.77
+      ],
+      "bounds_min": [
+        -3.61,
+        -1.84,
+        -4.885
+      ],
+      "bounds_max": [
+        3.61,
+        0.188,
+        4.885
+      ],
+      "radius": 5.7274,
+      "cols": 2,
+      "rows": 3,
+      "slot_spacing": 2.55,
+      "pad_top_y": 0.16,
+      "slab": [
+        7.1,
+        1.84,
+        9.65
+      ],
+      "nodes": {
+        "Body": {
+          "triangles": 1500,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Slot0": [
+          -1.275,
+          0.16,
+          -2.55
+        ],
+        "Mk_Slot1": [
+          1.275,
+          0.16,
+          -2.55
+        ],
+        "Mk_Slot2": [
+          -1.275,
+          0.16,
+          0
+        ],
+        "Mk_Slot3": [
+          1.275,
+          0.16,
+          0
+        ],
+        "Mk_Slot4": [
+          -1.275,
+          0.16,
+          2.55
+        ],
+        "Mk_Slot5": [
+          1.275,
+          0.16,
+          2.55
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_001": {
+      "file": "bombs/bomb_001.glb",
+      "kind": "bomb",
+      "tier": 1,
+      "name": "Classic",
+      "triangles": 534,
+      "draw_items": 3,
+      "size": [
+        0.8795,
+        1.44,
+        0.8795
+      ],
+      "bounds_min": [
+        -0.4397,
+        0.0,
+        -0.4397
+      ],
+      "bounds_max": [
+        0.4397,
+        1.44,
+        0.4397
+      ],
+      "radius": 0.6003,
+      "height": 1.44,
+      "label_height": 1.68,
+      "shadow_radius": 0.56,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 534,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Metal",
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.76,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.68,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.06,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_004": {
+      "file": "bombs/bomb_004.glb",
+      "kind": "bomb",
+      "tier": 4,
+      "name": "Gold Missile",
+      "triangles": 616,
+      "draw_items": 3,
+      "size": [
+        0.8867,
+        1.58,
+        0.8867
+      ],
+      "bounds_min": [
+        -0.4434,
+        0.0,
+        -0.4434
+      ],
+      "bounds_max": [
+        0.4434,
+        1.58,
+        0.4434
+      ],
+      "radius": 0.6102,
+      "height": 1.58,
+      "label_height": 1.82,
+      "shadow_radius": 0.56,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 616,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.66,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.82,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_006": {
+      "file": "bombs/bomb_006.glb",
+      "kind": "bomb",
+      "tier": 6,
+      "name": "Neon Warhead",
+      "triangles": 830,
+      "draw_items": 4,
+      "size": [
+        1.0422,
+        1.58,
+        1.0422
+      ],
+      "bounds_min": [
+        -0.5211,
+        0.0,
+        -0.5211
+      ],
+      "bounds_max": [
+        0.5211,
+        1.58,
+        0.5211
+      ],
+      "radius": 0.603,
+      "height": 1.58,
+      "label_height": 1.82,
+      "shadow_radius": 0.58,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 654,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        },
+        "Spin_Halo": {
+          "triangles": 176,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.66,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.82,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.02,
+          0
+        ]
+      },
+      "moving_parts": [
+        {
+          "node": "Spin_Halo",
+          "kind": "spin",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "speed": 1.4,
+          "pivot": [
+            0,
+            0.62,
+            0
+          ]
+        }
+      ]
+    },
+    "bombs/bomb_020": {
+      "file": "bombs/bomb_020.glb",
+      "kind": "bomb",
+      "tier": 20,
+      "name": "524K",
+      "family": "two_stage",
+      "step": 0,
+      "triangles": 456,
+      "draw_items": 3,
+      "size": [
+        0.6038,
+        1.1256,
+        0.6038
+      ],
+      "bounds_min": [
+        -0.3019,
+        0.0,
+        -0.3019
+      ],
+      "bounds_max": [
+        0.3019,
+        1.1256,
+        0.3019
+      ],
+      "radius": 0.4118,
+      "height": 1.1256,
+      "label_height": 1.3656,
+      "shadow_radius": 0.44,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 456,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.5208,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.3656,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.0252,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_021": {
+      "file": "bombs/bomb_021.glb",
+      "kind": "bomb",
+      "tier": 21,
+      "name": "1.05M",
+      "family": "two_stage",
+      "step": 1,
+      "triangles": 504,
+      "draw_items": 3,
+      "size": [
+        0.7387,
+        1.3432,
+        0.7387
+      ],
+      "bounds_min": [
+        -0.3693,
+        0.0,
+        -0.3693
+      ],
+      "bounds_max": [
+        0.3693,
+        1.3432,
+        0.3693
+      ],
+      "radius": 0.5062,
+      "height": 1.3432,
+      "label_height": 1.5832,
+      "shadow_radius": 0.47,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 504,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.5704,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.5832,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.0276,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_022": {
+      "file": "bombs/bomb_022.glb",
+      "kind": "bomb",
+      "tier": 22,
+      "name": "2.1M",
+      "family": "two_stage",
+      "step": 2,
+      "triangles": 552,
+      "draw_items": 3,
+      "size": [
+        0.8832,
+        1.4308,
+        0.8832
+      ],
+      "bounds_min": [
+        -0.4416,
+        0.0,
+        -0.4416
+      ],
+      "bounds_max": [
+        0.4416,
+        1.4308,
+        0.4416
+      ],
+      "radius": 0.6078,
+      "height": 1.4308,
+      "label_height": 1.6708,
+      "shadow_radius": 0.5,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 552,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.6076,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.6708,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.0294,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_023": {
+      "file": "bombs/bomb_023.glb",
+      "kind": "bomb",
+      "tier": 23,
+      "name": "4.19M",
+      "family": "two_stage",
+      "step": 3,
+      "triangles": 624,
+      "draw_items": 3,
+      "size": [
+        0.8849,
+        1.46,
+        0.8849
+      ],
+      "bounds_min": [
+        -0.4425,
+        0.0,
+        -0.4425
+      ],
+      "bounds_max": [
+        0.4425,
+        1.46,
+        0.4425
+      ],
+      "radius": 0.6002,
+      "height": 1.46,
+      "label_height": 1.7,
+      "shadow_radius": 0.53,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 624,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.62,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.7,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_024": {
+      "file": "bombs/bomb_024.glb",
+      "kind": "bomb",
+      "tier": 24,
+      "name": "8.39M",
+      "family": "two_stage",
+      "step": 4,
+      "triangles": 834,
+      "draw_items": 3,
+      "size": [
+        0.9104,
+        1.59,
+        0.9104
+      ],
+      "bounds_min": [
+        -0.4552,
+        0.0,
+        -0.4552
+      ],
+      "bounds_max": [
+        0.4552,
+        1.59,
+        0.4552
+      ],
+      "radius": 0.6152,
+      "height": 1.59,
+      "label_height": 1.83,
+      "shadow_radius": 0.56,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 834,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.6572,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.83,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.0318,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "bombs/bomb_025": {
+      "file": "bombs/bomb_025.glb",
+      "kind": "milestone",
+      "tier": 25,
+      "name": "Hyper",
+      "milestone": true,
+      "triangles": 730,
+      "draw_items": 5,
+      "size": [
+        0.8977,
+        1.745,
+        0.8867
+      ],
+      "bounds_min": [
+        -0.4434,
+        0.0,
+        -0.4434
+      ],
+      "bounds_max": [
+        0.4544,
+        1.745,
+        0.4434
+      ],
+      "radius": 0.6102,
+      "height": 1.745,
+      "label_height": 1.985,
+      "shadow_radius": 0.6,
+      "hover": 0.0,
+      "nodes": {
+        "Body": {
+          "triangles": 494,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow",
+            "MN_Metal"
+          ]
+        },
+        "Pulse_Core": {
+          "triangles": 36,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        },
+        "Spin_Halo": {
+          "triangles": 200,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.8,
+          0
+        ],
+        "Mk_Label": [
+          0,
+          1.985,
+          0
+        ],
+        "Mk_Nozzle": [
+          0,
+          0.03,
+          0
+        ]
+      },
+      "moving_parts": [
+        {
+          "node": "Pulse_Core",
+          "kind": "pulse",
+          "pivot": [
+            0.10607,
+            1.4,
+            0.10607
+          ]
+        },
+        {
+          "node": "Spin_Halo",
+          "kind": "spin",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "speed": -1.1,
+          "pivot": [
+            0,
+            0.86,
+            0
+          ]
+        }
+      ]
+    },
+    "fx/blob_shadow": {
+      "file": "fx/blob_shadow.glb",
+      "kind": "fx",
+      "triangles": 36,
+      "draw_items": 1,
+      "size": [
+        2.0,
+        0.0,
+        2.0
+      ],
+      "bounds_min": [
+        -1.0,
+        0.0,
+        -1.0
+      ],
+      "bounds_max": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "radius": 1.0,
+      "nodes": {
+        "Body": {
+          "triangles": 36,
+          "surfaces": [
+            "MN_Shadow"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "fx/flame": {
+      "file": "fx/flame.glb",
+      "kind": "fx",
+      "triangles": 48,
+      "draw_items": 1,
+      "size": [
+        0.2772,
+        0.72,
+        0.2772
+      ],
+      "bounds_min": [
+        -0.1386,
+        -0.72,
+        -0.1386
+      ],
+      "bounds_max": [
+        0.1386,
+        0.0,
+        0.1386
+      ],
+      "radius": 0.15,
+      "length": 0.72,
+      "nodes": {
+        "Body": {
+          "triangles": 48,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "fx/mushroom": {
+      "file": "fx/mushroom.glb",
+      "kind": "fx",
+      "triangles": 300,
+      "draw_items": 1,
+      "size": [
+        2.3684,
+        3.14,
+        2.5916
+      ],
+      "bounds_min": [
+        -1.1842,
+        0.0,
+        -1.2958
+      ],
+      "bounds_max": [
+        1.1842,
+        3.14,
+        1.2958
+      ],
+      "radius": 1.2958,
+      "nodes": {
+        "Body": {
+          "triangles": 300,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          2.4,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "fx/smoke": {
+      "file": "fx/smoke.glb",
+      "kind": "fx",
+      "triangles": 36,
+      "draw_items": 1,
+      "size": [
+        0.9466,
+        0.9,
+        0.9466
+      ],
+      "bounds_min": [
+        -0.4492,
+        -0.45,
+        -0.483
+      ],
+      "bounds_max": [
+        0.4975,
+        0.45,
+        0.4636
+      ],
+      "radius": 0.525,
+      "nodes": {
+        "Body": {
+          "triangles": 36,
+          "surfaces": [
+            "MN_Paint"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "raid/target_village": {
+      "file": "raid/target_village.glb",
+      "kind": "raid_target",
+      "triangles": 2124,
+      "draw_items": 3,
+      "size": [
+        6.0,
+        2.6329,
+        6.0
+      ],
+      "bounds_min": [
+        -3.0,
+        -0.52,
+        -3.0
+      ],
+      "bounds_max": [
+        3.0,
+        2.1129,
+        3.0
+      ],
+      "radius": 4.2004,
+      "target_index": 0,
+      "footprint": 6.0,
+      "ground_y": 0.06,
+      "nodes": {
+        "Body": {
+          "triangles": 1748,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        },
+        "Spin_Blades": {
+          "triangles": 376,
+          "surfaces": [
+            "MN_Paint"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.06,
+          0
+        ]
+      },
+      "moving_parts": [
+        {
+          "node": "Spin_Blades",
+          "kind": "spin",
+          "axis": [
+            -0.7071,
+            0.0,
+            -0.7071
+          ],
+          "speed": 0.9,
+          "pivot": [
+            -1.4823,
+            1.18,
+            -1.4823
+          ]
+        }
+      ]
+    }
+  },
+  "about": "Generated by art_source/blender/build_assets.py. Do not edit by hand. Units are Godot units, Y up; positions are relative to the model origin.",
+  "version": 1,
+  "materials": [
+    "MN_Paint",
+    "MN_Metal",
+    "MN_Glow",
+    "MN_Glass",
+    "MN_Shadow"
+  ],
+  "color_attribute": "COLOR_0 holds sRGB-encoded colours (not linear as glTF says): every game material must set vertex_color_use_as_albedo and vertex_color_is_srgb. MN_Shadow also uses the alpha.",
+  "moving_part_rules": {
+    "Spin_": "rotate about 'axis' (model space, Godot axes) at 'speed' radians per second",
+    "Pulse_": "scale pulses by 7 percent about the node's own origin",
+    "Hue_": "gets its own glow material and shifts hue"
+  }
+}

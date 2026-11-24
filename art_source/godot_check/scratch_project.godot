@@ -1,0 +1,31 @@
+; Scratch project: checks how Godot 4.7 imports the Merge-a-Nuke GLB files.
+; Not part of the game. Copy this file as "project.godot" into a folder OUTSIDE the game
+; project, together with check_import.gd, capture.gd, a copy of assets/models (without its
+; .gdignore) and dev/swatch.glb from make_swatch.py. Never run Godot on it inside the game folder.
+
+config_version=5
+
+[application]
+
+config/name="mn glb check"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+
+window/size/viewport_width=540
+window/size/viewport_height=960
+
+[importer_defaults]
+
+scene={
+"meshes/generate_lods": false,
+"meshes/create_shadow_meshes": false,
+"meshes/ensure_tangents": false,
+"meshes/light_baking": 0,
+"animation/import": false
+}
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"
