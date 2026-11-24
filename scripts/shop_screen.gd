@@ -10,6 +10,7 @@ var _daily_day_label: Label
 var _daily_amount_label: Label
 var _daily_button: Button
 var _missions_box: VBoxContainer
+var _mission_rows: Dictionary = {}  # mission id -> [progress Label, claim Button]
 var _iap_amount_labels: Dictionary = {}
 var _iap_button_labels: Dictionary = {}
 
@@ -17,7 +18,7 @@ var _iap_button_labels: Dictionary = {}
 func _ready() -> void:
 	_build_ui()
 	GameState.cash_changed.connect(func(_cash): _update_states())
-	MissionManager.mission_progress_changed.connect(func(_id, _progress): _refresh_missions())
+	MissionManager.mission_progress_changed.connect(_on_mission_progress)
 	IAPService.purchase_completed.connect(_on_iap_completed)
 	Economy.income_granted.connect(func(_amount): _refresh_iap())
 	_refresh_all()
@@ -224,6 +225,7 @@ func _refresh_missions() -> void:
 		return
 	for child in _missions_box.get_children():
 		child.queue_free()
+	_mission_rows.clear()
 	var missions := MissionManager.get_missions()
 	if missions.is_empty():
 		var empty := Label.new()
@@ -235,9 +237,6 @@ func _refresh_missions() -> void:
 		if not (mission is Dictionary):
 			continue
 		var id := str(mission.get("id", ""))
-		var target := int(mission.get("target", 1))
-		var progress := int(GameState.mission_progress.get(id, 0))
-		var claimed := bool(GameState.mission_claimed.get(id, false))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		_missions_box.add_child(row)
@@ -252,34 +251,48 @@ func _refresh_missions() -> void:
 		name_label.theme_type_variation = &"WhiteLabel"
 		info.add_child(name_label)
 		var progress_label := Label.new()
-		progress_label.text = "%d / %d  •  reward $%s" % [
-			progress, target, Economy.format_number(MissionManager.get_reward(mission))
-		]
 		progress_label.theme_type_variation = &"MutedLabel"
 		info.add_child(progress_label)
 		var claim := Button.new()
 		claim.theme_type_variation = &"GreenButton"
 		claim.custom_minimum_size = Vector2(160, 64)
 		claim.add_theme_font_size_override("font_size", 24)
-		claim.text = "CLAIMED" if claimed else "CLAIM"
-		claim.disabled = claimed or progress < target
 		claim.pressed.connect(_on_claim_mission.bind(id))
 		row.add_child(claim)
+		_mission_rows[id] = [progress_label, claim]
+		_set_mission_row(mission)
+
+
+func _on_mission_progress(id: String, _progress: int) -> void:
+	for mission in MissionManager.get_missions():
+		if mission is Dictionary and str(mission.get("id", "")) == id and _mission_rows.has(id):
+			_set_mission_row(mission)
+
+
+func _set_mission_row(mission: Dictionary) -> void:
+	var id := str(mission.get("id", ""))
+	var row: Array = _mission_rows[id]
+	var target := int(mission.get("target", 1))
+	var progress := int(GameState.mission_progress.get(id, 0))
+	var claimed := bool(GameState.mission_claimed.get(id, false))
+	(row[0] as Label).text = "%d / %d  •  reward $%s" % [
+		progress, target, Economy.format_number(MissionManager.get_reward(mission))
+	]
+	var claim := row[1] as Button
+	claim.text = "CLAIMED" if claimed else "CLAIM"
+	claim.disabled = claimed or progress < target
 
 
 func _on_claim_daily() -> void:
 	if GameState.daily_claimed_date == Time.get_date_string_from_system():
 		return
 	DailyRewardManager.claim()
-	GameState.cash_changed.emit(GameState.cash)
 	_refresh_daily()
 	_update_states()
 
 
 func _on_claim_mission(id: String) -> void:
-	if MissionManager.claim(id):
-		GameState.cash_changed.emit(GameState.cash)
-		_update_states()
+	MissionManager.claim(id)
 	_refresh_missions()
 
 
@@ -291,5 +304,4 @@ func _on_iap_completed(product_id: String) -> void:
 	var reward := IAPService.get_reward(product_id)
 	if reward > 0.0:
 		GameState.add_cash(reward)
-		GameState.cash_changed.emit(GameState.cash)
 	_update_states()

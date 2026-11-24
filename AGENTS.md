@@ -174,7 +174,9 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   rerun it rather than hand-editing the serialized theme.
 - Triangle budget is measured with `tools/count_tris.gd`; current total is 30,366 triangles
   across all 100 tiers, with the worst bomb at 356 triangles. Only 12 bombs are on the board.
-- Graphics quality Low disables environment glow, bomb/merge/raid particles and blob shadows.
+- Graphics quality Low disables environment glow, bomb/merge/raid particles and blob shadows,
+  and renders 3D at 0.75 scale. Both 3D SubViewports render at the screen's pixel size
+  (`scaling_3d_scale`), not the 1080-wide layout size.
   Settings are persisted in `user://settings.cfg`, separately from game progress.
 - `SaveManager` loads the newest valid file: `save.json`, or `save.json.bak` when the
   primary is missing or corrupt.

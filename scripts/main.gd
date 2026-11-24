@@ -3,11 +3,11 @@ extends Control
 ## Main shell: safe area, screen switcher and the five-button bottom nav.
 
 const SCREENS := {
-	"base": "res://scenes/base_screen.tscn",
-	"shop": "res://scenes/shop_screen.tscn",
-	"raid": "res://scenes/raid_screen.tscn",
-	"upgrades": "res://scenes/upgrades_screen.tscn",
-	"settings": "res://scenes/settings_screen.tscn",
+	"base": preload("res://scenes/base_screen.tscn"),
+	"shop": preload("res://scenes/shop_screen.tscn"),
+	"raid": preload("res://scenes/raid_screen.tscn"),
+	"upgrades": preload("res://scenes/upgrades_screen.tscn"),
+	"settings": preload("res://scenes/settings_screen.tscn"),
 }
 const C_LIME := Color("#B6F23C")
 const C_MUTED := Color("#B8C2D8")
@@ -158,10 +158,7 @@ func show_screen(screen_name: String) -> void:
 	if _current_screen != null:
 		_current_screen.queue_free()
 		_current_screen = null
-	var packed: PackedScene = load(SCREENS[screen_name])
-	if packed == null:
-		return
-	_current_screen = packed.instantiate() as Control
+	_current_screen = (SCREENS[screen_name] as PackedScene).instantiate() as Control
 	screen_container.add_child(_current_screen)
 	_current_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_current_name = screen_name

@@ -106,19 +106,10 @@ func save() -> void:
 		_last_save_time = Time.get_unix_time_from_system()
 		return
 	check.close()
-	# Keep a backup of the previous save before promoting.
+	# The previous save becomes the backup (a rename, not a copy), then tmp is
+	# promoted. load_save() falls back to .bak if a crash lands in between.
 	if FileAccess.file_exists(save_path):
-		# Copy current save to .bak (best-effort).
-		var old_file := FileAccess.open(save_path, FileAccess.READ)
-		if old_file != null:
-			var old_text := old_file.get_as_text()
-			old_file.close()
-			var bak := FileAccess.open(bak_path, FileAccess.WRITE)
-			if bak != null:
-				bak.store_string(old_text)
-				bak.close()
-		# Promote tmp -> save. Remove destination first (some platforms require it).
-		DirAccess.remove_absolute(save_path)
+		DirAccess.rename_absolute(save_path, bak_path)
 	var err := DirAccess.rename_absolute(tmp_path, save_path)
 	if err != OK:
 		push_error("Failed to rename save file: %d" % err)

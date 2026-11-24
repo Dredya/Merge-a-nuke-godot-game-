@@ -574,8 +574,10 @@ func fit_camera(viewport_size: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	if _shake_time <= 0.0:
+		return
+	_shake_time -= delta
 	if _shake_time > 0.0:
-		_shake_time -= delta
 		camera.h_offset = _rng.randf_range(-0.16, 0.16)
 		camera.v_offset = _rng.randf_range(-0.16, 0.16)
 	else:

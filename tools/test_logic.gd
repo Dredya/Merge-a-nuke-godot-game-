@@ -15,6 +15,7 @@ func _ready() -> void:
 	_test_numbers()
 	_test_offline()
 	_test_prestige()
+	_test_revenge()
 	if _failures == 0:
 		print("LOGIC TEST: PASS")
 		get_tree().quit(0)
@@ -111,6 +112,21 @@ func _test_prestige() -> void:
 	GameState.slots[0] = 0
 	GameState.prestige_level = 0
 	Economy._recompute_multipliers()
+
+
+func _test_revenge() -> void:
+	for i in range(8):
+		RaidService.targets.append({"id": "rev_t%d" % i, "name": "R", "cash": 100.0, "locked": false, "cooldown_until": 0.0, "is_revenge": true})
+	RaidService.targets.append({"id": "rev_empty", "name": "R", "cash": 0.0, "locked": false, "cooldown_until": 0.0, "is_revenge": true})
+	RaidService._on_refresh()
+	var revenge := 0
+	var emptied := false
+	for target in RaidService.targets:
+		if bool(target.get("is_revenge", false)):
+			revenge += 1
+			emptied = emptied or float(target.get("cash", 0.0)) < 1.0
+	_check(revenge == RaidService.MAX_REVENGE_TARGETS and not emptied, "raid: refresh keeps the last 5 revenge targets that still hold loot")
+	_check(GameState.get_tier(1).tier == 1 and GameState.get_tier(100).tier == 100 and GameState.get_tier(0) == null, "tiers: index lookup returns the right tier")
 
 
 func _check(condition: bool, label: String) -> void:

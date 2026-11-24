@@ -75,13 +75,15 @@ func _load_tiers() -> void:
 		t.income_per_sec = float(entry.get("income_per_sec", 0.0))
 		t.build_id = str(entry.get("build_id", "classic"))
 		tiers.append(t)
+	tiers.sort_custom(func(a: NukeTierScript, b: NukeTierScript) -> bool: return a.tier < b.tier)
 
 
 func get_tier(tier_number: int) -> NukeTierScript:
-	for t in tiers:
-		if t.tier == tier_number:
-			return t
-	return null
+	# Index lookup (called per slot several times a second); null if the data has gaps.
+	if tier_number < 1 or tier_number > tiers.size():
+		return null
+	var t := tiers[tier_number - 1]
+	return t if t.tier == tier_number else null
 
 
 func add_cash(amount: float) -> void:

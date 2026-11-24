@@ -260,5 +260,5 @@ func _on_prestige_confirmed() -> void:
 
 
 func _on_buy(id: String) -> void:
+	# A successful buy emits upgrade_purchased, which already calls _refresh().
 	Economy.buy_upgrade(id)
-	_refresh()

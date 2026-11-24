@@ -74,6 +74,7 @@ var _daily_popup_shown: bool = false
 var _milestone_tween: Tween
 var _awaiting_rewarded: bool = false
 var _x2_text: String = ""
+var _lock_state: int = -1  # 0 locked, 1 cooldown, 2 open; -1 forces the first apply
 
 const TUTORIAL_STEPS := [
 	"A free bomb arrives every few seconds. Wait for two of the same tier.",
@@ -200,6 +201,10 @@ func _sync_viewport_size() -> void:
 	var target := Vector2i(maxi(2, int(area.x)), maxi(2, int(area.y)))
 	if sub_viewport.size != target:
 		sub_viewport.size = target
+	# Layout units are 1080 wide (canvas_items stretch); render 3D at real screen pixels.
+	sub_viewport.scaling_3d_scale = clampf(
+		float(DisplayServer.window_get_size().x) / get_viewport().get_visible_rect().size.x, 0.5, 1.0
+	) * (0.75 if _low_quality else 1.0)
 	if world != null and world.has_method("fit_camera"):
 		world.call("fit_camera", target)
 
@@ -922,28 +927,24 @@ func _update_hud() -> void:
 	income_label.text = "+$" + Economy.format_number(income) + " / sec"
 
 	var now := Time.get_unix_time_from_system()
-	if now < GameState.lock_until:
-		locked_label.text = "BASE LOCKED"
-		locked_label.add_theme_color_override("font_color", Color("#6FA0FF"))
+	var lock_state := 0 if now < GameState.lock_until else (1 if now < GameState.lock_cooldown_until else 2)
+	if lock_state != _lock_state:
+		# Theme overrides re-shape the label, so apply them only when the state changes.
+		_lock_state = lock_state
+		var lock_color := Color("#6FA0FF") if lock_state == 0 else Color("#B8C2D8")
+		locked_label.text = "BASE LOCKED" if lock_state == 0 else "BASE OPEN"
+		locked_label.add_theme_color_override("font_color", lock_color)
+		lock_timer_label.add_theme_color_override("font_color", lock_color)
+		lock_button.visible = lock_state != 0
+		lock_button.text = "COOLDOWN" if lock_state == 1 else "LOCK $%d" % int(LOCK_COST)
+	if lock_state == 0:
 		lock_timer_label.text = _format_time(GameState.lock_until - now)
-		lock_timer_label.add_theme_color_override("font_color", Color("#6FA0FF"))
-		lock_button.visible = false
-	elif now < GameState.lock_cooldown_until:
-		locked_label.text = "BASE OPEN"
-		locked_label.add_theme_color_override("font_color", Color("#B8C2D8"))
+	elif lock_state == 1:
 		lock_timer_label.text = "READY " + _format_time(GameState.lock_cooldown_until - now)
-		lock_timer_label.add_theme_color_override("font_color", Color("#B8C2D8"))
-		lock_button.visible = true
 		lock_button.disabled = true
-		lock_button.text = "COOLDOWN"
 	else:
-		locked_label.text = "BASE OPEN"
-		locked_label.add_theme_color_override("font_color", Color("#B8C2D8"))
 		lock_timer_label.text = "NO SHIELD"
-		lock_timer_label.add_theme_color_override("font_color", Color("#B8C2D8"))
-		lock_button.visible = true
 		lock_button.disabled = GameState.cash < LOCK_COST
-		lock_button.text = "LOCK $%d" % int(LOCK_COST)
 
 	if offline_popup.visible:
 		# x2 needs a completed rewarded ad; until one is loaded the button says so.
@@ -1123,8 +1124,6 @@ func _claim_offline(multiplier: int) -> void:
 	SaveManager.pending_offline = 0.0
 	SaveManager.pending_offline_seconds = 0.0
 	SaveManager.save()
-	GameState.cash_changed.emit(GameState.cash)
-	_update_hud()
 	AudioManager.play_sfx("claim")
 	_check_pending_popups()
 
@@ -1167,8 +1166,6 @@ func _show_daily(day: int, amount: float) -> void:
 func _on_claim_daily() -> void:
 	DailyRewardManager.claim()
 	daily_popup.visible = false
-	GameState.cash_changed.emit(GameState.cash)
-	_update_hud()
 
 
 # --- Auto spawn -------------------------------------------------------------

@@ -50,6 +50,9 @@ var slots_root: Node3D
 var highlight: MeshInstance3D
 var _props: Node3D = null
 var _sell_bin_root: Node3D = null
+var _sell_lit: bool = false
+## One overlay for the highlight: the bin's own materials come from the shared LowPoly cache.
+var _sell_glow := LowPoly.material_unique(Color("#FFC83D"), Color("#FFC83D"), 2.0, true, 0.35)
 var _clouds: Array[Dictionary] = []
 var _time: float = 0.0
 
@@ -301,6 +304,7 @@ func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
 	var label_mat := LowPoly.material(C_SIGN, 0.0, 0.4, C_SIGN, 0.0 if low_quality else 1.2)
 	var pos := Vector3(6.0, GROUND_TOP_Y, hz + 3.6)
 	_sell_bin_root = Node3D.new()
+	_sell_lit = false
 	_sell_bin_root.name = "SellBin"
 	_sell_bin_root.position = pos
 	root.add_child(_sell_bin_root)
@@ -820,21 +824,14 @@ func sell_zone_center() -> Vector3:
 
 
 func set_sell_highlight(active: bool) -> void:
-	if _sell_bin_root == null or not is_instance_valid(_sell_bin_root):
+	# Called on every drag motion; only act when the state changes.
+	if active == _sell_lit or _sell_bin_root == null or not is_instance_valid(_sell_bin_root):
 		return
-	var target_scale := Vector3.ONE * (1.18 if active else 1.0)
-	_sell_bin_root.scale = target_scale
+	_sell_lit = active
+	_sell_bin_root.scale = Vector3.ONE * (1.18 if active else 1.0)
 	for child in _sell_bin_root.get_children():
 		if child is MeshInstance3D:
-			var mi := child as MeshInstance3D
-			if mi.material_override is StandardMaterial3D:
-				var mat := mi.material_override as StandardMaterial3D
-				if active:
-					mat.emission_enabled = true
-					mat.emission = Color("#FFC83D")
-					mat.emission_energy_multiplier = 2.0
-				else:
-					mat.emission_enabled = false
+			(child as MeshInstance3D).material_overlay = _sell_glow if active else null
 
 
 func show_slot_highlight(index: int) -> void:

@@ -9,6 +9,7 @@ signal player_raided(amount: float)
 const REFRESH_INTERVAL := 120.0
 const AI_RAID_INTERVAL := 60.0
 const STEAL_FRACTION := 0.2
+const MAX_REVENGE_TARGETS := 5
 const AI_NAMES := [
 	"Cinder Keep", "Neon Vault", "Rustbucket", "Mega Mine", "Sky Fort",
 	"Boom Bunker", "Toxic Depot", "Iron Yard", "Glow Peak", "Nuke Nest",
@@ -43,14 +44,13 @@ func refresh() -> void:
 
 
 func _on_refresh() -> void:
-	# Keep revenge targets, regenerate the rest.
+	# Keep the last few revenge targets that still hold loot; regenerate the rest.
 	var revenge: Array = []
 	for t in targets:
-		if t is Dictionary and bool(t.get("is_revenge", false)):
+		if t is Dictionary and bool(t.get("is_revenge", false)) and float(t.get("cash", 0.0)) >= 1.0:
 			revenge.append(t)
 	_generate_targets()
-	for r in revenge:
-		targets.append(r)
+	targets.append_array(revenge.slice(-MAX_REVENGE_TARGETS))
 	targets_refreshed.emit()
 
 
@@ -87,7 +87,8 @@ func _on_ai_raid_tick() -> void:
 	GameState.cash -= stolen
 	GameState.cash_changed.emit(GameState.cash)
 	targets.append({
-		"id": "rev_%d" % targets.size(),
+		# Unique id: raids deduct loot and set cooldowns by id.
+		"id": "rev_%d" % Time.get_ticks_usec(),
 		"name": "Revenge Base",
 		"cash": stolen * 2.0,
 		"locked": false,

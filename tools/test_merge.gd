@@ -104,6 +104,15 @@ func _run() -> void:
 	_check((_base.get("slot_bombs") as Array)[0] == null, "sell: bomb visual removed")
 	_check(GameState.cash >= 240.0, "sell: cash granted")
 	_check(int(_base.get("_selected_slot")) == -1, "sell: selection cleared")
+	# The sell-bin highlight must not edit the bin's shared, cached materials.
+	var world := _base.get("world") as BaseWorld
+	var mark := world.find_child("SellMark", true, false) as MeshInstance3D
+	world.set_sell_highlight(true)
+	world.set_sell_highlight(false)
+	_check(
+		mark != null and (mark.material_override as StandardMaterial3D).emission_enabled and mark.material_overlay == null,
+		"sell bin: highlight leaves the $ mark's own glow on"
+	)
 
 	# 7. Lock button spends cash and starts the shield countdown.
 	GameState.cash = 1000.0

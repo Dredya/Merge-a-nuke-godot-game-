@@ -80,6 +80,10 @@ func _sync_viewport_size() -> void:
 	var target := Vector2i(maxi(2, int(area.x)), maxi(2, int(area.y)))
 	if sub_viewport.size != target:
 		sub_viewport.size = target
+	# Layout units are 1080 wide (canvas_items stretch); render 3D at real screen pixels.
+	sub_viewport.scaling_3d_scale = clampf(
+		float(DisplayServer.window_get_size().x) / get_viewport().get_visible_rect().size.x, 0.5, 1.0
+	) * (0.75 if AudioManager.is_low_quality() else 1.0)
 	if world != null and world.has_method("fit_camera"):
 		world.call("fit_camera", target)
 
@@ -253,9 +257,10 @@ func _update_cooldowns() -> void:
 			continue
 		var remaining := float(target.get("cooldown_until", 0.0)) - now
 		if remaining <= 0.0:
-			button.disabled = false
-			button.theme_type_variation = &"GreenButton" if bool(entry["revenge"]) else &"OrangeButton"
-			button.text = "REVENGE" if bool(entry["revenge"]) else "LAUNCH"
+			if button.disabled:
+				button.disabled = false
+				button.theme_type_variation = &"GreenButton" if bool(entry["revenge"]) else &"OrangeButton"
+				button.text = "REVENGE" if bool(entry["revenge"]) else "LAUNCH"
 		else:
 			button.disabled = true
 			button.text = "WAIT %ds" % int(ceil(remaining))
