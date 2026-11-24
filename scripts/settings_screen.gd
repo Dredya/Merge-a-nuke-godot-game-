@@ -89,14 +89,7 @@ func _on_reset_pressed() -> void:
 
 
 func _on_reset_confirmed() -> void:
-	var dir := DirAccess.open("user://")
-	if dir != null:
-		if dir.file_exists("save.json"):
-			dir.remove("save.json")
-		if dir.file_exists("save.json.tmp"):
-			dir.remove("save.json.tmp")
-		if dir.file_exists("save.json.bak"):
-			dir.remove("save.json.bak")
+	SaveManager.delete_save_files()
 	GameState.cash = 0.0
 	# A fresh player starts on the base 2x3 board; grid upgrades are bought again.
 	GameState.slot_count = GameState.BASE_SLOTS

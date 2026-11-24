@@ -2,17 +2,41 @@ extends Node
 
 ## Autoload: versioned JSON save/load with atomic writes and offline earnings.
 
-const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 1
 const MIN_OFFLINE_SECONDS := 60.0
 
 signal offline_earnings_ready(amount: float)
 
+var save_path := "user://save.json"
+## Read by AudioManager and AdService; lives here so test runs redirect it too.
+var settings_path := "user://settings.cfg"
 var pending_offline: float = 0.0
 var pending_offline_seconds: float = 0.0
 var _last_save_time: float = 0.0
 var _autosave_accum: float = 0.0
 const AUTOSAVE_INTERVAL := 15.0
+
+
+func _init() -> void:
+	# Automated runs (every headless run, and any scene or script under tools/)
+	# get throwaway files, so tests can never read or overwrite the player's save
+	# or settings. Engine flags such as --quit-after are not in get_cmdline_args().
+	var automated := DisplayServer.get_name() == "headless"
+	for arg in OS.get_cmdline_args():
+		if arg.replace("\\", "/").trim_prefix("res://").begins_with("tools/"):
+			automated = true
+	if automated:
+		save_path = "user://test_save.json"
+		settings_path = "user://test_settings.cfg"
+		delete_save_files()
+		if FileAccess.file_exists(settings_path):
+			DirAccess.remove_absolute(settings_path)
+
+
+func delete_save_files() -> void:
+	for path: String in [save_path, save_path + ".tmp", save_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 
 func _ready() -> void:
@@ -58,7 +82,8 @@ func save() -> void:
 	}
 	var json_text := JSON.stringify(data)
 	# Write to a temp file first, verify it, then atomically promote it.
-	var tmp_path := "user://save.json.tmp"
+	var tmp_path := save_path + ".tmp"
+	var bak_path := save_path + ".bak"
 	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
 	if f == null:
 		push_error("Failed to open temp save file")
@@ -79,33 +104,30 @@ func save() -> void:
 		return
 	check.close()
 	# Keep a backup of the previous save before promoting.
-	var dir := DirAccess.open("user://")
-	if dir != null:
-		if dir.file_exists("save.json"):
-			# Copy current save to .bak (best-effort).
-			var old_file := FileAccess.open("user://save.json", FileAccess.READ)
-			if old_file != null:
-				var old_text := old_file.get_as_text()
-				old_file.close()
-				var bak := FileAccess.open("user://save.json.bak", FileAccess.WRITE)
-				if bak != null:
-					bak.store_string(old_text)
-					bak.close()
+	if FileAccess.file_exists(save_path):
+		# Copy current save to .bak (best-effort).
+		var old_file := FileAccess.open(save_path, FileAccess.READ)
+		if old_file != null:
+			var old_text := old_file.get_as_text()
+			old_file.close()
+			var bak := FileAccess.open(bak_path, FileAccess.WRITE)
+			if bak != null:
+				bak.store_string(old_text)
+				bak.close()
 		# Promote tmp -> save. Remove destination first (some platforms require it).
-		if dir.file_exists("save.json"):
-			dir.remove("save.json")
-		var err := dir.rename("save.json.tmp", "save.json")
-		if err != OK:
-			push_error("Failed to rename save file: %d" % err)
-			_write_direct(json_text)
+		DirAccess.remove_absolute(save_path)
+	var err := DirAccess.rename_absolute(tmp_path, save_path)
+	if err != OK:
+		push_error("Failed to rename save file: %d" % err)
+		_write_direct(json_text)
 	# Clean up the temp file if it still exists.
-	if dir != null and dir.file_exists("save.json.tmp"):
-		dir.remove("save.json.tmp")
+	if FileAccess.file_exists(tmp_path):
+		DirAccess.remove_absolute(tmp_path)
 	_last_save_time = Time.get_unix_time_from_system()
 
 
 func _write_direct(json_text: String) -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
 		push_error("Failed to open save file for direct write")
 		return
@@ -114,60 +136,18 @@ func _write_direct(json_text: String) -> void:
 
 
 func load_save() -> void:
-	# Pick the best available save between save.json and save.json.bak so a
-	# stranded backup (with more progress) is never ignored.
-	var candidates: Array[String] = []
-	if FileAccess.file_exists(SAVE_PATH):
-		candidates.append(SAVE_PATH)
-	if FileAccess.file_exists("user://save.json.bak"):
-		candidates.append("user://save.json.bak")
-	if candidates.is_empty():
-		return
-	var best_path := candidates[0]
-	var best_score := -1.0
-	var best_time := 0.0
-	for cpath in candidates:
-		var cf := FileAccess.open(cpath, FileAccess.READ)
-		if cf == null:
-			continue
-		var ctext := cf.get_as_text()
-		cf.close()
-		var cparsed: Variant = JSON.parse_string(ctext)
-		if not (cparsed is Dictionary):
-			continue
-		var cd := cparsed as Dictionary
-		var ccash := float(cd.get("cash", 0.0))
-		var ctier := int(cd.get("highest_tier_reached", 0))
-		var ctime := float(cd.get("last_save_time", 0.0))
-		var score := float(ctier) * 1000000000.0 + ccash
-		if score > best_score or (score == best_score and ctime > best_time):
-			best_score = score
-			best_time = ctime
-			best_path = cpath
-	var path := best_path
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		# Last resort: try the backup.
-		if path != "user://save.json.bak" and FileAccess.file_exists("user://save.json.bak"):
-			file = FileAccess.open("user://save.json.bak", FileAccess.READ)
-		if file == null:
-			return
-	var text := file.get_as_text()
-	file.close()
-	var parsed: Variant = JSON.parse_string(text)
+	# The newest valid file wins: save.json, or the backup when the primary is
+	# missing or corrupt. (Scoring by progress used to resurrect stale backups and
+	# undo a prestige.)
+	var parsed: Variant = null
+	for path: String in [save_path, save_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				break
+			push_error("Invalid save file format: " + path)
 	if not (parsed is Dictionary):
-		# Try backup on corrupt primary.
-		if path != "user://save.json.bak" and FileAccess.file_exists("user://save.json.bak"):
-			var bak_file := FileAccess.open("user://save.json.bak", FileAccess.READ)
-			if bak_file != null:
-				var bak_text := bak_file.get_as_text()
-				bak_file.close()
-				var bak_parsed: Variant = JSON.parse_string(bak_text)
-				if bak_parsed is Dictionary:
-					parsed = bak_parsed
-		if not (parsed is Dictionary):
-			push_error("Invalid save file format")
-			return
+		return
 	var data := parsed as Dictionary
 	# Version check (simple migration placeholder).
 	var version := int(data.get("version", 0))

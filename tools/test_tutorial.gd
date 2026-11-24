@@ -7,6 +7,10 @@ var _failures: int = 0
 
 
 func _ready() -> void:
+	if not SaveManager.save_path.begins_with("user://test_"):
+		push_error("Refusing to run: SaveManager is not on test files")
+		get_tree().quit(1)
+		return
 	GameState.tutorial_completed = false
 	SaveManager.pending_offline = 0.0
 	var packed: PackedScene = load("res://scenes/main.tscn")

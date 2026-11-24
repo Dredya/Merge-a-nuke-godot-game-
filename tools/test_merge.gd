@@ -5,11 +5,13 @@ extends Node
 
 var _failures: int = 0
 var _base: Control
-var _had_save: bool = false
-var _save_text: String = ""
 
 
 func _ready() -> void:
+	if not SaveManager.save_path.begins_with("user://test_"):
+		push_error("Refusing to run: SaveManager is not on test files")
+		get_tree().quit(1)
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		push_error("Missing main scene")
@@ -28,12 +30,6 @@ func _run() -> void:
 		push_error("BaseScreen not found")
 		get_tree().quit(1)
 		return
-	_had_save = FileAccess.file_exists("user://save.json")
-	if _had_save:
-		var f := FileAccess.open("user://save.json", FileAccess.READ)
-		if f != null:
-			_save_text = f.get_as_text()
-			f.close()
 
 	# Deterministic board: bomb at 0, bomb at 1, bomb at 2.
 	for i in range(GameState.slot_count):
@@ -153,16 +149,6 @@ func _run() -> void:
 		if fx_image != null:
 			fx_image.save_png("user://step9_singularity_merge.png")
 		await get_tree().create_timer(1.2).timeout
-
-	if _had_save:
-		var f := FileAccess.open("user://save.json", FileAccess.WRITE)
-		if f != null:
-			f.store_string(_save_text)
-			f.close()
-	else:
-		var dir := DirAccess.open("user://")
-		if dir != null and dir.file_exists("save.json"):
-			dir.remove("save.json")
 
 	if _failures == 0:
 		print("MERGE TEST: PASS")

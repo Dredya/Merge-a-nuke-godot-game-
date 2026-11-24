@@ -97,16 +97,16 @@ func _find_node_of_class(node: Node, class_name_str: String) -> Object:
 
 func _load_setting() -> void:
 	var config := ConfigFile.new()
-	if config.load("user://settings.cfg") == OK:
+	if config.load(SaveManager.settings_path) == OK:
 		ads_enabled = bool(config.get_value("ads", "enabled", true))
 
 
 func set_ads_enabled(value: bool) -> void:
 	ads_enabled = value
 	var config := ConfigFile.new()
-	config.load("user://settings.cfg")
+	config.load(SaveManager.settings_path)
 	config.set_value("ads", "enabled", value)
-	config.save("user://settings.cfg")
+	config.save(SaveManager.settings_path)
 
 
 func is_ads_enabled() -> bool:

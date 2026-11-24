@@ -4,11 +4,13 @@ extends Node
 ## Run: godot --headless --path . tools/test_raid.tscn
 
 var _failures: int = 0
-var _had_save: bool = false
-var _save_text: String = ""
 
 
 func _ready() -> void:
+	if not SaveManager.save_path.begins_with("user://test_"):
+		push_error("Refusing to run: SaveManager is not on test files")
+		get_tree().quit(1)
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		get_tree().quit(1)
@@ -50,13 +52,6 @@ func _run() -> void:
 	_check(missile != null and (missile as Bomb).tier == 42, "raid: missile shows player's biggest bomb")
 	GameState.highest_tier_reached = original_highest
 
-	_had_save = FileAccess.file_exists("user://save.json")
-	if _had_save:
-		var file := FileAccess.open("user://save.json", FileAccess.READ)
-		if file != null:
-			_save_text = file.get_as_text()
-			file.close()
-
 	var target: Dictionary = {}
 	for entry in RaidService.get_targets():
 		if entry is Dictionary and not bool(entry.get("locked", false)):
@@ -64,7 +59,6 @@ func _run() -> void:
 			break
 	if target.is_empty():
 		push_error("No unlocked raid target")
-		_restore_save()
 		get_tree().quit(1)
 		return
 
@@ -90,25 +84,12 @@ func _run() -> void:
 		if list_image != null:
 			list_image.save_png("user://step6_raid_list.png")
 
-	_restore_save()
 	if _failures == 0:
 		print("RAID TEST: PASS")
 		get_tree().quit(0)
 	else:
 		print("RAID TEST: FAIL (%d)" % _failures)
 		get_tree().quit(1)
-
-
-func _restore_save() -> void:
-	if _had_save:
-		var file := FileAccess.open("user://save.json", FileAccess.WRITE)
-		if file != null:
-			file.store_string(_save_text)
-			file.close()
-	else:
-		var dir := DirAccess.open("user://")
-		if dir != null and dir.file_exists("save.json"):
-			dir.remove("save.json")
 
 
 func _check(condition: bool, label: String) -> void:

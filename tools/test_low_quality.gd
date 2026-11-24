@@ -8,6 +8,10 @@ var _previous_quality: int = 1
 
 
 func _ready() -> void:
+	if not SaveManager.save_path.begins_with("user://test_"):
+		push_error("Refusing to run: SaveManager is not on test files")
+		get_tree().quit(1)
+		return
 	_previous_quality = AudioManager.graphics_quality
 	# Set in memory only; do not persist a test setting to the player's config.
 	AudioManager.graphics_quality = 0

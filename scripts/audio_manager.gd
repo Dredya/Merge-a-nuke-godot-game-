@@ -3,8 +3,6 @@ extends Node
 ## Audio, haptics and graphics settings hub. Settings are stored separately from
 ## the game save so they survive a save reset.
 
-const SETTINGS_PATH := "user://settings.cfg"
-
 var sound_enabled: bool = true
 var music_enabled: bool = true
 var vibration_enabled: bool = true
@@ -19,7 +17,7 @@ func _ready() -> void:
 
 func _load_settings() -> void:
 	var config := ConfigFile.new()
-	if config.load(SETTINGS_PATH) != OK:
+	if config.load(SaveManager.settings_path) != OK:
 		return
 	sound_enabled = bool(config.get_value("audio", "sound", true))
 	music_enabled = bool(config.get_value("audio", "music", true))
@@ -35,7 +33,7 @@ func _save_settings() -> void:
 	config.set_value("audio", "vibration", vibration_enabled)
 	config.set_value("video", "fps_cap", fps_cap)
 	config.set_value("video", "graphics_quality", graphics_quality)
-	config.save(SETTINGS_PATH)
+	config.save(SaveManager.settings_path)
 
 
 func set_sound_enabled(value: bool) -> void:

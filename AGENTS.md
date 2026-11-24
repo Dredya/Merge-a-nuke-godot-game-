@@ -174,6 +174,8 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   across all 100 tiers, with the worst bomb at 356 triangles. Only 12 bombs are on the board.
 - Graphics quality Low disables environment glow, bomb/merge/raid particles and blob shadows.
   Settings are persisted in `user://settings.cfg`, separately from game progress.
+- `SaveManager` loads the newest valid file: `save.json`, or `save.json.bak` when the
+  primary is missing or corrupt.
 - Offline earnings require at least 60 seconds away and are capped by the offline-cap upgrade.
 - Raid loot scales with the player's income (≈15s of income per raid, ~half of idle income per
   120s refresh cycle), not with current cash, to prevent exponential compounding.
@@ -192,6 +194,10 @@ godot --headless --path . --script tools/count_tris.gd
 godot --headless --path . --script tools/build_theme.gd
 godot --headless --path . --script tools/generate_tiers.gd
 ```
+Every headless run, and any scene or script under `tools/`, uses throwaway
+`user://test_save.json` and `user://test_settings.cfg` (wiped at start), never the player's
+save. Each test refuses to run otherwise. Keep new tests under `tools/` so this holds.
+
 Debug/visual scenes: `scenes/bomb_gallery.tscn` (1–15 plus milestone samples through 100) and
 `godot --path . --resolution 540x960 --script tools/capture.gd -- res://scenes/main.tscn user://shot.png base`
 (capture also accepts `shop`, `raid`, `upgrades`, `settings` as the third user argument).
