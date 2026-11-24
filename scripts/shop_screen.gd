@@ -135,6 +135,10 @@ func _build_rewards() -> void:
 	_daily_button.pressed.connect(_on_claim_daily)
 	daily_row.add_child(_daily_button)
 
+	# IAPService is a stub that grants cash for free, so release builds hide it
+	# until real Google Play Billing exists.
+	if not OS.is_debug_build():
+		return
 	_separator(box)
 	var cash_title := Label.new()
 	cash_title.text = "BUY CASH"
