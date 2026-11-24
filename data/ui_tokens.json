@@ -9,7 +9,8 @@
     "naming": "Figma variable color/cash-deep = JSON key color.cash-deep = theme entry cash-deep on the theme type Tokens.",
     "outline_note": "type.*.outline is the VISIBLE thickness of the text outline in px, measured outward from the glyph edge (the Figma frames draw it as an outside stroke of that weight). Godot's outline_size is not the same number: calibrate it against the Figma frames (start at 2x) and keep the factor in one place in tools/build_theme.gd.",
     "shadow_note": "type.*.shadow is a hard text shadow [x, y] in px, colour ink at 100%, no blur. Panel shadows use shadow.hard.",
-    "not_in_figma": ["motion", "layout", "font", "button_common", "label"]
+    "not_in_figma": ["motion", "layout", "font", "button_common", "label"],
+    "added_steps_2_to_6": ["button.DangerButton", "panel.PanelCoach", "panel.PanelToastGold", "panel.PanelChip", "panel.PanelTag", "panel.PanelIconBadge", "progress.thin", "progress.row", "layout.event-chip", "layout.coach", "layout.confirm-popup", "layout.daily-popup", "layout.sub-screen", "control", "row", "toast", "backdrop"]
   },
 
   "color": {
@@ -119,7 +120,8 @@
     "BlueButton":     { "fill": "shield",       "lip": "shield-deep", "text": "white", "type": "button-m", "meaning": "lock / shield, information" },
     "RecessedButton": { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "quiet action, close" },
     "OrangeButton":   { "fill": "raid",         "lip": "raid-deep",   "text": "white", "type": "button-m", "meaning": "attack: launch (legacy name, not in Figma yet)" },
-    "SmallButton":    { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "row action on screens not redesigned yet (legacy, not in Figma)" }
+    "SmallButton":    { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "row action on screens not redesigned yet (legacy, not in Figma)" },
+    "DangerButton":   { "fill": "danger",       "lip": "danger-deep", "text": "white", "type": "button-m", "meaning": "destructive: reset save" }
   },
 
   "button_common": {
@@ -141,7 +143,14 @@
       "note": "Greyscale 9-slice (outline ink, face top half 255, lower half 226, lip 153). Use StyleBoxTexture.modulate_color = the button fill colour. The lip then comes out as 60% of the fill, which is close to but not exactly the *-deep token; the Figma frames use the exact *-deep tokens.",
       "normal":  { "file": "res://assets/ui/9slice/button.png",         "size": [96, 132], "margin": { "left": 36, "right": 36, "top": 36, "bottom": 51 }, "content-margin": { "left": 36, "right": 36, "top": 6,  "bottom": 21 } },
       "pressed": { "file": "res://assets/ui/9slice/button_pressed.png", "size": [96, 132], "margin": { "left": 36, "right": 36, "top": 45, "bottom": 42 }, "content-margin": { "left": 36, "right": 36, "top": 15, "bottom": 12 } }
-    }
+    },
+    "texture-per-kind": {
+      "note": "Pre-coloured copies of the two 9-slices with the exact fill, shade and *-deep lip of each kind (made by art_source/figma/make_button_kinds.py). Use them without modulate_color to get the same lip colour as Figma. Same size and margins as texture.normal / texture.pressed.",
+      "pattern": "res://assets/ui/9slice/button_<kind>.png and button_<kind>_pressed.png",
+      "kinds": { "GreenButton": "green", "GoldButton": "gold", "BlueButton": "blue", "OrangeButton": "orange", "DangerButton": "danger", "RecessedButton": "recessed" },
+      "disabled": "res://assets/ui/9slice/button_disabled.png"
+    },
+    "text-shadow-note": "If Button cannot draw the 0,4 text shadow, leave it out: the 3 px ink outline carries the label. Do not fake it with a blurred shadow."
   },
 
   "panel": {
@@ -154,13 +163,20 @@
     "PanelBadge":    { "fill": "danger",       "outline": "ink",  "border": "outline", "radius": 29,  "shadow": null,   "margin": 0,    "use": "nav badge" },
     "PanelToast":    { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "3",  "use": "event banner, milestone toast (legacy, not in Figma yet)" },
     "PanelSection":  { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "4",  "use": "section panel on Shop, Upgrades, Settings (legacy, not in Figma)" },
-    "PanelCard":     { "fill": "panel-raised", "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": "3",  "use": "row or card inside a panel (legacy, not in Figma)" }
+    "PanelCard":     { "fill": "panel-raised", "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": "3",  "use": "row or card inside a panel (legacy, not in Figma)" },
+    "PanelCoach":     { "fill": "text",         "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "5",  "use": "tutorial coach mark: cream bubble with ink text, the only light surface" },
+    "PanelToastGold": { "fill": "cash",         "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "4",  "use": "milestone toast (body text in ink)" },
+    "PanelChip":      { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "2",  "use": "event chip under the top bar, 84 high" },
+    "PanelTag":       { "fill": "panel-sunk",   "outline": "line", "border": "rim",     "radius": "s", "shadow": null,   "margin": "3",  "use": "status tag in rows (LOCKED, CLAIMED, MAXED), 66 high" },
+    "PanelIconBadge": { "fill": "panel-sunk",   "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": 0,    "use": "132 px icon badge at the start of a row" }
   },
 
   "progress": {
     "track": { "fill": "panel-sunk", "outline": "line", "border": "rim", "radius": 15, "height": 30 },
     "fill":  { "fill": "live", "radius": 15 },
-    "fill-full": { "fill": "cash", "radius": 15 }
+    "fill-full": { "fill": "cash", "radius": 15 },
+    "thin": { "height": 18, "radius": 9, "use": "level bar in upgrade rows" },
+    "row":  { "height": 24, "radius": 12, "use": "mission and daily progress in rows" }
   },
 
   "layout": {
@@ -174,8 +190,38 @@
     "spawn-timer": { "height": 132, "padding": { "left": "3", "right": "5" }, "gap": "3", "icon": "icon-l", "gap-above-nav": "4" },
     "sell-tray": { "size": [408, 132], "gap": "4" },
     "nav": { "bar-height": "nav", "item": [216, 168], "icon": "icon-m", "icon-active": 84, "tab": { "inset-x": 9, "top": 15, "bottom": 9 }, "active-bar": [96, 9], "badge-height": 57 },
-    "popup": { "width": 936, "padding": { "top": 108, "left": "6", "right": "6", "bottom": "6" }, "gap": "5", "ribbon": { "size": [696, 120], "overhang": 54, "cap-width": 72 }, "close": { "size": [132, 132], "offset": [36, -36] }, "well-padding-v": "5" }
+    "popup": { "width": 936, "padding": { "top": 108, "left": "6", "right": "6", "bottom": "6" }, "gap": "5", "ribbon": { "size": [696, 120], "overhang": 54, "cap-width": 72 }, "close": { "size": [132, 132], "offset": [36, -36] }, "well-padding-v": "5" },
+    "event-chip": { "height": 84, "offset-below-top-bar": "4", "icon": 60, "gap": "2", "padding": { "left": "2", "right": 30 } },
+    "coach": { "width": 936, "padding": { "x": 42, "y": "5" }, "gap": "4", "pointer": [78, 48], "dot": 24, "skip-width": 216, "next-width": 276 },
+    "confirm-popup": { "padding-top": 60, "gap": "4", "icon": 120, "buttons-gap": "4" },
+    "daily-popup": { "pip": 96, "pip-gap": "3", "streak-icon": "icon-m" },
+    "sub-screen": { "title-box": [432, 168], "title-icon": "icon-l", "content-top": 312, "section-gap": "4", "section-padding": "4", "section-row-gap": "3", "settings-section-gap": "3", "settings-section-padding": [18, 12], "settings-row-gap": 9, "raid-world-height": 396 }
   },
 
-  "motion": { "fast": 0.09, "base": 0.16, "slow": 0.26, "reward": 0.6 }
+  "motion": { "fast": 0.09, "base": 0.16, "slow": 0.26, "reward": 0.6 },
+  
+  "control": {
+    "switch": { "size": [168, 132], "track": { "size": [168, 90], "radius": 45, "on": "go", "off": "panel-sunk", "outline": "ink", "border": "outline" }, "knob": { "size": 66, "inset": 12, "on": "white", "off": "text-muted", "lip": 6, "lip-on": "text-muted", "lip-off": "text-disabled" } },
+    "segmented": { "size": [396, 132], "fill": "panel-sunk", "outline": "ink", "border": "outline", "radius": "m", "padding": "1", "selected": { "fill": "shield", "lip": "shield-deep", "lip-height": 12, "radius": 24, "text": "white", "type": "button-m" }, "unselected": { "text": "text-muted", "type": "button-m", "outline": 0 } },
+    "price-button": { "size": [300, 132], "icon": 42, "affordable": { "button": "GreenButton", "cost": "cash" }, "cannot-afford": { "fill": "panel-raised", "lip": "panel-sunk", "text": "text-disabled", "cost": "danger", "icon-alpha": 0.5 }, "reward-not-ready": { "cost": "cash" } },
+    "tag": { "height": 66, "icon": 42, "gap": 9, "locked": { "icon": "lock_small", "color": "text-muted" }, "done": { "icon": "check", "color": "live" } },
+    "ad-not-ready": { "button": "GoldButton disabled", "label": "AD NOT READY", "toast": "info" }
+  },
+  
+  "row": {
+    "panel": "PanelCard", "padding": "3", "gap": "4", "body-gap": "1", "lead": 132, "trailing-width": 300, "height": 168,
+    "setting": { "padding": "2", "height": 156, "button-width": 276 },
+    "avatar": { "size": 132, "radius": "m", "outline": "ink", "border": "outline", "emblem": 84, "emblem-color": "ink", "shade-alpha": 0.12 },
+    "locked-alpha": { "lead": 0.5, "body": 0.6 },
+    "target-payout": "the cash the player gets (20% of the target loot), never the target total"
+  },
+  
+  "toast": {
+    "size": [1008, 132], "offset-below-top-bar": "4", "icon": "icon-l", "gap": "3", "hazard-cap": 60, "hold": 2.5,
+    "milestone": { "panel": "PanelToastGold", "icon": "milestone", "title": "white", "body": "ink" },
+    "raided":    { "panel": "PanelToast", "icon": "raided", "hazard": true, "title": "white", "body": "text" },
+    "info":      { "panel": "PanelToast", "icon": "warning", "title": "white", "body": "text-muted" }
+  },
+  
+  "backdrop": { "fill": "shield-deep", "bands": "shield", "bands-alpha": 0.35, "use": "background of Raid, Upgrades, Shop and Settings" }
 }
