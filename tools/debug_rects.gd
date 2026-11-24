@@ -23,21 +23,19 @@ func _process(_delta: float) -> bool:
 	var base := (main as Control).get_node_or_null("SafeArea/Shell/ScreenContainer/BaseScreen")
 	if base == null:
 		print("BaseScreen missing; children of ScreenContainer:")
-		var sc := main.get_node("SafeArea/Shell/ScreenContainer")
+		var sc := main.get_node("SafeArea/ScreenContainer")
 		for c in sc.get_children():
 			print("  ", c.name)
 		quit()
 		return true
 	for path in [
 		".",
-		"VBox",
-		"VBox/TopHud",
-		"VBox/TopHud/HudRow",
-		"VBox/TopHud/HudRow/CashPanel",
-		"VBox/TopHud/HudRow/CashPanel/CashBox/CashAmount",
-		"VBox/Middle",
-		"VBox/Middle/WorldView",
-		"VBox/BottomControls",
+		"WorldView",
+		"HUD",
+		"HUD/TopMargin/TopBar",
+		"HUD/TopMargin/TopBar/CashPanel",
+		"HUD/TopMargin/TopBar/LockButton",
+		"HUD/BottomMargin/ControlRow",
 	]:
 		var n := base.get_node_or_null(path)
 		if n is Control:

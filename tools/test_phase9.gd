@@ -194,10 +194,24 @@ func _prepare_base() -> void:
 
 func _test_base_ui() -> void:
 	_check(_base.get_node_or_null("BottomControls/BottomBox/BuyBombButton") == null, "base: Buy Bomb button removed")
-	var hint := _base.get_node_or_null("VBox/BottomControls/BottomBox/MergeHint") as Label
-	_check(hint != null and hint.text.contains("MERGE"), "base: merge hint present")
-	var hud := _base.get_node_or_null("VBox/TopHud/HudRow/CashPanel/CashBox/CashAmount") as Label
+	var sell := _base.get("sell_button") as Button
+	_check(sell != null and not sell.visible, "base: sell tray hidden until a bomb is selected")
+	var hud := _base.get_node_or_null("HUD/TopMargin/TopBar/CashPanel/CashPad/CashRow/CashBox/CashAmount") as Label
 	_check(hud != null, "base: cash HUD present")
+	var next_bomb := _base.find_child("FreeLabel", true, false) as Label
+	_check(next_bomb != null and next_bomb.text == "NEXT BOMB", "base: spawn timer reads NEXT BOMB")
+	# UI slice rules: nothing tappable under 132 px, no text under 33 px (1080 canvas),
+	# across the Base screen, its pop-ups on the shell overlay and the nav.
+	var too_small: Array[String] = []
+	for node in _main.find_children("*", "Control", true, false):
+		if node is Button and (node as Button).get_combined_minimum_size().y < 132.0:
+			too_small.append(str(node.name))
+		elif node is Label and (node as Label).get_theme_font_size(&"font_size") < 33:
+			too_small.append(str(node.name))
+	_check(too_small.is_empty(), "base: tap targets >= 132 px and text >= 33 px %s" % [too_small])
+	var hex := RegEx.create_from_string("#[0-9A-Fa-f]{6}")
+	for path: String in ["res://scripts/base_screen.gd", "res://scripts/main.gd"]:
+		_check(hex.search(FileAccess.get_file_as_string(path)) == null, "tokens: no hex colours in " + path.get_file())
 	var tutorial := _base.get("tutorial_label") as Label
 	_base.set("_tutorial_step", 0)
 	_base.call("_show_tutorial_step")

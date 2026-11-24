@@ -105,7 +105,8 @@
     "MutedLabel":  { "type": "caption",  "color": "text-muted" },
     "HudCaption":  { "type": "caption",  "color": "text-muted" },
     "NavLabel":    { "type": "caption",  "color": "text-muted", "active-color": "live" },
-    "LockedLabel": { "type": "caption",  "color": "shield-light" }
+    "LockedLabel": { "type": "caption",  "color": "shield-light" },
+    "ButtonText":  { "type": "button-m", "color": "white" }
   },
 
   "shadow": {

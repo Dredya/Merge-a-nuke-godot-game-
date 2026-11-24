@@ -12,26 +12,29 @@ const LOCK_COOLDOWN := 300.0
 ## A press that moves less than this many pixels is treated as a tap (select),
 ## not a drag.
 const TAP_MOVE_THRESHOLD := 16.0
-const MERGE_HINT := "MERGE TWO IDENTICAL BOMBS TO LEVEL UP"
+## Width of the offline pop-up's ribbon and close-button overhangs (Figma frame).
+const POPUP_OVERHANG := Vector2(72.0, 54.0)
 
-@onready var world_view: SubViewportContainer = $VBox/Middle/WorldView
-@onready var sub_viewport: SubViewport = $VBox/Middle/WorldView/SubViewport
-@onready var middle: Control = $VBox/Middle
-@onready var plot_input: Control = $VBox/Middle/PlotInput
-@onready var flash_overlay: ColorRect = $VBox/Middle/FlashOverlay
-@onready var screen_glow: ColorRect = $VBox/Middle/ScreenGlow
-@onready var cash_label: Label = $VBox/TopHud/HudRow/CashPanel/CashBox/CashAmount
-@onready var income_label: Label = $VBox/TopHud/HudRow/CashPanel/CashBox/IncomeLabel
-@onready var locked_label: Label = $VBox/TopHud/HudRow/LockPanel/LockBox/LockedLabel
-@onready var lock_timer_label: Label = $VBox/TopHud/HudRow/LockPanel/LockBox/LockTimer
-@onready var lock_button: Button = $VBox/TopHud/HudRow/LockPanel/LockBox/LockButton
-@onready var top_hud: Control = $VBox/TopHud
+@onready var world_view: SubViewportContainer = $WorldView
+@onready var sub_viewport: SubViewport = $WorldView/SubViewport
+@onready var plot_input: Control = $PlotInput
+@onready var flash_overlay: ColorRect = $FlashOverlay
+@onready var screen_glow: ColorRect = $ScreenGlow
+@onready var top_hud: Control = $HUD/TopMargin
+@onready var cash_label: Label = $HUD/TopMargin/TopBar/CashPanel/CashPad/CashRow/CashBox/CashAmount
+@onready var income_label: Label = $HUD/TopMargin/TopBar/CashPanel/CashPad/CashRow/CashBox/IncomeRow/IncomeLabel
+@onready var lock_button: Button = $HUD/TopMargin/TopBar/LockButton
+@onready var lock_content: Control = $HUD/TopMargin/TopBar/LockButton/LockContent
+@onready var lock_title: Label = $HUD/TopMargin/TopBar/LockButton/LockContent/LockText/LockTitle
+@onready var lock_price_icon: Control = $HUD/TopMargin/TopBar/LockButton/LockContent/LockText/PriceRow/PriceIcon
+@onready var lock_price: Label = $HUD/TopMargin/TopBar/LockButton/LockContent/LockText/PriceRow/LockPrice
+@onready var lock_panel: Control = $HUD/TopMargin/TopBar/LockPanel
+@onready var lock_timer_label: Label = $HUD/TopMargin/TopBar/LockPanel/LockBox/LockedText/LockTimer
 @onready var event_panel: PanelContainer = $EventBannerPanel
 @onready var event_banner: Label = $EventBannerPanel/EventBanner
-@onready var free_progress: ProgressBar = $VBox/BottomControls/BottomBox/ControlRow/FreePanel/FreeRow/FreeProgress
-@onready var free_seconds: Label = $VBox/BottomControls/BottomBox/ControlRow/FreePanel/FreeRow/FreeSeconds
-@onready var sell_button: Button = $VBox/BottomControls/BottomBox/ControlRow/SellButton
-@onready var merge_hint: Label = $VBox/BottomControls/BottomBox/MergeHint
+@onready var free_progress: ProgressBar = $HUD/BottomMargin/ControlRow/FreePanel/FreePad/FreeRow/FreeBox/FreeProgress
+@onready var free_seconds: Label = $HUD/BottomMargin/ControlRow/FreePanel/FreePad/FreeRow/FreeBox/FreeHead/FreeSeconds
+@onready var sell_button: Button = $HUD/BottomMargin/ControlRow/SellButton
 @onready var milestone_panel: PanelContainer = $MilestoneToastPanel
 @onready var milestone_label: Label = $MilestoneToastPanel/MilestoneToastLabel
 @onready var tutorial_popup: Control = $TutorialPopup
@@ -42,10 +45,13 @@ const MERGE_HINT := "MERGE TWO IDENTICAL BOMBS TO LEVEL UP"
 @onready var daily_amount_label: Label = $DailyPopup/Center/Panel/Box/AmountLabel
 @onready var claim_daily_button: Button = $DailyPopup/Center/Panel/Box/ClaimDailyButton
 @onready var offline_popup: Control = $OfflinePopup
-@onready var offline_time_label: Label = $OfflinePopup/Center/Panel/Box/OfflineTime
-@onready var offline_amount_label: Label = $OfflinePopup/Center/Panel/Box/OfflineAmount
-@onready var claim_x2_button: Button = $OfflinePopup/Center/Panel/Box/ClaimX2Button
-@onready var claim_button: Button = $OfflinePopup/Center/Panel/Box/ClaimButton
+@onready var offline_frame: Control = $OfflinePopup/Center/Frame
+@onready var offline_panel: PanelContainer = $OfflinePopup/Center/Frame/Panel
+@onready var offline_time_label: Label = $OfflinePopup/Center/Frame/Panel/Pad/Box/InfoRow/InfoText/OfflineTime
+@onready var offline_amount_label: Label = $OfflinePopup/Center/Frame/Panel/Pad/Box/Well/WellRow/OfflineAmount
+@onready var claim_x2_button: Button = $OfflinePopup/Center/Frame/Panel/Pad/Box/ClaimX2Button
+@onready var claim_button: Button = $OfflinePopup/Center/Frame/Panel/Pad/Box/ClaimButton
+@onready var close_offline_button: Button = $OfflinePopup/Center/Frame/CloseButton
 
 var world: BaseWorld
 var slot_bombs: Array[Bomb] = []
@@ -76,6 +82,8 @@ var _daily_popup_shown: bool = false
 var _milestone_tween: Tween
 var _awaiting_rewarded: bool = false
 var _x2_text: String = ""
+var _x2_label: Label
+var _sell_label: Label
 var _lock_state: int = -1  # 0 locked, 1 cooldown, 2 open; -1 forces the first apply
 var _overlay_nodes: Array[Control] = []
 
@@ -97,9 +105,6 @@ func _ready() -> void:
 	sub_viewport.add_child(world)
 	var dims := _grid_dims(GameState.slot_count)
 	world.setup(_low_quality, dims.x, dims.y)
-	world_view.resized.connect(_sync_viewport_size)
-	if middle != null and not middle.resized.is_connected(_sync_viewport_size):
-		middle.resized.connect(_sync_viewport_size)
 	var root_vp := get_viewport()
 	if root_vp != null and not root_vp.size_changed.is_connected(_sync_viewport_size):
 		root_vp.size_changed.connect(_sync_viewport_size)
@@ -109,6 +114,7 @@ func _ready() -> void:
 	call_deferred("_sync_viewport_size")
 	get_tree().create_timer(0.05).timeout.connect(_sync_viewport_size)
 	get_tree().create_timer(0.2).timeout.connect(_sync_viewport_size)
+	_style_from_tokens()
 	_cap_popup_widths()
 	_move_to_shell_overlay()
 
@@ -128,8 +134,9 @@ func _ready() -> void:
 	claim_daily_button.pressed.connect(_on_claim_daily)
 	tutorial_next_button.pressed.connect(_on_tutorial_next)
 	claim_x2_button.pressed.connect(_on_claim_offline_x2)
-	_x2_text = claim_x2_button.text
 	claim_button.pressed.connect(func(): _claim_offline(1))
+	# Closing the offline pop-up is the plain claim, never a loss.
+	close_offline_button.pressed.connect(func(): _claim_offline(1))
 	GameState.slots_changed.connect(_on_slots_changed)
 	GameState.slot_count_changed.connect(_on_slot_count_changed)
 	GameState.cash_changed.connect(func(_cash): _update_hud())
@@ -166,6 +173,56 @@ func _ready() -> void:
 		_tutorial_step = 0
 		_show_tutorial_step()
 	get_tree().create_timer(0.6).timeout.connect(_check_pending_popups)
+
+
+func _style_from_tokens() -> void:
+	# Colours, icons and the odd size come from the theme's Tokens (data/ui_tokens.json).
+	for popup: Control in [tutorial_popup, daily_popup, offline_popup]:
+		(popup.get_node("Dim") as ColorRect).color = get_theme_color(&"dim", &"Tokens")
+	_sell_label = _icon_button(sell_button, "sell")
+	_x2_label = _icon_button(claim_x2_button, "ad")
+	_x2_text = _x2_label.text
+	_on_button_face(lock_button, lock_content)
+	close_offline_button.icon = load(UiIcon.ICON_DIR % "close")
+	# The plain claim is a size-M button under the size-L x2.
+	claim_button.add_theme_font_size_override(&"font_size", get_theme_constant(&"font_size_button_m", &"Tokens"))
+
+
+## The Figma buttons centre icon and label as one group with a hard text shadow;
+## Godot's Button pins its icon to the left edge and draws no text shadow, so the
+## pair is drawn by child controls. Returns the label that now holds the text.
+func _icon_button(button: Button, kind: String) -> Label:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", button.get_theme_constant(&"h_separation"))
+	var icon := UiIcon.new()
+	icon.kind = kind
+	var icon_size := float(get_theme_constant(&"size_icon_m", &"Tokens"))
+	icon.custom_minimum_size = Vector2(icon_size, icon_size)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var label := Label.new()
+	label.theme_type_variation = &"ButtonText"
+	label.add_theme_font_size_override(&"font_size", button.get_theme_font_size(&"font_size"))
+	label.text = button.text
+	button.text = ""
+	row.add_child(label)
+	button.add_child(row)
+	_on_button_face(button, row)
+	return label
+
+
+## Keeps `content` centred on the button's face (above its lip) and moves it down
+## with the face while pressed.
+func _on_button_face(button: Button, content: Control) -> void:
+	var normal := button.get_theme_stylebox(&"normal")
+	var press := button.get_theme_stylebox(&"pressed").content_margin_top - normal.content_margin_top
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_top = normal.content_margin_top
+	content.offset_bottom = -normal.content_margin_bottom
+	button.button_down.connect(func() -> void: content.position.y += press)
+	button.button_up.connect(func() -> void: content.position.y -= press)
 
 
 func _move_to_shell_overlay() -> void:
@@ -206,28 +263,32 @@ func _cap_popup_widths() -> void:
 	var cap := func(panel: PanelContainer, base_min: float):
 		if panel != null:
 			panel.custom_minimum_size.x = min(base_min, max(240.0, vp_w - 40.0))
-	var tp := tutorial_popup.get_node_or_null("Center/Panel") as PanelContainer
-	cap.call(tp, 760.0)
-	if daily_popup != null:
-		var dp := daily_popup.get_node_or_null("Center/Panel") as PanelContainer
-		cap.call(dp, 720.0)
-	if offline_popup != null:
-		var op := offline_popup.get_node_or_null("Center/Panel") as PanelContainer
-		cap.call(op, 780.0)
-	var event_panel := get_node_or_null("EventBannerPanel") as PanelContainer
-	if event_panel != null:
-		event_panel.custom_minimum_size.x = min(540.0, max(200.0, vp_w - 40.0))
+	cap.call(tutorial_popup.get_node_or_null("Center/Panel") as PanelContainer, 840.0)
+	cap.call(daily_popup.get_node_or_null("Center/Panel") as PanelContainer, 840.0)
+	cap.call(offline_panel, 936.0)
+	_fit_offline_frame()
+	event_panel.custom_minimum_size.x = min(600.0, max(200.0, vp_w - 40.0))
+
+
+func _fit_offline_frame() -> void:
+	# The frame holds the panel plus the ribbon and close button that stick out of it.
+	offline_frame.custom_minimum_size = offline_panel.get_combined_minimum_size() + POPUP_OVERHANG
 
 
 func _sync_viewport_size() -> void:
 	if world_view == null or sub_viewport == null:
 		return
-	# Drive the SubViewport from the parent area, not from the container:
-	# SubViewportContainer's minimum size follows the SubViewport size, so
-	# reading world_view.size would self-lock the 3D view at its initial size
-	# and overflow over the HUD.
-	var area := middle.size if middle != null else world_view.size
-	var target := Vector2i(maxi(2, int(area.x)), maxi(2, int(area.y)))
+	# The world is full-bleed behind the HUD, the status bar and the side insets,
+	# down to the nav. This screen sits inside the safe area, so the world and its
+	# input layer reach past the screen's own rect. Size it from that rect, not from
+	# the container (its minimum size follows the SubViewport and would self-lock).
+	var rect := get_global_rect()
+	var window := get_viewport().get_visible_rect().size
+	for layer: Control in [world_view, plot_input]:
+		layer.offset_left = -rect.position.x
+		layer.offset_top = -rect.position.y
+		layer.offset_right = window.x - rect.end.x
+	var target := Vector2i(maxi(2, int(window.x)), maxi(2, int(rect.end.y)))
 	if sub_viewport.size != target:
 		sub_viewport.size = target
 	# Layout units are 1080 wide (canvas_items stretch); render 3D at real screen pixels.
@@ -652,8 +713,8 @@ func _spawn_sell_label(pos: Vector3, value: float) -> void:
 		return
 	label.text = "+$" + Economy.format_number(value)
 	label.position = pos + Vector3(0.0, 1.4, 0.0)
-	label.modulate = Color("#FFC83D")
-	label.outline_modulate = Color("#0E1420")
+	label.modulate = get_theme_color(&"cash", &"Tokens")
+	label.outline_modulate = get_theme_color(&"ink", &"Tokens")
 	label.visible = true
 	var start_y := label.position.y
 	var tween := create_tween()
@@ -891,8 +952,8 @@ func _build_income_pool() -> void:
 		label.font_size = 56
 		label.pixel_size = 0.006
 		label.outline_size = 14
-		label.modulate = Color("#B6F23C")
-		label.outline_modulate = Color("#0E1420")
+		label.modulate = get_theme_color(&"live", &"Tokens")
+		label.outline_modulate = get_theme_color(&"ink", &"Tokens")
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.double_sided = true
 		label.no_depth_test = true
@@ -916,8 +977,8 @@ func _on_income_granted(amount: float) -> void:
 		return
 	label.text = "+$" + Economy.format_number(amount)
 	label.position = world.slot_position(slot) + Vector3(0.0, 1.55, 0.0)
-	label.modulate = Color("#B6F23C")
-	label.outline_modulate = Color("#0E1420")
+	label.modulate = get_theme_color(&"live", &"Tokens")
+	label.outline_modulate = get_theme_color(&"ink", &"Tokens")
 	label.visible = true
 	var start_y := label.position.y
 	var tween := create_tween()
@@ -959,32 +1020,37 @@ func _update_hud() -> void:
 	var now := Time.get_unix_time_from_system()
 	var lock_state := 0 if now < GameState.lock_until else (1 if now < GameState.lock_cooldown_until else 2)
 	if lock_state != _lock_state:
-		# Theme overrides re-shape the label, so apply them only when the state changes.
+		# Shield widget: locked shows the countdown panel; open is one big lock button
+		# with its price; recharging (not in Figma yet) is that button, disabled, with
+		# the time left in place of the price.
 		_lock_state = lock_state
-		var lock_color := Color("#6FA0FF") if lock_state == 0 else Color("#B8C2D8")
-		locked_label.text = "BASE LOCKED" if lock_state == 0 else "BASE OPEN"
-		locked_label.add_theme_color_override("font_color", lock_color)
-		lock_timer_label.add_theme_color_override("font_color", lock_color)
+		lock_panel.visible = lock_state == 0
 		lock_button.visible = lock_state != 0
-		lock_button.text = "COOLDOWN" if lock_state == 1 else "LOCK $%d" % int(LOCK_COST)
+		lock_title.text = "RECHARGING" if lock_state == 1 else "LOCK BASE"
+		lock_price_icon.visible = lock_state == 2
 	if lock_state == 0:
 		lock_timer_label.text = _format_time(GameState.lock_until - now)
 	elif lock_state == 1:
-		lock_timer_label.text = "READY " + _format_time(GameState.lock_cooldown_until - now)
+		lock_price.text = _format_time(GameState.lock_cooldown_until - now)
 		lock_button.disabled = true
 	else:
-		lock_timer_label.text = "NO SHIELD"
+		lock_price.text = "$" + Economy.format_number(LOCK_COST)
 		lock_button.disabled = GameState.cash < LOCK_COST
+	# Disabled: the label and icons fade like the button face.
+	lock_content.modulate.a = 0.5 if lock_button.disabled else 1.0
 
 	if offline_popup.visible:
 		# x2 needs a completed rewarded ad; until one is loaded the button says so.
 		var ad_ready := AdService.is_rewarded_ready()
 		claim_x2_button.disabled = _awaiting_rewarded or not ad_ready
+		_x2_label.get_parent().modulate.a = 0.5 if claim_x2_button.disabled else 1.0
 		var x2_text := _x2_text if ad_ready else "AD NOT READY"
-		if claim_x2_button.text != x2_text:
-			claim_x2_button.text = x2_text
+		if _x2_label.text != x2_text:
+			_x2_label.text = x2_text
 
-	if GameState.empty_slot_count() <= 0:
+	var full := GameState.empty_slot_count() <= 0
+	free_progress.theme_type_variation = &"ProgressBarFull" if full else &""
+	if full:
 		free_progress.value = 100.0
 		free_seconds.text = "FULL"
 	else:
@@ -1009,18 +1075,13 @@ func _update_selection_ui() -> void:
 		_selected_slot = -1
 		if world != null:
 			world.hide_slot_highlight()
+	# The sell tray shows only while a bomb is selected, with its price on the button.
+	sell_button.visible = has_selection
 	sell_button.disabled = not has_selection or _is_dragging or _is_animating
-	var variation := &"OrangeButton" if has_selection else &"SmallButton"
-	if sell_button.theme_type_variation != variation:
-		sell_button.theme_type_variation = variation
-	var hint := MERGE_HINT
-	var hint_color := Color("#B8C2D8")
 	if has_selection:
-		hint = "SELECTED BOMB • SELLS FOR +$" + Economy.format_number(_sell_value(GameState.slots[_selected_slot]))
-		hint_color = Color("#FFC83D")
-	if merge_hint.text != hint:
-		merge_hint.text = hint
-		merge_hint.add_theme_color_override("font_color", hint_color)
+		var text := "SELL +$" + Economy.format_number(_sell_value(GameState.slots[_selected_slot]))
+		if _sell_label.text != text:
+			_sell_label.text = text
 
 
 func _format_time(seconds_left: float) -> String:
@@ -1112,7 +1173,8 @@ func _show_offline() -> void:
 		return
 	offline_amount_label.text = "+$" + Economy.format_number(SaveManager.pending_offline)
 	var duration := _format_duration(SaveManager.pending_offline_seconds)
-	offline_time_label.text = "Your nukes worked for %s" % duration
+	offline_time_label.text = duration
+	_fit_offline_frame()
 	offline_popup.visible = true
 	if daily_popup.visible:
 		daily_popup.visible = false

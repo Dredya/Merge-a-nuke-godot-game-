@@ -167,8 +167,15 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   base timer; the Buy Bomb button and bomb purchases were removed. Debug builds also
   show a "BUY CASH" section backed by the stub `IAPService` (it grants cash for free);
   release builds hide it until real Google Play Billing exists.
+- Base screen (first slice of the Figma UI kit, `art_source/previews/ui/`): the 3D world is
+  full-bleed behind the HUD; top bar with the cash pill and the shield widget (open = blue LOCK
+  BASE button with its price, locked = countdown panel); bottom row with the NEXT BOMB spawn
+  timer and the sell tray; nav items with a raised active tab and a Shop badge when a daily
+  reward or finished mission waits. The offline pop-up has the gold CLAIM x2 (ad) button, the
+  green CLAIM and a close button that claims x1. Tap targets are at least 132 px and text at
+  least 33 px on the 1080 canvas (checked by `test_phase9`).
 - Selling a bomb has two paths: drag it onto the 3D sell bin, or tap it to select
-  (lime ring) and press the SELL button next to the free-bomb timer. The payout is
+  (lime ring) and press the SELL tray button next to the spawn timer. The payout is
   `income_per_sec × sell_income_seconds` from `data/balance.json`.
 - New games and the Settings Reset button start on the 6-slot (2x3) base board.
   Board size is derived from the Grid Size upgrade level whenever the save loads,
@@ -216,7 +223,10 @@ save. Each test refuses to run otherwise. Keep new tests under `tools/` so this 
 
 Debug/visual scenes: `scenes/bomb_gallery.tscn` (1–15 plus milestone samples through 100) and
 `godot --path . --resolution 540x960 --script tools/capture.gd -- res://scenes/main.tscn user://shot.png base`
-(capture also accepts `shop`, `raid`, `upgrades`, `settings` as the third user argument).
+(capture also accepts `shop`, `raid`, `upgrades`, `settings` as the third user argument, `-` for
+none). A fourth argument `demo`, `selected` or `offline` sets up the Figma mock-up state with the
+frames' safe insets, and a fifth such as `1080x2400` renders off-screen at that canvas size:
+`godot --path . --resolution 1080x1000 --script tools/capture.gd -- res://scenes/main.tscn <png> - offline 1080x2400`.
 
 ## Notes
 - Original names, art, and audio only. Fonts are SIL OFL licensed (license texts included in `assets/fonts/`).

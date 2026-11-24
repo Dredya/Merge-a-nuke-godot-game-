@@ -10,6 +10,13 @@ const SCREENS := {
 	"upgrades": preload("res://scenes/upgrades_screen.tscn"),
 	"settings": preload("res://scenes/settings_screen.tscn"),
 }
+## Nav item layout from the Figma NavItem (data/ui_tokens.json layout.nav): tab inset
+## (sides, top), active bar size, active icon size, badge (x, y from the item's top
+## centre, diameter).
+const NAV_TAB_INSET := Vector2(9.0, 15.0)
+const NAV_BAR := Vector2(96.0, 9.0)
+const NAV_ICON_ACTIVE := 84.0
+const NAV_BADGE := Vector3(24.0, 18.0, 57.0)
 ## Max logical width of the centered UI column on wide windows (desktop/tablet).
 const MAX_CONTENT_WIDTH := 1200.0
 
@@ -26,6 +33,7 @@ const MAX_CONTENT_WIDTH := 1200.0
 ## Capture tool only: safe insets (left, top, right, bottom, canvas px) to pretend,
 ## so desktop captures line up with the phone mock-ups.
 var debug_insets := Vector4.ZERO
+var _shop_badge: Control
 
 var _current_screen: Control = null
 var _current_name: String = ""
@@ -96,26 +104,50 @@ func _setup_nav() -> void:
 		_nav_parts[screen_name] = parts
 		button.pressed.connect(show_screen.bind(screen_name))
 		button.pressed.connect(_press_anim.bind(button))
+	_shop_badge = _add_badge(shop_button)
+	# Deferred so a claim has finished updating its state before the badge looks.
+	GameState.cash_changed.connect(func(_cash: float) -> void: _update_badges.call_deferred())
+	MissionManager.mission_progress_changed.connect(func(_id: String, _p: int) -> void: _update_badges.call_deferred())
+	_update_badges()
 
 
 func _decorate_nav_button(button: Button, icon_kind: String, label_text: String) -> Dictionary:
 	button.text = ""
 	button.theme_type_variation = &"NavButton"
-	button.custom_minimum_size = Vector2(0.0, 112.0)
+	button.custom_minimum_size = Vector2(0.0, get_theme_constant(&"size_nav", &"Tokens"))
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	# Active state: a raised tab inset in the item, with a lime bar on its top edge.
+	var tab := PanelContainer.new()
+	tab.theme_type_variation = &"PanelNavTab"
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tab.offset_left = NAV_TAB_INSET.x
+	tab.offset_top = NAV_TAB_INSET.y
+	tab.offset_right = -NAV_TAB_INSET.x
+	tab.offset_bottom = -NAV_TAB_INSET.x
+	button.add_child(tab)
+	var bar := ColorRect.new()
+	bar.color = get_theme_color(&"live", &"Tokens")
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	bar.offset_left = -NAV_BAR.x * 0.5
+	bar.offset_right = NAV_BAR.x * 0.5
+	bar.offset_top = NAV_TAB_INSET.y - NAV_BAR.y
+	bar.offset_bottom = NAV_TAB_INSET.y
+	button.add_child(bar)
 
 	var box := VBoxContainer.new()
 	box.name = "Content"
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 0)
 	button.add_child(box)
 
 	var icon := UiIcon.new()
 	icon.name = "Icon"
 	icon.kind = icon_kind
-	icon.custom_minimum_size = Vector2(42.0, 42.0)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 
@@ -127,19 +159,39 @@ func _decorate_nav_button(button: Button, icon_kind: String, label_text: String)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(label)
 
-	var indicator := ColorRect.new()
-	indicator.name = "ActiveIndicator"
-	indicator.color = get_theme_color(&"live", &"Tokens")
-	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	indicator.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	indicator.offset_left = 0.0
-	indicator.offset_right = 0.0
-	indicator.offset_top = -8.0
-	indicator.offset_bottom = -3.0
-	indicator.visible = false
-	button.add_child(indicator)
+	return {"icon": icon, "label": label, "tab": tab, "bar": bar}
 
-	return {"button": button, "icon": icon, "label": label, "indicator": indicator}
+
+func _add_badge(button: Button) -> Control:
+	# Danger pill with "!", top right of the item's icon.
+	var badge := PanelContainer.new()
+	badge.theme_type_variation = &"PanelBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	badge.offset_left = NAV_BADGE.x
+	badge.offset_top = NAV_BADGE.y
+	badge.offset_right = NAV_BADGE.x + NAV_BADGE.z
+	badge.offset_bottom = NAV_BADGE.y + NAV_BADGE.z
+	var mark := Label.new()
+	mark.text = "!"
+	mark.theme_type_variation = &"ButtonText"
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.add_child(mark)
+	badge.visible = false
+	button.add_child(badge)
+	return badge
+
+
+func _update_badges() -> void:
+	# Shop: something is waiting to be collected (today's daily reward or a finished mission).
+	var waiting := GameState.daily_claimed_date != Time.get_date_string_from_system()
+	for mission in MissionManager.get_missions():
+		if mission is Dictionary:
+			var id := str(mission.get("id", ""))
+			var done := int(GameState.mission_progress.get(id, 0)) >= int(mission.get("target", 1))
+			waiting = waiting or (done and not bool(GameState.mission_claimed.get(id, false)))
+	_shop_badge.visible = waiting
 
 
 func show_screen(screen_name: String) -> void:
@@ -155,6 +207,7 @@ func show_screen(screen_name: String) -> void:
 	_current_name = screen_name
 	_set_active_screen(screen_name)
 	_animate_buttons(_current_screen)
+	_update_badges()
 
 
 func _set_active_screen(screen_name: String) -> void:
@@ -162,9 +215,11 @@ func _set_active_screen(screen_name: String) -> void:
 		var parts: Dictionary = _nav_parts[key]
 		var active := str(key) == screen_name
 		var color := get_theme_color(&"live" if active else &"text_muted", &"Tokens")
-		var label := parts["label"] as Label
-		label.add_theme_color_override("font_color", color)
-		(parts["indicator"] as ColorRect).visible = active
+		(parts["label"] as Label).add_theme_color_override("font_color", color)
+		var icon_size := NAV_ICON_ACTIVE if active else float(get_theme_constant(&"size_icon_m", &"Tokens"))
+		(parts["icon"] as Control).custom_minimum_size = Vector2(icon_size, icon_size)
+		(parts["tab"] as Control).visible = active
+		(parts["bar"] as Control).visible = active
 
 
 func _animate_buttons(root: Node) -> void:
