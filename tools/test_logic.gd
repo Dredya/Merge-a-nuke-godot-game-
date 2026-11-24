@@ -12,6 +12,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	_test_daily()
+	_test_numbers()
 	if _failures == 0:
 		print("LOGIC TEST: PASS")
 		get_tree().quit(0)
@@ -33,6 +34,27 @@ func _test_daily() -> void:
 	var after_first := GameState.cash
 	DailyRewardManager.claim()
 	_check(after_first > before and GameState.cash == after_first, "daily: a second claim on the same day grants nothing")
+
+
+func _test_numbers() -> void:
+	_check(Economy.format_number(1500.0) == "1.5K", "format: 1500 is 1.5K")
+	_check(Economy.format_number(1.0e40) == "1.00e40", "format: 1e40 is 1.00e40 (no %e)")
+	_check(Economy.format_number(9.999e36) == "1.00e37", "format: 9.999e36 rounds to 1.00e37")
+	Economy.upgrade_levels["spawn_tier"] = 60
+	var cost := Economy.get_upgrade_cost("spawn_tier")
+	_check(cost > 2.0e21 and cost < 2.5e21, "upgrade: spawn_tier level 60 costs ~2.3e21, not an int64 wrap")
+	GameState.cash = cost * 2.0
+	_check(Economy.buy_upgrade("spawn_tier") and absf(GameState.cash - cost) < cost * 1.0e-9, "upgrade: buying deducts the float cost")
+	Economy.upgrade_levels["spawn_tier"] = 0
+	Economy._recompute_multipliers()
+	var earn_ok := false
+	for mission in MissionManager.get_missions():
+		if mission is Dictionary and str(mission.get("type", "")) == "earn":
+			var id := str(mission.get("id", ""))
+			GameState.mission_progress[id] = 0
+			MissionManager.on_cash_earned(1.0e20)
+			earn_ok = int(GameState.mission_progress[id]) == int(mission.get("target", 1))
+	_check(earn_ok, "missions: earning 1e20 completes the earn mission instead of overflowing")
 
 
 func _check(condition: bool, label: String) -> void:

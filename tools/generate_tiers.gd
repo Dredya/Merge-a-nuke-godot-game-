@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## Run: godot --headless --path . --script tools/generate_tiers.gd
 
+const NumFormat := preload("res://scripts/num_format.gd")
 const PATH := "res://data/nuke_tiers.json"
 const MILESTONES := {
 	25: "Hyper",
@@ -71,7 +72,7 @@ func _make_tier(tier: int) -> Dictionary:
 	if milestone_name != null:
 		name = str(milestone_name)
 	else:
-		name = _format_number(income)
+		name = NumFormat.format(income)
 	var build_id := "singularity" if tier == 100 else "procedural"
 	var primary: Color
 	var secondary: Color
@@ -98,35 +99,3 @@ func _make_tier(tier: int) -> Dictionary:
 		"glow_color": "#" + glow.to_html(false),
 		"income_per_sec": income,
 	}
-
-
-func _format_number(value: float) -> String:
-	if value >= 1.0e36:
-		return ("%.2e" % value).replace("+", "")
-	var suffixes := ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"]
-	var v := value
-	var idx := 0
-	while v >= 1000.0 and idx < suffixes.size() - 1:
-		v /= 1000.0
-		idx += 1
-	if idx == 0:
-		return str(int(v))
-	if v < 10.0:
-		return _trim_decimal("%.2f%s" % [v, suffixes[idx]])
-	if v < 100.0:
-		return _trim_decimal("%.1f%s" % [v, suffixes[idx]])
-	return "%.0f%s" % [v, suffixes[idx]]
-
-
-func _trim_decimal(text: String) -> String:
-	var suffix := ""
-	for i in range(text.length()):
-		var ch := text.substr(i, 1)
-		if ch < "0" or ch > "9":
-			if ch == ".":
-				continue
-			suffix = text.substr(i)
-			text = text.substr(0, i)
-			break
-	text = text.rstrip("0").rstrip(".")
-	return text + suffix

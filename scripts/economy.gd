@@ -2,6 +2,7 @@ extends Node
 
 ## Autoload: cash flow, income, upgrades, and number formatting.
 
+const NumFormat := preload("res://scripts/num_format.gd")
 const UPGRADES_PATH := "res://data/upgrades.json"
 const BALANCE_PATH := "res://data/balance.json"
 
@@ -79,14 +80,12 @@ func get_upgrade_level(id: String) -> int:
 	return int(upgrade_levels.get(id, 0))
 
 
-func get_upgrade_cost(id: String) -> int:
+func get_upgrade_cost(id: String) -> float:
+	# Float, not int: spawn_tier costs pass int64 at level 53 (2000 * 2^53).
 	var u := get_upgrade(id)
 	if u.is_empty():
-		return 0
-	var base_cost := int(u.get("base_cost", 0))
-	var scale := float(u.get("cost_scale", 1.0))
-	var level := get_upgrade_level(id)
-	return int(float(base_cost) * pow(scale, float(level)))
+		return 0.0
+	return float(u.get("base_cost", 0)) * pow(float(u.get("cost_scale", 1.0)), float(get_upgrade_level(id)))
 
 
 func can_buy_upgrade(id: String) -> bool:
@@ -97,16 +96,14 @@ func can_buy_upgrade(id: String) -> bool:
 	var max_level := int(u.get("max_level", 999))
 	if level >= max_level:
 		return false
-	var cost := get_upgrade_cost(id)
-	return GameState.cash >= float(cost)
+	return GameState.cash >= get_upgrade_cost(id)
 
 
 func buy_upgrade(id: String) -> bool:
 	if not can_buy_upgrade(id):
 		return false
 	var u := get_upgrade(id)
-	var cost := get_upgrade_cost(id)
-	GameState.cash -= float(cost)
+	GameState.cash -= get_upgrade_cost(id)
 	GameState.cash_changed.emit(GameState.cash)
 	upgrade_levels[id] = get_upgrade_level(id) + 1
 	_apply_upgrade_effect(id, u)
@@ -181,35 +178,7 @@ func perform_prestige() -> bool:
 
 
 func format_number(value: float) -> String:
-	if value >= 1.0e36:
-		return ("%.2e" % value).replace("+", "")
-	var suffixes := ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"]
-	var v := value
-	var idx := 0
-	while v >= 1000.0 and idx < suffixes.size() - 1:
-		v /= 1000.0
-		idx += 1
-	if idx == 0:
-		return str(int(v))
-	if v < 10.0:
-		return _trim_decimal("%.2f%s" % [v, suffixes[idx]])
-	if v < 100.0:
-		return _trim_decimal("%.1f%s" % [v, suffixes[idx]])
-	return "%.0f%s" % [v, suffixes[idx]]
-
-
-func _trim_decimal(text: String) -> String:
-	var suffix := ""
-	for i in range(text.length()):
-		var ch := text.substr(i, 1)
-		if ch < "0" or ch > "9":
-			if ch == ".":
-				continue
-			suffix = text.substr(i)
-			text = text.substr(0, i)
-			break
-	text = text.rstrip("0").rstrip(".")
-	return text + suffix
+	return NumFormat.format(value)
 
 
 func set_event_multiplier(value: float) -> void:

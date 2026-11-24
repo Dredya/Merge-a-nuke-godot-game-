@@ -55,7 +55,8 @@ func on_raid() -> void:
 
 
 func on_cash_earned(amount: float) -> void:
-	_increment_type("earn", int(amount))
+	# Clamp before int(): income past 2^63/s would overflow into negative progress.
+	_increment_type("earn", int(minf(amount, 1.0e15)))
 
 
 func _increment_type(mtype: String, amount: int) -> void:

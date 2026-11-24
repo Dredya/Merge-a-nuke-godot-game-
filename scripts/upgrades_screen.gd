@@ -176,7 +176,7 @@ func _refresh() -> void:
 		progress.value = float(level)
 		info.add_child(progress)
 		var cost_label := Label.new()
-		cost_label.text = "MAXED" if level >= max_level else "COST $%s" % Economy.format_number(float(cost))
+		cost_label.text = "MAXED" if level >= max_level else "COST $%s" % Economy.format_number(cost)
 		cost_label.theme_type_variation = &"GoldLabel"
 		info.add_child(cost_label)
 
