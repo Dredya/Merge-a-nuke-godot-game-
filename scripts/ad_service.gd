@@ -1,6 +1,6 @@
 extends Node
 ## Interstitial ad manager. Shows an interstitial ad on a 3-minute cadence
-## while the player is on the base screen, gated by UI state and settings.
+## while the player is on the base screen, gated by UI state. Ads are always on.
 ## On platforms without the Admob native plugin (editor / headless tests) all
 ## calls are no-ops so gameplay and tests are unaffected.
 
@@ -15,7 +15,6 @@ signal rewarded_finished(earned: bool)
 
 const AD_INTERVAL := 180.0
 
-var ads_enabled: bool = true
 var _admob: Object = null
 var _loaded: bool = false
 var _showing: bool = false
@@ -27,7 +26,6 @@ var _rewarded_earned: bool = false
 
 
 func _ready() -> void:
-	_load_setting()
 	call_deferred("_find_admob")
 
 
@@ -95,26 +93,8 @@ func _find_node_of_class(node: Node, class_name_str: String) -> Object:
 	return null
 
 
-func _load_setting() -> void:
-	var config := ConfigFile.new()
-	if config.load(SaveManager.settings_path) == OK:
-		ads_enabled = bool(config.get_value("ads", "enabled", true))
-
-
-func set_ads_enabled(value: bool) -> void:
-	ads_enabled = value
-	var config := ConfigFile.new()
-	config.load(SaveManager.settings_path)
-	config.set_value("ads", "enabled", value)
-	config.save(SaveManager.settings_path)
-
-
-func is_ads_enabled() -> bool:
-	return ads_enabled
-
-
 func _try_load() -> void:
-	if _admob == null or not ads_enabled:
+	if _admob == null:
 		return
 	if not Engine.has_singleton("AdmobPlugin"):
 		# No native plugin (editor/headless): skip quietly.
@@ -124,7 +104,7 @@ func _try_load() -> void:
 
 
 func _try_load_rewarded() -> void:
-	if _admob == null or not ads_enabled:
+	if _admob == null:
 		return
 	if not Engine.has_singleton("AdmobPlugin"):
 		return
@@ -133,8 +113,6 @@ func _try_load_rewarded() -> void:
 
 
 func show_rewarded_ad() -> bool:
-	if not ads_enabled:
-		return false
 	if _rewarded_showing:
 		return false
 	# No native plugin (editor/headless): grant the reward immediately, like
@@ -212,8 +190,6 @@ func _on_interstitial_dismissed(_ad_info: Variant = null) -> void:
 ## Attempt to show an interstitial if one is loaded and conditions allow.
 ## Returns true if a show was triggered.
 func show_interstitial_if_ready() -> bool:
-	if not ads_enabled:
-		return false
 	if _showing:
 		return false
 	interstitial_requested.emit()

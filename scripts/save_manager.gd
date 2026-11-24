@@ -8,7 +8,7 @@ const MIN_OFFLINE_SECONDS := 60.0
 signal offline_earnings_ready(amount: float)
 
 var save_path := "user://save.json"
-## Read by AudioManager and AdService; lives here so test runs redirect it too.
+## Read by AudioManager; lives here so test runs redirect it too.
 var settings_path := "user://settings.cfg"
 var pending_offline: float = 0.0
 var pending_offline_seconds: float = 0.0

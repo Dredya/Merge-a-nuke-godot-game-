@@ -1049,8 +1049,6 @@ func _on_ad_timer_timeout() -> void:
 		return
 	if _is_dragging or _is_animating:
 		return
-	if not AdService.is_ads_enabled():
-		return
 	# Only fire while the base screen is the visible screen.
 	var main := get_tree().root.get_node_or_null("Main")
 	if main != null and main.has_method("get_current_screen_name"):
@@ -1086,10 +1084,6 @@ func _show_offline() -> void:
 
 
 func _on_claim_offline_x2() -> void:
-	if not AdService.is_ads_enabled():
-		# Ads disabled: grant the bonus without an ad.
-		_claim_offline(2)
-		return
 	_awaiting_rewarded = true
 	var shown := AdService.show_rewarded_ad()
 	if not shown:

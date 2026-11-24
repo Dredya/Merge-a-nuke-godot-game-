@@ -5,7 +5,6 @@ extends Control
 @onready var sound_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/SoundCheck
 @onready var music_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/MusicCheck
 @onready var vibration_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/VibrationCheck
-var ads_check: CheckButton
 @onready var quality_option: OptionButton = $Margin/VBox/Scroll/Content/VideoCard/VideoBox/QualityOption
 @onready var fps_option: OptionButton = $Margin/VBox/Scroll/Content/VideoCard/VideoBox/FpsOption
 @onready var save_button: Button = $Margin/VBox/Scroll/Content/SaveButton
@@ -18,16 +17,6 @@ func _ready() -> void:
 	sound_check.button_pressed = AudioManager.sound_enabled
 	music_check.button_pressed = AudioManager.music_enabled
 	vibration_check.button_pressed = AudioManager.vibration_enabled
-
-	# Ads toggle (interstitial every 3 minutes).
-	var audio_box := $Margin/VBox/Scroll/Content/AudioCard/AudioBox as VBoxContainer
-	ads_check = CheckButton.new()
-	ads_check.custom_minimum_size = Vector2(0, 64)
-	ads_check.theme_type_variation = &"CheckButton"
-	ads_check.text = "Ads (interstitial every 3 min)"
-	ads_check.button_pressed = AdService.is_ads_enabled()
-	audio_box.add_child(ads_check)
-	ads_check.toggled.connect(_on_ads_toggled)
 
 	quality_option.add_item("LOW", 0)
 	quality_option.add_item("HIGH", 1)
@@ -58,10 +47,6 @@ func _on_music_toggled(value: bool) -> void:
 
 func _on_vibration_toggled(value: bool) -> void:
 	AudioManager.set_vibration_enabled(value)
-
-
-func _on_ads_toggled(value: bool) -> void:
-	AdService.set_ads_enabled(value)
 
 
 func _on_quality_selected(index: int) -> void:
