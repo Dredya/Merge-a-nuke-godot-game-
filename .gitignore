@@ -10,3 +10,7 @@
 /build/
 *.keystore
 *.jks
+
+# Blender: backup files and Python bytecode from the art build scripts
+*.blend1
+__pycache__/

@@ -21,13 +21,23 @@ Android idle merge-and-raid game (Godot 4.7, GDScript, Mobile renderer, 3D, Robl
 ## Coding Rules (all future work)
 1. Use **static typing** in GDScript; comment non-obvious logic.
 2. Keep game data (tiers, upgrades, codes, missions, balance) in **Resources or JSON**, never hardcoded in scripts.
-3. Build 3D art from Godot primitives and code only. Do not import external 3D art/textures.
+3. **Model every 3D object in Blender** (owner's decision, 2026-11-24; this replaces the old
+   "primitives and code only" rule). Models are built by the Python scripts in `art_source/blender/`
+   and exported as GLB into `assets/models/`. Original art only: nothing is downloaded. Until a
+   model exists for an object, its old code-built version stays in the game as the fallback.
+   UI and 2D assets are designed in Figma; tokens live in `data/ui_tokens.json`, icons in `assets/ui/icons/`.
 4. After every change run `godot --headless --path . --quit` and fix **all** errors before continuing.
 5. Commit after each phase with a descriptive message.
 
 ---
 
 ## 3D Visual Design Spec (authoritative)
+
+> **Being replaced (2026-11-24).** The owner asked for a new look for the whole game ("rockets
+> do not look like rockets"). Sections 1 and 2 below describe the code-built art that is still in
+> the game; section 7 describes the current UI. A first slice of the new look (Blender models,
+> Figma UI) is in work on the branch `claude/godot-project-mcp-755de2` and is **not approved yet**.
+> These sections are rewritten once the owner approves it. Do not "restore" the game to this spec.
 
 ### 1. World and camera
 - Fixed `Camera3D`, isometric-style: yaw 45°, pitch −35°, orthographic.
