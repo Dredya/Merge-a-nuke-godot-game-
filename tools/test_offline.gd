@@ -54,6 +54,15 @@ func _run() -> void:
 		if image != null:
 			image.save_png("user://step7_offline.png")
 
+	# An ad that fails to show (or is closed early) grants nothing and keeps the popup.
+	base.set("_awaiting_rewarded", true)
+	base.call("_on_claim_offline_x2")
+	AdService.call("_on_rewarded_failed_to_show")
+	_check(
+		popup.visible and SaveManager.pending_offline == 2400000.0 and GameState.cash == 0.0 and not bool(base.get("_awaiting_rewarded")),
+		"offline: a double tap or failed ad grants nothing and keeps the popup open"
+	)
+
 	var cash_before := GameState.cash
 	await base.call("_on_claim_offline_x2")
 	_check(absf(GameState.cash - (cash_before + 4800000.0)) < 0.5, "offline: x2 claim added $4.8M")

@@ -41,8 +41,9 @@ func _find_admob() -> void:
 		if admob_script != null:
 			_admob = admob_script.new()
 			if _admob != null:
-				# Real production IDs (Space to Scrap).
-				_admob.is_real = true
+				# Production IDs (comment said "Space to Scrap"). Debug builds keep the
+				# plugin's Google demo ad units so test devices never request real ads.
+				_admob.is_real = not OS.is_debug_build()
 				var app_id := "ca-app-pub-3389954815701078~5919013762"
 				var interstitial_id := "ca-app-pub-3389954815701078/3215278043"
 				var rewarded_id := "ca-app-pub-3389954815701078/4746630378"
@@ -50,13 +51,9 @@ func _find_admob() -> void:
 				_admob.android_real_application_id = app_id
 				_admob.ios_debug_application_id = app_id
 				_admob.ios_real_application_id = app_id
-				_admob.android_debug_interstitial_id = interstitial_id
 				_admob.android_real_interstitial_id = interstitial_id
-				_admob.ios_debug_interstitial_id = interstitial_id
 				_admob.ios_real_interstitial_id = interstitial_id
-				_admob.android_debug_rewarded_id = rewarded_id
 				_admob.android_real_rewarded_id = rewarded_id
-				_admob.ios_debug_rewarded_id = rewarded_id
 				_admob.ios_real_rewarded_id = rewarded_id
 				if root != null:
 					root.add_child(_admob)
@@ -79,8 +76,17 @@ func _find_admob() -> void:
 			_admob.rewarded_ad_dismissed_full_screen_content.connect(_on_rewarded_dismissed)
 		if _admob.has_signal("rewarded_ad_showed_full_screen_content"):
 			_admob.rewarded_ad_showed_full_screen_content.connect(_on_rewarded_shown)
-		_try_load()
-		_try_load_rewarded()
+		if _admob.has_signal("rewarded_ad_failed_to_show_full_screen_content"):
+			_admob.rewarded_ad_failed_to_show_full_screen_content.connect(_on_rewarded_failed_to_show)
+		# Load only after the SDK is initialized: the plugin sends the request
+		# configuration (content rating, child-directed flags) in that callback.
+		if _admob.has_signal("initialization_completed"):
+			_admob.initialization_completed.connect(func(_status: Variant) -> void:
+				_try_load()
+				_try_load_rewarded()
+			)
+		if _admob.has_method("initialize"):
+			_admob.initialize()
 
 
 func _find_node_of_class(node: Node, class_name_str: String) -> Object:
@@ -134,7 +140,10 @@ func show_rewarded_ad() -> bool:
 	return false
 
 
-
+## True when a rewarded ad can be shown now (always true without the plugin,
+## where show_rewarded_ad() grants at once).
+func is_rewarded_ready() -> bool:
+	return _rewarded_loaded or _admob == null or not Engine.has_singleton("AdmobPlugin")
 
 
 func _on_rewarded_loaded(_ad_info: Variant = null, _resp: Variant = null) -> void:
@@ -151,6 +160,14 @@ func _on_rewarded_shown(_ad_info: Variant = null) -> void:
 
 func _on_rewarded_earned(_ad_info: Variant = null, _reward: Variant = null) -> void:
 	_rewarded_earned = true
+
+
+func _on_rewarded_failed_to_show(_ad_info: Variant = null, _err: Variant = null) -> void:
+	_rewarded_showing = false
+	_rewarded_earned = false
+	_rewarded_loaded = false
+	rewarded_finished.emit(false)
+	_try_load_rewarded()
 
 
 func _on_rewarded_dismissed(_ad_info: Variant = null) -> void:

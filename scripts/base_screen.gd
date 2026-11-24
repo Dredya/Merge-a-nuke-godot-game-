@@ -73,6 +73,7 @@ var _pending_daily: Dictionary = {}
 var _daily_popup_shown: bool = false
 var _milestone_tween: Tween
 var _awaiting_rewarded: bool = false
+var _x2_text: String = ""
 
 const TUTORIAL_STEPS := [
 	"A free bomb arrives every few seconds. Wait for two of the same tier.",
@@ -122,6 +123,7 @@ func _ready() -> void:
 	claim_daily_button.pressed.connect(_on_claim_daily)
 	tutorial_next_button.pressed.connect(_on_tutorial_next)
 	claim_x2_button.pressed.connect(_on_claim_offline_x2)
+	_x2_text = claim_x2_button.text
 	claim_button.pressed.connect(func(): _claim_offline(1))
 	GameState.slots_changed.connect(_on_slots_changed)
 	GameState.slot_count_changed.connect(_on_slot_count_changed)
@@ -948,6 +950,14 @@ func _update_hud() -> void:
 		lock_button.disabled = GameState.cash < LOCK_COST
 		lock_button.text = "LOCK $%d" % int(LOCK_COST)
 
+	if offline_popup.visible:
+		# x2 needs a completed rewarded ad; until one is loaded the button says so.
+		var ad_ready := AdService.is_rewarded_ready()
+		claim_x2_button.disabled = _awaiting_rewarded or not ad_ready
+		var x2_text := _x2_text if ad_ready else "AD NOT READY"
+		if claim_x2_button.text != x2_text:
+			claim_x2_button.text = x2_text
+
 	if GameState.empty_slot_count() <= 0:
 		free_progress.value = 100.0
 		free_seconds.text = "FULL"
@@ -1084,12 +1094,13 @@ func _show_offline() -> void:
 
 
 func _on_claim_offline_x2() -> void:
+	if _awaiting_rewarded:
+		return
 	_awaiting_rewarded = true
-	var shown := AdService.show_rewarded_ad()
-	if not shown:
-		# No ad ready (or no plugin): fall back to a normal claim.
+	if not AdService.show_rewarded_ad():
+		# No ad ready: keep the popup open; the player can wait for x2 or take x1.
 		_awaiting_rewarded = false
-		_claim_offline(1)
+	_update_hud()
 
 
 func _on_rewarded_earned() -> void:
@@ -1100,12 +1111,11 @@ func _on_rewarded_earned() -> void:
 
 
 func _on_rewarded_finished(earned: bool) -> void:
-	if not _awaiting_rewarded:
+	if not _awaiting_rewarded or earned:
 		return
-	if earned:
-		return
+	# The ad failed or was closed early: no x2, and the popup stays open.
 	_awaiting_rewarded = false
-	_claim_offline(1)
+	_update_hud()
 
 
 func _claim_offline(multiplier: int) -> void:
