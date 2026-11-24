@@ -28,10 +28,8 @@ func _check_login() -> void:
 	if GameState.daily_streak > 7:
 		GameState.daily_streak = 1
 	GameState.last_login_date = today
-	var day_index := GameState.daily_streak - 1
-	var amount: float = REWARDS[day_index] if day_index < REWARDS.size() else REWARDS[-1]
 	if GameState.daily_claimed_date != today:
-		daily_reward_available.emit(GameState.daily_streak, amount)
+		daily_reward_available.emit(GameState.daily_streak, get_reward_amount(GameState.daily_streak))
 
 
 func claim() -> void:
@@ -48,7 +46,7 @@ func get_reward_amount(day: int) -> float:
 	if REWARDS.is_empty():
 		return 0.0
 	var index := clampi(day - 1, 0, REWARDS.size() - 1)
-	return float(REWARDS[index])
+	return float(REWARDS[index]) * Economy.prestige_money_multiplier
 
 
 func _is_yesterday(last: String, today: String) -> bool:

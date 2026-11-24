@@ -253,7 +253,7 @@ func _refresh_missions() -> void:
 		info.add_child(name_label)
 		var progress_label := Label.new()
 		progress_label.text = "%d / %d  •  reward $%s" % [
-			progress, target, Economy.format_number(float(mission.get("reward_cash", 0.0)))
+			progress, target, Economy.format_number(MissionManager.get_reward(mission))
 		]
 		progress_label.theme_type_variation = &"MutedLabel"
 		info.add_child(progress_label)

@@ -136,7 +136,7 @@ func _ready() -> void:
 	EventManager.event_changed.connect(func(_event): _update_event_banner())
 
 	_auto_timer = Timer.new()
-	_auto_timer.wait_time = _spawn_wait()
+	_auto_timer.wait_time = Economy.spawn_wait()
 	_auto_timer.autostart = true
 	_auto_timer.timeout.connect(_on_auto_spawn)
 	add_child(_auto_timer)
@@ -225,11 +225,6 @@ func _grid_dims(n: int) -> Vector2i:
 			best_cols = c
 		c += 1
 	return Vector2i(best_cols, n / best_cols)
-
-
-func _spawn_wait() -> float:
-	# Fixed spawn cadence; progression comes from the Spawn Tier upgrade.
-	return 6.0
 
 
 # --- Board visuals ----------------------------------------------------------
@@ -571,7 +566,7 @@ func _sell_value(tier: int) -> float:
 	var income := 0.0
 	if tier_data != null:
 		income = tier_data.income_per_sec
-	return maxf(1.0, income * Economy.sell_income_seconds)
+	return maxf(1.0, income * Economy.sell_income_seconds) * Economy.prestige_money_multiplier
 
 
 func _on_sell_pressed() -> void:
@@ -922,7 +917,7 @@ func _on_lock_pressed() -> void:
 
 
 func _update_hud() -> void:
-	var income := GameState.income_per_second_total() * Economy.event_income_multiplier
+	var income := Economy.income_per_second()
 	cash_label.text = "$" + Economy.format_number(GameState.cash)
 	income_label.text = "+$" + Economy.format_number(income) + " / sec"
 

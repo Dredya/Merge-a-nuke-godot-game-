@@ -74,36 +74,8 @@ func _on_reset_pressed() -> void:
 
 
 func _on_reset_confirmed() -> void:
-	SaveManager.delete_save_files()
-	GameState.cash = 0.0
 	# A fresh player starts on the base 2x3 board; grid upgrades are bought again.
-	GameState.slot_count = GameState.BASE_SLOTS
-	GameState.slots.clear()
-	GameState.slots.resize(GameState.BASE_SLOTS)
-	for i in range(GameState.BASE_SLOTS):
-		GameState.slots[i] = 0
-	GameState.highest_tier_reached = 0
-	GameState.prestige_level = 0
-	GameState.lock_until = 0.0
-	GameState.lock_cooldown_until = 0.0
-	GameState.tutorial_completed = false
-	GameState.mission_progress.clear()
-	GameState.mission_claimed.clear()
-	GameState.daily_streak = 0
-	GameState.last_login_date = ""
-	GameState.daily_claimed_date = ""
-	GameState.mission_last_reset_date = ""
-	SaveManager.pending_offline = 0.0
-	SaveManager.pending_offline_seconds = 0.0
-	Economy.upgrade_levels.clear()
-	for upgrade in Economy.upgrades:
-		if upgrade is Dictionary:
-			Economy.upgrade_levels[str(upgrade.get("id", ""))] = 0
-	Economy._recompute_multipliers()
-	GameState.cash_changed.emit(GameState.cash)
-	GameState.slot_count_changed.emit()
-	GameState.slots_changed.emit()
-	SaveManager.save()
+	GameState.reset_run(false)
 	var main := get_tree().root.get_node_or_null("Main")
 	if main != null:
 		main.call("show_screen", "base")

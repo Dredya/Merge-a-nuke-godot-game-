@@ -85,7 +85,9 @@ func get_tier(tier_number: int) -> NukeTierScript:
 
 
 func add_cash(amount: float) -> void:
-	cash += amount * Economy.prestige_money_multiplier
+	# Amounts arrive with every multiplier applied (Economy.income_per_second()),
+	# so what the UI shows is what the player gets.
+	cash += amount
 	cash_changed.emit(cash)
 
 
@@ -97,7 +99,21 @@ func prestige() -> bool:
 	if not can_prestige():
 		return false
 	prestige_level += 1
-	# Reset run progress; permanent prestige bonuses are kept.
+	reset_run(true)
+	return true
+
+
+## Resets run progress. Prestige keeps the prestige level, tutorial and daily
+## streak; the Settings reset (keep_prestige = false) clears them and deletes
+## the save files too.
+func reset_run(keep_prestige: bool) -> void:
+	if not keep_prestige:
+		SaveManager.delete_save_files()
+		prestige_level = 0
+		tutorial_completed = false
+		daily_streak = 0
+		last_login_date = ""
+		daily_claimed_date = ""
 	cash = 0.0
 	slot_count = BASE_SLOTS
 	slots.clear()
@@ -118,11 +134,12 @@ func prestige() -> bool:
 		if upgrade is Dictionary:
 			Economy.upgrade_levels[str(upgrade.get("id", ""))] = 0
 	Economy._recompute_multipliers()
+	# Targets hold loot computed from the old income; regenerate them.
+	RaidService.refresh()
 	cash_changed.emit(cash)
 	slot_count_changed.emit()
 	slots_changed.emit()
 	SaveManager.save()
-	return true
 
 
 func do_prestige() -> bool:

@@ -35,8 +35,7 @@ func get_reward(product_id: String) -> float:
 		if p is Dictionary and str(p.get("id", "")) == product_id:
 			var base_cash := float(p.get("cash", 0.0))
 			var income_seconds := float(p.get("income_seconds", 0.0))
-			var income := GameState.income_per_second_total() * Economy.event_income_multiplier
-			var scaled := income * income_seconds
+			var scaled := Economy.income_per_second() * income_seconds
 			return maxf(base_cash, scaled)
 	return 0.0
 
@@ -44,8 +43,7 @@ func get_reward(product_id: String) -> float:
 func get_reward_for(product: Dictionary) -> float:
 	var base_cash := float(product.get("cash", 0.0))
 	var income_seconds := float(product.get("income_seconds", 0.0))
-	var income := GameState.income_per_second_total() * Economy.event_income_multiplier
-	return maxf(base_cash, income * income_seconds)
+	return maxf(base_cash, Economy.income_per_second() * income_seconds)
 
 
 func purchase(product_id: String) -> void:

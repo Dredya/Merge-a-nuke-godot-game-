@@ -147,8 +147,14 @@ func _recompute_multipliers() -> void:
 	)
 
 
+## Cash per second with every multiplier (event and prestige). Use this for
+## anything shown or granted from income.
+func income_per_second() -> float:
+	return GameState.income_per_second_total() * event_income_multiplier * prestige_money_multiplier
+
+
 func _on_income_tick() -> void:
-	var income := GameState.income_per_second_total() * event_income_multiplier
+	var income := income_per_second()
 	if income > 0.0:
 		GameState.add_cash(income)
 		income_granted.emit(income)

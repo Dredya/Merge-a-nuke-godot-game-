@@ -14,6 +14,7 @@ func _ready() -> void:
 	_test_daily()
 	_test_numbers()
 	_test_offline()
+	_test_prestige()
 	if _failures == 0:
 		print("LOGIC TEST: PASS")
 		get_tree().quit(0)
@@ -79,6 +80,37 @@ func _test_offline() -> void:
 	GameState.slots[0] = 0
 	SaveManager.pending_offline = 0.0
 	SaveManager.pending_offline_seconds = 0.0
+
+
+func _test_prestige() -> void:
+	for i in range(GameState.slots.size()):
+		GameState.slots[i] = 0
+	GameState.highest_tier_reached = GameState.MAX_TIER
+	GameState.cash = 1.0e30
+	Economy.upgrade_levels["spawn_tier"] = 40
+	RaidService.targets.append({"id": "rev_old", "name": "Old", "cash": 1.0e30, "locked": false, "cooldown_until": 0.0, "is_revenge": true})
+	_check(GameState.prestige(), "prestige: allowed at tier 100")
+	_check(
+		GameState.prestige_level == 1 and GameState.cash == 0.0 and GameState.highest_tier_reached == 0 and Economy.get_upgrade_level("spawn_tier") == 0,
+		"prestige: run progress reset, prestige level kept"
+	)
+	var targets_ok := not RaidService.targets.is_empty()
+	for target in RaidService.targets:
+		if float(target.get("cash", 0.0)) > 750.0 or bool(target.get("is_revenge", false)):
+			targets_ok = false
+	_check(targets_ok, "prestige: raid targets regenerated from the new income")
+	_check(Economy.spawn_wait() == 5.0, "prestige: free spawns come every 5 s")
+	GameState.slots[0] = 2
+	var shown := Economy.income_per_second()
+	var before := GameState.cash
+	Economy._on_income_tick()
+	_check(
+		absf(shown - 2.0 * 1.5 * Economy.event_income_multiplier) < 1.0e-9 and absf(GameState.cash - before - shown) < 1.0e-9,
+		"prestige: cash gained per tick equals the shown income (x1.5)"
+	)
+	GameState.slots[0] = 0
+	GameState.prestige_level = 0
+	Economy._recompute_multipliers()
 
 
 func _check(condition: bool, label: String) -> void:

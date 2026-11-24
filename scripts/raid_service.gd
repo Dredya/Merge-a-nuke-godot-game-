@@ -37,6 +37,11 @@ func get_targets() -> Array:
 	return targets
 
 
+func refresh() -> void:
+	_generate_targets()
+	targets_refreshed.emit()
+
+
 func _on_refresh() -> void:
 	# Keep revenge targets, regenerate the rest.
 	var revenge: Array = []
@@ -53,7 +58,7 @@ func _generate_targets() -> void:
 	targets.clear()
 	# Loot scales with the player's income (not current cash, which would
 	# compound exponentially across raids). Each target holds ~75s of income.
-	var base_loot := maxf(500.0, GameState.income_per_second_total() * 75.0)
+	var base_loot := maxf(500.0, Economy.income_per_second() * 75.0)
 	var count := randi_range(5, 8)
 	var name_offset := randi_range(0, AI_NAMES.size() - 1)
 	for i in range(count):

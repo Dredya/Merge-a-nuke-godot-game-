@@ -218,7 +218,7 @@ func _handle_resume() -> void:
 ## on its own; += keeps an unclaimed amount when the app pauses again (rewarded ad).
 func _accrue_offline(since: float) -> void:
 	var elapsed := clampf(Time.get_unix_time_from_system() - since, 0.0, Economy.offline_cap_hours * 3600.0)
-	var amount := elapsed * GameState.income_per_second_total() * Economy.event_income_multiplier
+	var amount := elapsed * Economy.income_per_second()
 	if elapsed >= MIN_OFFLINE_SECONDS and amount > 0.0:
 		pending_offline += amount
 		pending_offline_seconds += elapsed

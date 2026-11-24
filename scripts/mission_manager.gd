@@ -90,12 +90,16 @@ func claim(mission_id: String) -> bool:
 			return false
 		if bool(GameState.mission_claimed.get(mission_id, false)):
 			return false
-		var reward := float(m.get("reward_cash", 0))
-		GameState.add_cash(reward)
+		GameState.add_cash(get_reward(m))
 		GameState.mission_claimed[mission_id] = true
 		SaveManager.save()
 		return true
 	return false
+
+
+## Flat cash reward, boosted by prestige like all other money.
+func get_reward(mission: Dictionary) -> float:
+	return float(mission.get("reward_cash", 0.0)) * Economy.prestige_money_multiplier
 
 
 func get_missions() -> Array:

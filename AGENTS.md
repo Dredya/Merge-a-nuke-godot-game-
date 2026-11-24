@@ -178,7 +178,12 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   Settings are persisted in `user://settings.cfg`, separately from game progress.
 - `SaveManager` loads the newest valid file: `save.json`, or `save.json.bak` when the
   primary is missing or corrupt.
+- Income-based amounts (tick, offline, raid loot, sell value) use `Economy.income_per_second()`
+  (event and prestige multipliers applied); daily and mission rewards apply the prestige
+  multiplier themselves. `GameState.add_cash()` adds exactly the amount shown.
+- Prestige and the Settings reset share `GameState.reset_run()`, which also regenerates raid targets.
 - Offline earnings require at least 60 seconds away and are capped by the offline-cap upgrade.
+  An unclaimed amount is saved and later absences add to it.
 - Raid loot scales with the player's income (≈15s of income per raid, ~half of idle income per
   120s refresh cycle), not with current cash, to prevent exponential compounding.
 
