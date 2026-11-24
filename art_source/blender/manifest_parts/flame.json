@@ -1,0 +1,38 @@
+{
+  "model": "flame",
+  "module": "fx",
+  "entry": {
+    "file": "fx/flame.glb",
+    "kind": "fx",
+    "module": "fx",
+    "triangles": 48,
+    "draw_items": 1,
+    "size": [
+      0.2772,
+      0.72,
+      0.2772
+    ],
+    "bounds_min": [
+      -0.1386,
+      -0.72,
+      -0.1386
+    ],
+    "bounds_max": [
+      0.1386,
+      0.0,
+      0.1386
+    ],
+    "radius": 0.15,
+    "length": 0.72,
+    "nodes": {
+      "Body": {
+        "triangles": 48,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

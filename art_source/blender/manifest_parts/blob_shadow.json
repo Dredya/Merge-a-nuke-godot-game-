@@ -1,0 +1,37 @@
+{
+  "model": "blob_shadow",
+  "module": "fx",
+  "entry": {
+    "file": "fx/blob_shadow.glb",
+    "kind": "fx",
+    "module": "fx",
+    "triangles": 36,
+    "draw_items": 1,
+    "size": [
+      2.0,
+      0.0,
+      2.0
+    ],
+    "bounds_min": [
+      -1.0,
+      0.0,
+      -1.0
+    ],
+    "bounds_max": [
+      1.0,
+      0.0,
+      1.0
+    ],
+    "radius": 1.0,
+    "nodes": {
+      "Body": {
+        "triangles": 36,
+        "surfaces": [
+          "MN_Shadow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

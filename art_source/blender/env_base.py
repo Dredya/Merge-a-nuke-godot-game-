@@ -59,7 +59,7 @@ def _hazard_stripes(part, poly, z_lo, z_hi, period=0.64, width=0.32, slant=0.34,
                       HAZARD, mat=MAT_PAINT)
 
 
-def _pad(part, x, y, pad_top, radius, inner):
+def _pad(part, x, y, pad_top, radius, inner, segs=16):
     """Round launch pad: concrete plinth, raised yellow ring, dark floor with a yellow plus.
     The floor is at pad_top, where the game puts the bombs."""
     lip = pad_top + 0.028
@@ -67,7 +67,7 @@ def _pad(part, x, y, pad_top, radius, inner):
            (inner + 0.045, lip), (inner, pad_top), (0.0, pad_top)]
     rows = [(darken(PAD_SIDE, 0.12), PAD_SIDE), lighten(PAD_SIDE, 0.1), (HAZARD, MAT_GLOW),
             darken(HAZARD, 0.3), (PAD_FLOOR, lighten(PAD_FLOOR, 0.06))]
-    part.lathe(pts, rows, segs=16, xf=move(x, y, 0.0), sharp=(1, 2, 3, 4))
+    part.lathe(pts, rows, segs=segs, xf=move(x, y, 0.0), sharp=(1, 2, 3, 4))
     # Plus sign, turned so that it stands upright on screen. A hair above the floor.
     a, b = 0.30, 0.075
     plus = [(-b, -a), (b, -a), (b, -b), (a, -b), (a, b), (b, b), (b, a), (-b, a), (-b, b),
@@ -109,17 +109,32 @@ def build_deck(scene, cols, rows):
         if (i % cols + i // cols) % 2 == 1:
             part.poly([(x - half, y - half, 0.041), (x + half, y - half, 0.041),
                        (x + half, y + half, 0.041), (x - half, y + half, 0.041)], CONCRETE_ALT)
+    # Large boards get 12-sided pads and plain lamp blocks, to stay inside the budget.
+    big = cols * rows > 8
     for i, (x, y) in enumerate(slots):
-        _pad(part, x, y, pad_top, layout["pad_radius"], layout["pad_inner_radius"])
+        _pad(part, x, y, pad_top, layout["pad_radius"], layout["pad_inner_radius"],
+             segs=12 if big else 16)
         model.marker("Mk_Slot%d" % i, (x, y, pad_top))
     # Corner lamps on the frame.
     for sx in (1.0, -1.0):
         for sy in (1.0, -1.0):
             part.box((0.26, 0.26, 0.10), (sx * (hx - 0.42), sy * (hy - 0.42), 0.05),
-                     STEEL_DARK, bevel=0.03)
+                     STEEL_DARK, bevel=0.0 if big else 0.03)
             part.box((0.15, 0.15, 0.07), (sx * (hx - 0.42), sy * (hy - 0.42), 0.125), HAZARD,
-                     bevel=0.025, mat=MAT_GLOW)
+                     bevel=0.0 if big else 0.025, mat=MAT_GLOW)
     model.add(part)
     model.meta.update(cols=cols, rows=rows, slot_spacing=spacing, pad_top_y=pad_top,
                       slab=[round(hx * 2, 3), round(thick + 0.04, 3), round(hy * 2, 3)])
     return model
+
+
+def deck(cols, rows):
+    """A MODELS entry for one board layout: "deck_2x4": deck(2, 4)."""
+    return lambda scene: build_deck(scene, cols, rows)
+
+
+# The table build_assets.py looks for: file name (without folder) -> builder.
+# build_deck() works for every layout in data/art_layout.json; only 2x3 is built so far.
+MODELS = {
+    "deck_2x3": deck(2, 3),
+}

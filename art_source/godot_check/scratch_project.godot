@@ -1,7 +1,7 @@
 ; Scratch project: checks how Godot 4.7 imports the Merge-a-Nuke GLB files.
-; Not part of the game. Copy this file as "project.godot" into a folder OUTSIDE the game
-; project, together with check_import.gd, capture.gd, a copy of assets/models (without its
-; .gdignore) and dev/swatch.glb from make_swatch.py. Never run Godot on it inside the game folder.
+; Not part of the game. run_check.py copies this file as "project.godot" into a folder
+; OUTSIDE the game project, together with check_import.gd, capture.gd and a copy of
+; assets/models (without its .gdignore). Never run Godot on it inside the game folder.
 
 config_version=5
 

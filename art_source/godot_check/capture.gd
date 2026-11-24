@@ -2,8 +2,11 @@ extends SceneTree
 
 ## Windowed check: renders the imported models with the light, sky and camera of the game
 ## (numbers copied from scripts/low_poly.gd, base_world.gd and raid_world.gd) and saves a PNG.
-## godot --path . --resolution 540x960 --script capture.gd -- <mode> <out.png>
-## Modes: board, board_raw (imported materials untouched), board_low, lineup, raid, impact, swatch.
+## godot --path . --resolution 540x960 --script capture.gd -- <mode> <out.png> [keys]
+## Modes: board, board_raw (imported materials untouched), board_low, raid, impact, swatch,
+## swatch_srgb, lineup (a row of bombs; keys = up to ten manifest keys separated by commas,
+## default the reference slice) and model (one model framed to its size; keys = its key).
+## run_check.py drives all of this; see art_source/blender/README.md.
 
 const MODELS := "res://assets/models/"
 const SLOT_SPACING := 2.55
@@ -15,6 +18,7 @@ var _frames := 0
 var _manifest: Dictionary
 var _mats: Dictionary
 var _lods_seen := 0
+var _keys: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -23,6 +27,8 @@ func _initialize() -> void:
 		_mode = args[0]
 	if args.size() > 1:
 		_out = args[1]
+	if args.size() > 2:
+		_keys = args[2].split(",", false)
 	_manifest = JSON.parse_string(FileAccess.get_file_as_string(MODELS + "manifest.json"))["models"]
 	_mats = make_materials()
 	var world := Node3D.new()
@@ -32,6 +38,8 @@ func _initialize() -> void:
 			_build_swatch(world)
 		"lineup":
 			_build_lineup(world)
+		"model":
+			_build_model(world)
 		"raid", "impact":
 			_build_raid(world, _mode == "impact")
 		_:
@@ -196,11 +204,13 @@ func _build_board(world: Node3D, override_materials: bool, low: bool) -> void:
 
 func _build_lineup(world: Node3D) -> void:
 	_environment(world, true)
-	var keys := ["bombs/bomb_001", "bombs/bomb_004", "bombs/bomb_006", "bombs/bomb_020", "bombs/bomb_021",
+	var keys: Array = ["bombs/bomb_001", "bombs/bomb_004", "bombs/bomb_006", "bombs/bomb_020", "bombs/bomb_021",
 		"bombs/bomb_022", "bombs/bomb_023", "bombs/bomb_024", "bombs/bomb_025"]
+	if not _keys.is_empty():
+		keys = Array(_keys)
 	var step := 1.6
 	var right := Vector3(1.0, 0.0, -1.0).normalized()   # runs to the right on screen
-	var width := float(keys.size()) * step + 1.0
+	var width := 10.0 * step + 1.0                       # always the scale of a row of ten
 	var view := Vector2(DisplayServer.window_get_size())
 	_camera(world, width * view.y / view.x, Vector3(20.0, 20.0 + 0.75, 20.0))
 	var slab := MeshInstance3D.new()
@@ -216,6 +226,24 @@ func _build_lineup(world: Node3D) -> void:
 	world.add_child(slab)
 	for i in keys.size():
 		_bomb(world, keys[i], right * (float(i) - float(keys.size() - 1) * 0.5) * step + Vector3(0, 0.05, 0), 1.0, true, true)
+
+
+func _build_model(world: Node3D) -> void:
+	# One model of any kind, framed to the size the manifest gives.
+	_environment(world, true)
+	var key := String(_keys[0])
+	var lo: Array = _manifest[key]["bounds_min"]
+	var hi: Array = _manifest[key]["bounds_max"]
+	var a := Vector3(lo[0], lo[1], lo[2])
+	var b := Vector3(hi[0], hi[1], hi[2])
+	var centre := (a + b) * 0.5
+	var view := Vector2(DisplayServer.window_get_size())
+	var flat := Vector2(b.x - a.x, b.z - a.z).length()          # widest the footprint can look
+	var tall := (b.y - a.y) * 0.82 + flat * 0.58
+	var size := maxf(tall, flat * view.y / view.x) * 1.25 + 0.3
+	var cam := _camera(world, size, centre)
+	cam.position = centre + cam.basis.z * 40.0          # back along the line of sight
+	world.add_child(spawn(key))
 
 
 func _build_raid(world: Node3D, impact: bool) -> void:

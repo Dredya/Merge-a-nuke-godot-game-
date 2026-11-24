@@ -128,21 +128,26 @@ func _initialize() -> void:
 		info["bounds"] = [lo, hi]
 		report[key] = info
 		root.free()
-	# The swatch: decode the vertex colours Godot kept and compare with the hex values.
-	var swatch := (load("res://dev/swatch.glb") as PackedScene).instantiate()
-	var smesh := (swatch.get_child(0) as MeshInstance3D).mesh as ArrayMesh
-	var wanted := ["#E5392B", "#FFC83D", "#151A30", "#F2F6FF", "#4FE0FF", "#808080"]
+	# The swatch (optional, made by make_swatch.py): decode the vertex colours Godot kept
+	# and compare them with the hex values.
 	var swatch_lines: Array = []
-	for s in smesh.get_surface_count():
-		var arrays := smesh.surface_get_arrays(s)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-		for i in wanted.size():
-			for v in verts.size():
-				if absf(verts[v].x - float(i) * 1.2) < 0.6:
-					swatch_lines.append("%s %s stored as %s" % [smesh.surface_get_material(s).resource_name, wanted[i], colors[v].to_html(false)])
-					break
-	swatch.free()
+	if ResourceLoader.exists("res://dev/swatch.glb"):
+		var swatch := (load("res://dev/swatch.glb") as PackedScene).instantiate()
+		var smesh := (swatch.get_child(0) as MeshInstance3D).mesh as ArrayMesh
+		var wanted := ["#E5392B", "#FFC83D", "#151A30", "#F2F6FF", "#4FE0FF", "#808080"]
+		for s in smesh.get_surface_count():
+			var arrays := smesh.surface_get_arrays(s)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			for i in wanted.size():
+				for v in verts.size():
+					if absf(verts[v].x - float(i) * 1.2) < 0.6:
+						var stored := colors[v].to_html(false)
+						swatch_lines.append("%s %s stored as %s" % [smesh.surface_get_material(s).resource_name, wanted[i], stored])
+						if stored.to_lower() != String(wanted[i]).substr(1).to_lower():
+							problems.append("swatch colour %s arrived as %s" % [wanted[i], stored])
+						break
+		swatch.free()
 	var out := FileAccess.open("res://report_import.json", FileAccess.WRITE)
 	out.store_string(JSON.stringify({"problems": problems, "notes": notes, "swatch": swatch_lines, "models": report}, "  "))
 	print("CHECK notes: ", notes)

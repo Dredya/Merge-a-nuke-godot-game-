@@ -139,3 +139,9 @@ def build_target_village(scene):
     model.marker("Mk_Fx", (0.0, 0.0, GROUND_Z))
     model.meta.update(target_index=0, footprint=6.0, ground_y=GROUND_Z)
     return model
+
+
+# The table build_assets.py looks for: file name (without folder) -> builder.
+MODELS = {
+    "target_village": build_target_village,
+}

@@ -1,0 +1,61 @@
+{
+  "model": "bomb_004",
+  "module": "bombs_era1",
+  "entry": {
+    "file": "bombs/bomb_004.glb",
+    "kind": "bomb",
+    "module": "bombs_era1",
+    "tier": 4,
+    "name": "Gold Missile",
+    "triangles": 616,
+    "draw_items": 3,
+    "size": [
+      0.8867,
+      1.58,
+      0.8867
+    ],
+    "bounds_min": [
+      -0.4434,
+      0.0,
+      -0.4434
+    ],
+    "bounds_max": [
+      0.4434,
+      1.58,
+      0.4434
+    ],
+    "radius": 0.6102,
+    "height": 1.58,
+    "label_height": 1.82,
+    "shadow_radius": 0.56,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 616,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.66,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.82,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

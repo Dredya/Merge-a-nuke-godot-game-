@@ -1,0 +1,63 @@
+{
+  "model": "bomb_020",
+  "module": "bombs_era1",
+  "entry": {
+    "file": "bombs/bomb_020.glb",
+    "kind": "bomb",
+    "module": "bombs_era1",
+    "tier": 20,
+    "name": "524K",
+    "family": "two_stage",
+    "step": 0,
+    "triangles": 506,
+    "draw_items": 3,
+    "size": [
+      0.6293,
+      1.032,
+      0.6293
+    ],
+    "bounds_min": [
+      -0.3146,
+      0.0,
+      -0.3146
+    ],
+    "bounds_max": [
+      0.3146,
+      1.032,
+      0.3146
+    ],
+    "radius": 0.4302,
+    "height": 1.032,
+    "label_height": 1.272,
+    "shadow_radius": 0.44,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 506,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5332,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.272,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0258,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

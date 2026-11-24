@@ -1,0 +1,61 @@
+{
+  "model": "bomb_001",
+  "module": "bombs_era1",
+  "entry": {
+    "file": "bombs/bomb_001.glb",
+    "kind": "bomb",
+    "module": "bombs_era1",
+    "tier": 1,
+    "name": "Classic",
+    "triangles": 534,
+    "draw_items": 3,
+    "size": [
+      0.8795,
+      1.44,
+      0.8795
+    ],
+    "bounds_min": [
+      -0.4397,
+      0.0,
+      -0.4397
+    ],
+    "bounds_max": [
+      0.4397,
+      1.44,
+      0.4397
+    ],
+    "radius": 0.6003,
+    "height": 1.44,
+    "label_height": 1.68,
+    "shadow_radius": 0.56,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 534,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Metal",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.76,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.68,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.06,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

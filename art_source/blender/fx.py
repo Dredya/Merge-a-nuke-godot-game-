@@ -1,8 +1,10 @@
 """Effect meshes: rocket exhaust, smoke puff, mushroom cloud, blob shadow.
 
-All of them are one small Body. The game scales, fades and places them.
+All of them are one small Body with one material. The game scales, fades and places them.
 """
-from mn_core import BAKE_FAKE, BAKE_LIT, MAT_GLOW, MAT_PAINT, MAT_SHADOW, Model, Part
+import math
+
+from mn_core import BAKE_FAKE, BAKE_LIT, MAT_GLOW, MAT_PAINT, MAT_SHADOW, Model, Part, mix
 
 
 def build_flame(scene):
@@ -15,55 +17,63 @@ def build_flame(scene):
             ("#FFF3B0", "#FFFFFF")]
     part.lathe(pts, rows, segs=8, mat=MAT_GLOW)
     model.add(part)
-    model.meta.update(budget=48, length=0.72, radius=0.15)
+    model.meta.update(length=0.72, radius=0.15)
     return model
 
 
 def build_smoke(scene):
-    """Smoke puff for particles: a slightly lumpy ball one unit across, light on top."""
+    """Smoke puff for particles: a soft, slightly lumpy ball one unit across, light on top.
+    80 triangles: with fewer a ball reads as a pebble (the first version had 36)."""
     model = Model("fx/smoke", "fx", scene)
     part = Part("Body", gradient=0.0, sheen=0.0)
-    lump = (1.0, 0.93, 1.05, 0.96, 1.03, 0.95)
 
-    def wobble(seg, row):
-        return lump[(seg + 2 * row) % 6]
+    def colour(d):
+        return mix("#A9A097", "#FDFAF5", 0.5 + 0.5 * d.z)
 
-    part.ball(0.5, (0.0, 0.0, 0.0), None, segs=6, rings=4, mat=MAT_PAINT, bake=BAKE_LIT,
-              scale=(1.0, 1.0, 0.9), wobble=wobble,
-              rows=["#A39A91", ("#C2B9AF", "#E2DBD1"), ("#E2DBD1", "#F6F1EA"), "#FDFAF5"])
+    def lump(d):
+        return 1.0 + 0.06 * math.sin(3.0 * d.x + 1.0) * math.cos(2.5 * d.y) + 0.04 * d.z
+
+    part.icoball(0.5, (0.0, 0.0, 0.0), colour, subdivisions=2, mat=MAT_PAINT, bake=BAKE_LIT,
+                 scale=(1.0, 1.0, 0.9), lump=lump)
     model.add(part)
-    model.meta.update(budget=40, radius=0.5)
+    model.meta.update(radius=0.5)
     return model
 
 
 def build_mushroom(scene):
     """Mushroom cloud for the raid impact: dust skirt, white-hot stem, rolled fireball cap.
-    Stands on z = 0, 3.14 high, 1.25 in radius. The cap is small and high on purpose: the
-    camera looks down on it, and a wide low cap would hide the stem. Unshaded, with the
-    light painted in."""
+    Stands on z = 0, 3.14 high, about 1.25 in radius. The cap is small and high on
+    purpose: the camera looks down on it, and a wide low cap would hide the stem.
+    Unshaded, with the light painted in. 16 sides and soft bumps instead of the first
+    version's 12 sides with zig-zag bumps, which looked like a cut gem."""
     model = Model("fx/mushroom", "fx", scene)
     part = Part("Body")
-    pts = [(1.12, 0.00), (1.24, 0.10), (0.95, 0.27), (0.50, 0.37), (0.33, 0.70), (0.29, 1.30),
-           (0.33, 1.82), (0.62, 2.00), (0.98, 1.95), (1.14, 2.15), (1.10, 2.50), (0.88, 2.84),
-           (0.50, 3.05), (0.0, 3.14)]
+    pts = [(1.14, 0.00), (1.26, 0.08), (1.22, 0.17), (0.98, 0.26), (0.62, 0.33), (0.42, 0.45),
+           (0.34, 0.72), (0.30, 1.12), (0.30, 1.52), (0.35, 1.82), (0.52, 1.97), (0.80, 2.01),
+           (1.00, 1.97), (1.13, 2.07), (1.17, 2.25), (1.13, 2.47), (1.00, 2.70), (0.78, 2.90),
+           (0.48, 3.05), (0.20, 3.12), (0.0, 3.14)]
     dust, dust_hi = "#B39C80", "#E0CBA6"
-    rows = [(dust, dust_hi), (dust_hi, "#EBB273"), ("#EBB273", "#FF9A3A"),            # skirt
-            ("#FF9A3A", "#FFD45A"), ("#FFD45A", "#FFF3B0"), ("#FFF3B0", "#FFE98A"),   # stem
-            ("#FFC23A", "#F2622A"), ("#F2622A", "#D9482B"),                           # under the cap
-            ("#D9482B", "#FF7A2A"), ("#FF7A2A", "#FF9A32"),                           # rim
-            ("#FF9A32", "#FFB640"), ("#FFB640", "#FFD45A"), ("#FFD45A", "#FFE9A0")]   # crown
+    rows = [(dust, dust_hi), (dust_hi, "#E6C59A"), ("#E6C59A", "#EBB273"), ("#EBB273", "#F5A552"),
+            ("#F5A552", "#FF9A3A"),                                                   # skirt
+            ("#FF9A3A", "#FFD45A"), ("#FFD45A", "#FFF3B0"), ("#FFF3B0", "#FFF3B0"),
+            ("#FFF3B0", "#FFE07A"),                                                   # stem
+            ("#FFC23A", "#F2622A"), ("#F2622A", "#D9482B"), ("#D9482B", "#E2552A"),   # under the cap
+            ("#E2552A", "#FF7A2A"), ("#FF7A2A", "#FF8E2E"),                           # rim
+            ("#FF8E2E", "#FF9E34"), ("#FF9E34", "#FFAE3C"), ("#FFAE3C", "#FFBE48"),
+            ("#FFBE48", "#FFCC58"), ("#FFCC58", "#FFD868"), ("#FFD868", "#FFE07A")]   # crown
 
     def wobble(seg, row):
-        if row <= 2:                                  # ragged dust skirt
-            return 1.0 + 0.045 * (1.0 if seg % 2 == 0 else -1.0)
-        if row >= 8:                                  # gentle lumps on the cap
-            return 1.0 + 0.035 * (1.0 if (seg + row) % 3 == 0 else -0.5)
+        a = math.tau * seg / 16.0
+        if row <= 3:                                  # soft waves in the dust skirt
+            return 1.0 + 0.045 * math.sin(4.0 * a + 0.6 * row)
+        if row >= 12:                                 # gentle bulges on the cap
+            return 1.0 + 0.03 * math.sin(3.0 * a + 0.5 * row)
         return 1.0
 
-    part.lathe(pts, rows, segs=12, mat=MAT_GLOW, bake=BAKE_FAKE, wobble=wobble)
+    part.lathe(pts, rows, segs=16, mat=MAT_GLOW, bake=BAKE_FAKE, wobble=wobble)
     model.add(part)
     model.marker("Mk_Fx", (0.0, 0.0, 2.4))
-    model.meta.update(budget=320, height=3.14, radius=1.25)
+    model.meta.update(height=3.14, radius=1.25)
     return model
 
 
@@ -76,5 +86,14 @@ def build_blob_shadow(scene):
     part.lathe([(1.0, 0.0), (0.55, 0.0), (0.0, 0.0)], [ink, ink], segs=12, mat=MAT_SHADOW,
                alphas=[0.0, 0.40, 0.46])
     model.add(part)
-    model.meta.update(budget=36, radius=1.0)
+    model.meta.update(radius=1.0)
     return model
+
+
+# The table build_assets.py looks for: file name (without folder) -> builder.
+MODELS = {
+    "flame": build_flame,
+    "smoke": build_smoke,
+    "mushroom": build_mushroom,
+    "blob_shadow": build_blob_shadow,
+}

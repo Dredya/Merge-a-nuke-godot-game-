@@ -303,6 +303,30 @@ class Part:
         self.lathe(pts, rows if rows is not None else color, segs=segs, mat=mat, xf=place,
                    bake=bake, wobble=wobble)
 
+    def icoball(self, radius, loc, color_at, subdivisions=2, mat=MAT_PAINT, scale=(1, 1, 1),
+                lump=None, bake=None, xf=None):
+        """Evenly faceted ball (20 triangles at subdivisions 1, 80 at 2, 320 at 3), rounder
+        than ball() for the same triangle count. color_at(direction) gets a unit vector from
+        the centre and returns the colour of that vertex, so gradients are smooth.
+        lump(direction) scales the radius for soft bumps."""
+        tmp = bmesh.new()
+        bmesh.ops.create_icosphere(tmp, subdivisions=subdivisions, radius=1.0)
+        place = move(*loc) @ Matrix.Diagonal(Vector((scale[0], scale[1], scale[2], 1.0)))
+        if xf is not None:
+            place = xf @ place
+        tmp.verts.index_update()
+        made, tint = {}, {}
+        for v in tmp.verts:
+            d = v.co.normalized()
+            k = radius * (lump(d) if lump is not None else 1.0)
+            made[v.index] = self.vert(d * k, place)
+            tint[v.index] = color_at(d)
+        bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
+        for f in tmp.faces:
+            self.face([made[v.index] for v in f.verts], None, mat, bake,
+                      colors=[tint[v.index] for v in f.verts])
+        tmp.free()
+
     def torus(self, ring_radius, tube_radius, color, segs=16, tube=4, mat=MAT_GLOW, xf=None,
               bake=None, flat=1.0):
         """Ring around the Z axis. flat < 1 squashes the tube into a band."""
@@ -611,7 +635,7 @@ class Model:
 
     def __init__(self, path, kind, scene):
         self.path = path
-        self.kind = kind  # bomb, milestone, tier_100, fx, deck, raid_target
+        self.kind = kind  # see KINDS in build_assets.py and the folders in data/art_layout.json
         self.key = os.path.basename(path)
         self.collection = bpy.data.collections.new("MN_" + self.key)
         scene.collection.children.link(self.collection)
@@ -841,3 +865,106 @@ def nozzle(part, z_top, z_exit, r_throat, r_exit, color, glow=None, segs=12, wal
     rows = [(hot, hot_mat), (inside, darken(inside, 0.3)), lip if lip is not None else color,
             lip if lip is not None else color, (darken(color, 0.12), color)]
     part.lathe(pts, rows, segs=segs, mat=MAT_METAL, sharp=(1, 2, 3, 4))
+
+
+LABEL_GAP = 0.24
+# A fin that points at the camera is seen edge-on and, drawn full size, hangs below the
+# rocket like a pole. Fins towards and away from the camera are drawn this much shorter.
+EDGE_ON_FIN = 0.45
+
+
+def bomb_markers(model, height, nozzle_z, fx_z):
+    """The three markers every bomb carries: Mk_Label above the nose, Mk_Nozzle where the
+    exhaust leaves, Mk_Fx at the centre of the body."""
+    model.marker("Mk_Label", (0.0, 0.0, round(height + LABEL_GAP, 4)))
+    model.marker("Mk_Nozzle", (0.0, 0.0, round(nozzle_z, 4)))
+    model.marker("Mk_Fx", (0.0, 0.0, round(fx_z, 4)))
+
+
+def fin_outline(r_root, reach, z_top, z_root=0.16, foot=0.19, tip=0.13, sink=0.04):
+    """The usual swept fin a rocket stands on, as five (r, z) points for Part.fin():
+    root at the tail, foot on the ground from reach - foot to reach, an outer edge `tip`
+    high, and a leading edge that sweeps back up to the hull at z_top. r_root is the hull
+    radius; the two root points sink into the hull."""
+    return [(r_root - sink - 0.02, z_root), (reach - foot, 0.0), (reach, 0.0), (reach, tip),
+            (r_root - sink, z_top)]
+
+
+def scale_outline(outline, reach, keep=(0, -1)):
+    """Pulls a fin outline towards the hull (the root points stay)."""
+    n = len(outline)
+    fixed = {i % n for i in keep}
+    r_root = min(outline[i][0] for i in fixed)
+    return [(r, z) if i in fixed else (r_root + (r - r_root) * reach, z)
+            for i, (r, z) in enumerate(outline)]
+
+
+def fin_tints(base, tip=None):
+    """Five corner colours for a fin_outline(): darker at the foot, lighter (or the tip
+    colour) at the outer corner."""
+    tip = lighten(base, 0.2) if tip is None else tip
+    return [rgb(base), darken(base, 0.1), mix(base, tip, 0.6), rgb(tip), rgb(base)]
+
+
+def four_fins(part, outline, thick, color, colors=None, edge_on=EDGE_ON_FIN, skip=()):
+    """Two fins in full profile to the camera and two short strakes front and back.
+    skip lists the offsets (90, -90, 0, 180) to leave out, for example where boosters sit."""
+    for offset in (90.0, -90.0, 0.0, 180.0):
+        if offset in skip:
+            continue
+        shape = outline if abs(offset) == 90.0 else scale_outline(outline, edge_on)
+        part.fin(shape, thick, color, front(offset), colors=colors)
+
+
+def three_fins(part, outline, thick, color, colors=None):
+    """Three full fins: two in profile, the third at the back. Nothing points at the camera."""
+    for offset in (90.0, -90.0, 180.0):
+        part.fin(outline, thick, color, front(offset), colors=colors)
+
+
+def booster(part, az, core_radius, hull, trim, nose, glow, reach, tall=False, radius=0.115):
+    """Strap-on booster leaning on a stage of radius core_radius at azimuth az, with its
+    own nose, engine bell and one outer fin that reaches out to `reach`."""
+    r = radius
+    centre = core_radius + r - 0.01
+    z_shoulder, z_tip = (0.68, 0.96) if tall else (0.54, 0.80)
+    xf = rot_z(az) @ move(centre, 0.0, 0.0)
+    pts = [(0.07, 0.10), (r, 0.13), (r, z_shoulder)] + ogive(r, z_shoulder, z_tip, rows=3, power=0.8)
+    rows = [trim, (darken(hull, 0.06), hull), nose, nose, nose]
+    part.lathe(pts, rows, segs=6, xf=xf, sharp=(1, 2))
+    part.lathe([(0.0, 0.07), (0.085, 0.02), (0.10, 0.02), (0.07, 0.11)],
+               [(glow, MAT_GLOW), rgb("gunmetal"), rgb("gunmetal")],
+               segs=6, mat=MAT_METAL, xf=xf, sharp=(1, 2))
+    outline = [(centre + r - 0.03, 0.14), (centre + r + 0.06, 0.0), (reach, 0.0), (reach, 0.09),
+               (centre + r - 0.03, 0.40)]
+    part.fin(outline, 0.07, trim, az, inset=0.02)
+
+
+def orbit_ring(part, ring_radius, z, color, beads=2, bead_color=None, bead_radius=0.065,
+               tube=0.034, tilt_deg=0.0, ring=True):
+    """Glowing ring around the Z axis with beads on it, for a Spin_ part: without beads a
+    turning ring does not look as if it moved. ring=False leaves only the beads (orbiting
+    lights). tilt_deg tips the ring about the axis that points at the camera, so it
+    wobbles as it turns. Build it into its own Part and add it with Model.add_moving()
+    at origin (0, 0, z)."""
+    place = move(0.0, 0.0, z) @ rot_z(front()) @ rot_x(tilt_deg)
+    if ring:
+        part.torus(ring_radius, tube, color, segs=16, tube=4, xf=place)
+    bead_color = lighten(color, 0.4) if bead_color is None else bead_color
+    for k in range(beads):
+        part.ball(bead_radius, (ring_radius, 0.0, 0.0), bead_color, segs=8, rings=4, mat=MAT_GLOW,
+                  xf=place @ rot_z(360.0 * k / beads))
+
+
+def porthole(part, hull_radius, z, frame_color, pane_color, frame_radius=0.105, pane_radius=0.07,
+             az_deg=None, proud=0.03, segs=10):
+    """Round window that stands out of the hull towards the camera: a chunky frame with a
+    glowing pane. It is a solid disc, not a decal, so it also works where a decal would
+    sink into the facets of a narrow hull. hull_radius is the radius of the hull at z."""
+    az_deg = FRONT_AZ if az_deg is None else az_deg
+    face = hull_radius * math.cos(math.pi / 12.0) + proud
+    xf = move(0.0, 0.0, z) @ rot_z(az_deg) @ rot_y(90.0) @ move(0.0, 0.0, face)
+    depth = proud + hull_radius * 0.35
+    part.lathe([(frame_radius, -depth), (frame_radius, 0.0), (pane_radius, 0.0), (0.0, 0.0)],
+               [(darken(frame_color, 0.15), frame_color), lighten(frame_color, 0.1),
+                (pane_color, MAT_GLOW)], segs=segs, xf=xf, sharp=(1, 2))

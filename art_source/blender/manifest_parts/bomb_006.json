@@ -1,0 +1,83 @@
+{
+  "model": "bomb_006",
+  "module": "bombs_era1",
+  "entry": {
+    "file": "bombs/bomb_006.glb",
+    "kind": "bomb",
+    "module": "bombs_era1",
+    "tier": 6,
+    "name": "Neon Warhead",
+    "triangles": 750,
+    "draw_items": 4,
+    "size": [
+      0.9334,
+      1.58,
+      0.9334
+    ],
+    "bounds_min": [
+      -0.4667,
+      0.0,
+      -0.4667
+    ],
+    "bounds_max": [
+      0.4667,
+      1.58,
+      0.4667
+    ],
+    "radius": 0.603,
+    "height": 1.58,
+    "label_height": 1.82,
+    "shadow_radius": 0.58,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 654,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Orbs": {
+        "triangles": 96,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.66,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.82,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Orbs",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.6,
+        "pivot": [
+          0,
+          0.62,
+          0
+        ]
+      }
+    ]
+  }
+}

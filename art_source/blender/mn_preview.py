@@ -77,6 +77,13 @@ def screen_right():
     return core.az_vec(core.FRONT_AZ + 90.0)
 
 
+def screen_up(pitch_deg=PITCH_DEG):
+    """World direction that runs straight up the picture (the up vector of the camera)."""
+    p = math.radians(pitch_deg)
+    away = core.az_vec(core.FRONT_AZ, math.cos(p), math.sin(p))
+    return away.cross(screen_right()).normalized()
+
+
 def screen_back():
     """World direction (on the ground) that runs up the screen, away from the camera."""
     return core.az_vec(core.FRONT_AZ + 180.0)
