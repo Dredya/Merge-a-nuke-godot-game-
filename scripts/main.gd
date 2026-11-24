@@ -91,11 +91,11 @@ func _apply_content_width_cap() -> void:
 
 func _setup_nav() -> void:
 	var defs: Array[Dictionary] = [
-		{"name": "base", "label": "Base", "icon": "home", "button": base_button},
-		{"name": "shop", "label": "Shop", "icon": "shop", "button": shop_button},
-		{"name": "raid", "label": "Raid", "icon": "raid", "button": raid_button},
-		{"name": "upgrades", "label": "Upgrades", "icon": "upgrades", "button": upgrades_button},
-		{"name": "settings", "label": "Settings", "icon": "settings", "button": settings_button},
+		{"name": "base", "label": "Base", "icon": "nav_base", "button": base_button},
+		{"name": "shop", "label": "Shop", "icon": "nav_shop", "button": shop_button},
+		{"name": "raid", "label": "Raid", "icon": "nav_raid", "button": raid_button},
+		{"name": "upgrades", "label": "Upgrades", "icon": "nav_upgrades", "button": upgrades_button},
+		{"name": "settings", "label": "Settings", "icon": "nav_settings", "button": settings_button},
 	]
 	for def in defs:
 		var button := def["button"] as Button
@@ -120,12 +120,11 @@ func _decorate_nav_button(button: Button, icon_kind: String, label_text: String)
 	box.add_theme_constant_override("separation", 2)
 	button.add_child(box)
 
-	var icon := NavIcon.new()
+	var icon := UiIcon.new()
 	icon.name = "Icon"
 	icon.kind = icon_kind
 	icon.custom_minimum_size = Vector2(42.0, 42.0)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	icon.icon_color = C_MUTED
 	box.add_child(icon)
 
 	var label := Label.new()
@@ -171,7 +170,6 @@ func _set_active_screen(screen_name: String) -> void:
 		var parts: Dictionary = _nav_parts[key]
 		var active := str(key) == screen_name
 		var color := C_LIME if active else C_MUTED
-		(parts["icon"] as NavIcon).icon_color = color
 		var label := parts["label"] as Label
 		label.add_theme_color_override("font_color", color)
 		(parts["indicator"] as ColorRect).visible = active

@@ -1,16 +1,20 @@
 class_name UiIcon
 extends Control
 
-## Code-drawn vector icon set for the polished UI. No image assets required.
+## Icon by name. Draws res://assets/ui/icons/<kind>.svg (exported from the Figma
+## kit) when it exists, as exported and never tinted; kinds without an SVG yet
+## keep their code-drawn shape below, coloured with icon_color / accent_color.
 
-@export_enum(
-	"cash", "trophy", "merge", "raid", "spawn_tier", "grid", "offline",
-	"lock", "sound", "music", "vibration", "graphics", "save", "reset",
-	"back", "star", "chest", "lightning"
-) var kind: String = "cash":
+const ICON_DIR := "res://assets/ui/icons/%s.svg"
+
+@export var kind: String = "cash":
 	set(value):
 		kind = value
+		var path := ICON_DIR % kind
+		_texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
 		queue_redraw()
+
+var _texture: Texture2D
 
 @export var icon_color: Color = Color("#FFC83D"):
 	set(value):
@@ -27,7 +31,10 @@ extends Control
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(48.0, 48.0)
+	# The SVGs are imported at 2x with mipmaps; sample them so small sizes stay clean.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if custom_minimum_size == Vector2.ZERO:
+		custom_minimum_size = Vector2(48.0, 48.0)
 	resized.connect(queue_redraw)
 	queue_redraw()
 
@@ -35,6 +42,9 @@ func _ready() -> void:
 func _draw() -> void:
 	var extent := minf(size.x, size.y)
 	if extent <= 2.0:
+		return
+	if _texture != null:
+		draw_texture_rect(_texture, Rect2((size - Vector2(extent, extent)) * 0.5, Vector2(extent, extent)), false)
 		return
 	var c := size * 0.5
 	var s := extent
