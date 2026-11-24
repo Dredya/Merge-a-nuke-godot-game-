@@ -78,6 +78,9 @@ func save() -> void:
 		"mission_claimed": GameState.mission_claimed,
 		"mission_last_reset_date": GameState.mission_last_reset_date,
 		"tutorial_completed": GameState.tutorial_completed,
+		# Unclaimed offline earnings survive the app being killed before Claim.
+		"pending_offline": pending_offline,
+		"pending_offline_seconds": pending_offline_seconds,
 		"last_save_time": Time.get_unix_time_from_system(),
 	}
 	var json_text := JSON.stringify(data)
@@ -196,42 +199,27 @@ func load_save() -> void:
 	GameState.cash_changed.emit(GameState.cash)
 	GameState.slots_changed.emit()
 	Economy.upgrades_loaded.emit()
+	pending_offline = float(data.get("pending_offline", 0.0))
+	pending_offline_seconds = float(data.get("pending_offline_seconds", 0.0))
 	# Restore the last save time so resume/offline earnings work.
 	var last_time := float(data.get("last_save_time", 0.0))
 	if last_time > 0.0:
 		_last_save_time = last_time
-	# Offline earnings
-	if last_time > 0.0:
-		var now := Time.get_unix_time_from_system()
-		var elapsed := now - last_time
-		var cap := Economy.offline_cap_hours * 3600.0
-		if elapsed > cap:
-			elapsed = cap
-		if elapsed < 0.0:
-			elapsed = 0.0
-		var income := GameState.income_per_second_total() * Economy.event_income_multiplier
-		var amount := elapsed * income
-		if elapsed >= MIN_OFFLINE_SECONDS and amount > 0.0:
-			pending_offline = amount
-			pending_offline_seconds = elapsed
-			offline_earnings_ready.emit(amount)
+		_accrue_offline(last_time)
 
 
 func _handle_resume() -> void:
-	if _last_save_time <= 0.0:
-		_last_save_time = Time.get_unix_time_from_system()
-		return
-	var now := Time.get_unix_time_from_system()
-	var elapsed := now - _last_save_time
-	var cap := Economy.offline_cap_hours * 3600.0
-	if elapsed > cap:
-		elapsed = cap
-	if elapsed < 0.0:
-		elapsed = 0.0
-	var income := GameState.income_per_second_total() * Economy.event_income_multiplier
-	var amount := elapsed * income
+	if _last_save_time > 0.0:
+		_accrue_offline(_last_save_time)
+	_last_save_time = Time.get_unix_time_from_system()
+
+
+## Adds the earnings since `since` to the unclaimed amount. Each absence is capped
+## on its own; += keeps an unclaimed amount when the app pauses again (rewarded ad).
+func _accrue_offline(since: float) -> void:
+	var elapsed := clampf(Time.get_unix_time_from_system() - since, 0.0, Economy.offline_cap_hours * 3600.0)
+	var amount := elapsed * GameState.income_per_second_total() * Economy.event_income_multiplier
 	if elapsed >= MIN_OFFLINE_SECONDS and amount > 0.0:
-		pending_offline = amount
-		pending_offline_seconds = elapsed
+		pending_offline += amount
+		pending_offline_seconds += elapsed
 		offline_earnings_ready.emit(amount)
-	_last_save_time = now

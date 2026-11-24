@@ -13,6 +13,7 @@ func _ready() -> void:
 		return
 	_test_daily()
 	_test_numbers()
+	_test_offline()
 	if _failures == 0:
 		print("LOGIC TEST: PASS")
 		get_tree().quit(0)
@@ -55,6 +56,29 @@ func _test_numbers() -> void:
 			MissionManager.on_cash_earned(1.0e20)
 			earn_ok = int(GameState.mission_progress[id]) == int(mission.get("target", 1))
 	_check(earn_ok, "missions: earning 1e20 completes the earn mission instead of overflowing")
+
+
+func _test_offline() -> void:
+	SaveManager.pending_offline = 1234.0
+	SaveManager.pending_offline_seconds = 600.0
+	SaveManager.save()
+	SaveManager.pending_offline = 0.0
+	SaveManager.pending_offline_seconds = 0.0
+	SaveManager.load_save()
+	_check(SaveManager.pending_offline == 1234.0 and SaveManager.pending_offline_seconds == 600.0, "offline: an unclaimed amount survives save and load")
+	GameState.slots[0] = 1
+	var income := GameState.income_per_second_total() * Economy.event_income_multiplier * Economy.prestige_money_multiplier
+	SaveManager._accrue_offline(Time.get_unix_time_from_system() - 120.0)
+	_check(
+		absf(SaveManager.pending_offline - (1234.0 + 120.0 * income)) < income and absf(SaveManager.pending_offline_seconds - 720.0) < 1.0,
+		"offline: a new absence adds to the unclaimed amount instead of replacing it"
+	)
+	var before := SaveManager.pending_offline
+	SaveManager._accrue_offline(Time.get_unix_time_from_system() - 30.0)
+	_check(SaveManager.pending_offline == before, "offline: absences under 60 s add nothing")
+	GameState.slots[0] = 0
+	SaveManager.pending_offline = 0.0
+	SaveManager.pending_offline_seconds = 0.0
 
 
 func _check(condition: bool, label: String) -> void:
