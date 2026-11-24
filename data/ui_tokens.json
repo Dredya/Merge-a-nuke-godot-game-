@@ -116,7 +116,9 @@
     "GreenButton":    { "fill": "go",           "lip": "go-deep",     "text": "white", "type": "button-l", "meaning": "confirm, claim, buy when affordable" },
     "GoldButton":     { "fill": "cash",         "lip": "cash-deep",   "text": "white", "type": "button-l", "meaning": "bonus (watch ad), sell: cash comes to the player" },
     "BlueButton":     { "fill": "shield",       "lip": "shield-deep", "text": "white", "type": "button-m", "meaning": "lock / shield, information" },
-    "RecessedButton": { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "quiet action, close" }
+    "RecessedButton": { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "quiet action, close" },
+    "OrangeButton":   { "fill": "raid",         "lip": "raid-deep",   "text": "white", "type": "button-m", "meaning": "attack: launch (legacy name, not in Figma yet)" },
+    "SmallButton":    { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "row action on screens not redesigned yet (legacy, not in Figma)" }
   },
 
   "button_common": {
@@ -148,7 +150,10 @@
     "PanelInset":    { "fill": "panel-sunk",   "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": "5",  "use": "amount well inside a pop-up" },
     "PanelNavTab":   { "fill": "panel-raised", "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": 0,    "use": "active nav item background" },
     "PanelRibbon":   { "fill": "cash",         "outline": "ink",  "border": "outline", "radius": "s", "shadow": "hard", "margin": 0,    "use": "title plate of reward pop-ups" },
-    "PanelBadge":    { "fill": "danger",       "outline": "ink",  "border": "outline", "radius": 29,  "shadow": null,   "margin": 0,    "use": "nav badge" }
+    "PanelBadge":    { "fill": "danger",       "outline": "ink",  "border": "outline", "radius": 29,  "shadow": null,   "margin": 0,    "use": "nav badge" },
+    "PanelToast":    { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "3",  "use": "event banner, milestone toast (legacy, not in Figma yet)" },
+    "PanelSection":  { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "4",  "use": "section panel on Shop, Upgrades, Settings (legacy, not in Figma)" },
+    "PanelCard":     { "fill": "panel-raised", "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": "3",  "use": "row or card inside a panel (legacy, not in Figma)" }
   },
 
   "progress": {

@@ -64,7 +64,7 @@ visible = false
 [node name="LockPanel" type="PanelContainer" parent="VBox/TopHud/HudRow"]
 custom_minimum_size = Vector2(236, 0)
 layout_mode = 2
-theme_type_variation = &"PanelLock"
+theme_type_variation = &"PanelHud"
 
 [node name="LockBox" type="VBoxContainer" parent="VBox/TopHud/HudRow/LockPanel"]
 layout_mode = 2
