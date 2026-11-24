@@ -36,6 +36,8 @@ func _check_login() -> void:
 
 func claim() -> void:
 	var today := Time.get_date_string_from_system()
+	if GameState.daily_claimed_date == today:
+		return
 	var amount := get_reward_amount(GameState.daily_streak)
 	GameState.add_cash(amount)
 	GameState.daily_claimed_date = today
@@ -50,12 +52,5 @@ func get_reward_amount(day: int) -> float:
 
 
 func _is_yesterday(last: String, today: String) -> bool:
-	# Compare by parsing date strings (YYYY-MM-DD).
-	var last_parts := last.split("-")
-	var today_parts := today.split("-")
-	if last_parts.size() != 3 or today_parts.size() != 3:
-		return false
-	# Convert to unix day approximation
-	var last_days := int(last_parts[0]) * 365 + int(last_parts[1]) * 30 + int(last_parts[2])
-	var today_days := int(today_parts[0]) * 365 + int(today_parts[1]) * 30 + int(today_parts[2])
-	return today_days - last_days == 1
+	# Both are YYYY-MM-DD; parsed as UTC midnight, so consecutive days are exactly 86400 s apart.
+	return Time.get_unix_time_from_datetime_string(today) - Time.get_unix_time_from_datetime_string(last) == 86400

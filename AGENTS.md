@@ -192,6 +192,7 @@ godot --headless --path . tools/test_offline.tscn
 godot --headless --path . tools/test_low_quality.tscn
 godot --headless --path . tools/test_tutorial.tscn
 godot --headless --path . tools/test_phase9.tscn
+godot --headless --path . tools/test_logic.tscn
 godot --headless --path . --script tools/count_tris.gd
 godot --headless --path . --script tools/build_theme.gd
 godot --headless --path . --script tools/generate_tiers.gd
