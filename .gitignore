@@ -3,3 +3,10 @@
 /android/
 /capture_*.png
 /capture_*.png.import
+
+# Android release: the export preset holds the release keystore's user name and
+# password, and build/ holds the exported app bundles. Neither belongs in git.
+/export_presets.cfg
+/build/
+*.keystore
+*.jks
