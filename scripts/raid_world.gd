@@ -181,6 +181,22 @@ func _build_city(root: Node3D) -> void:
 	LowPoly.add_mesh(root, LowPoly.box(Vector3(0.08, 0.7, 0.08)), steel_c, Vector3(0.0, 5.31, 0.0), Vector3.ZERO, Vector3.ONE, "LandmarkAntenna")
 	LowPoly.add_mesh(root, LowPoly.box(Vector3(0.16, 0.16, 0.16)), red_mat, Vector3(0.0, 5.72, 0.0), Vector3.ZERO, Vector3.ONE, "LandmarkTip")
 
+	# Park block and elevated transit add depth to the cityscape.
+	var grass_mat := LowPoly.material(Color("#5FA85A"), 0.0, 0.8)
+	LowPoly.add_mesh(root, LowPoly.box(Vector3(1.5, 0.06, 1.5)), grass_mat, Vector3(2.0, 0.11, 2.0), Vector3.ZERO, Vector3.ONE, "Park")
+	LowPoly.add_mesh(root, LowPoly.box(Vector3(6.0, 0.18, 0.7)), steel_d, Vector3(0.0, 1.05, -2.8), Vector3.ZERO, Vector3.ONE, "Overpass")
+	LowPoly.add_mesh(root, LowPoly.box(Vector3(0.7, 0.18, 6.0)), steel_d, Vector3(2.8, 1.05, 0.0), Vector3.ZERO, Vector3.ONE, "OverpassB")
+	# Street lamps along the main roads.
+	var lamp_mat := LowPoly.material(Color("#FFF7D6"), 0.0, 0.2, Color("#FFF7D6"), 1.6, true)
+	for i in range(4):
+		var px: float = ([-2.6, 2.6, 0.0, 0.0] as Array[float])[i]
+		var pz: float = ([0.0, 0.0, -2.6, 2.6] as Array[float])[i]
+		LowPoly.add_mesh(root, LowPoly.box(Vector3(0.06, 0.9, 0.06)), steel_c, Vector3(px, 0.08 + 0.45, pz), Vector3.ZERO, Vector3.ONE, "LampPole%d" % i)
+		LowPoly.add_mesh(root, LowPoly.sphere(0.09, 4, 2), lamp_mat, Vector3(px, 0.08 + 0.95, pz), Vector3.ZERO, Vector3.ONE, "LampGlow%d" % i)
+	# Rooftop detail on the landmark.
+	LowPoly.add_mesh(root, LowPoly.box(Vector3(0.08, 0.5, 0.08)), steel_c, Vector3(0.25, 5.1, 0.25), Vector3.ZERO, Vector3.ONE, "LandmarkMastA")
+	LowPoly.add_mesh(root, LowPoly.box(Vector3(0.08, 0.5, 0.08)), steel_c, Vector3(-0.25, 5.1, -0.25), Vector3.ZERO, Vector3.ONE, "LandmarkMastB")
+
 	# Corner warning beacons keep the city reading as hostile territory.
 	var corners: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]
 	for i in range(corners.size()):
@@ -377,12 +393,22 @@ func _build_galaxy(root: Node3D) -> void:
 
 
 func _build_dotted_arc() -> void:
-	var dot_mat := LowPoly.material(Color.WHITE, 0.0, 0.2, Color.WHITE, 1.8, true, 0.9)
-	var mesh := LowPoly.sphere(0.07, 6, 3)
+	var dot_mat := LowPoly.material(Color.WHITE, 0.0, 0.2, Color.WHITE, 2.2, true, 0.95)
+	var glow_mat := LowPoly.material(Color("#B6F23C"), 0.0, 0.2, Color("#B6F23C"), 2.6, true, 0.85)
+	var dash_mesh := LowPoly.sphere(0.085, 6, 3)
 	for i in range(22):
 		var t := float(i) / 21.0
 		var pos := _arc_point(t)
-		LowPoly.add_mesh(self, mesh, dot_mat, pos, Vector3.ZERO, Vector3.ONE, "PathDot%d" % i)
+		LowPoly.add_mesh(self, dash_mesh, dot_mat, pos, Vector3.ZERO, Vector3.ONE, "PathDot%d" % i)
+		# Stylized corridor: a parallel lime guide line.
+		var side := _arc_side(t)
+		LowPoly.add_mesh(self, LowPoly.sphere(0.05, 4, 2), glow_mat, pos + side * 0.35, Vector3.ZERO, Vector3.ONE, "GuideDot%d" % i)
+	# Arrowheads mark the launch direction along the corridor.
+	for i in range(4):
+		var t := 0.18 + float(i) * 0.22
+		var pos := _arc_point(t)
+		var fwd := (_arc_point(t + 0.03) - pos).normalized()
+		LowPoly.add_mesh(self, LowPoly.prism(Vector3(0.16, 0.16, 0.16)), glow_mat, pos + Vector3(0.0, 0.18, 0.0), Vector3(0.0, rad_to_deg(atan2(fwd.x, fwd.z)), 0.0), Vector3.ONE, "Arrow%d" % i)
 
 
 func _build_missile() -> void:
@@ -442,6 +468,13 @@ func _build_camera() -> void:
 func _arc_point(t: float) -> Vector3:
 	var u := 1.0 - t
 	return u * u * ARC_START + 2.0 * u * t * ARC_CONTROL + t * t * ARC_END
+
+
+func _arc_side(t: float) -> Vector3:
+	var pos := _arc_point(t)
+	var next := _arc_point(clampf(t + 0.02, 0.0, 1.0))
+	var fwd := (next - pos).normalized()
+	return fwd.cross(Vector3.UP).normalized()
 
 
 func launch() -> void:

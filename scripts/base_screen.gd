@@ -63,6 +63,7 @@ var _selected_slot: int = -1
 
 var _auto_timer: Timer
 var _ui_timer: Timer
+var _ad_timer: Timer
 var _income_pool: Array[Label3D] = []
 var _label_font: Font
 var _rng := RandomNumberGenerator.new()
@@ -71,6 +72,7 @@ var _tutorial_step: int = 0
 var _pending_daily: Dictionary = {}
 var _daily_popup_shown: bool = false
 var _milestone_tween: Tween
+var _awaiting_rewarded: bool = false
 
 const TUTORIAL_STEPS := [
 	"A free bomb arrives every few seconds. Wait for two of the same tier.",
@@ -96,7 +98,12 @@ func _ready() -> void:
 	var root_vp := get_viewport()
 	if root_vp != null and not root_vp.size_changed.is_connected(_sync_viewport_size):
 		root_vp.size_changed.connect(_sync_viewport_size)
-	_sync_viewport_size()
+	# Defer and retry: on some platforms (Android) the container/parent has not
+	# been laid out yet during _ready, so the first sync can land on a 2x2
+	# viewport and stay there. Re-sync after layout settles.
+	call_deferred("_sync_viewport_size")
+	get_tree().create_timer(0.05).timeout.connect(_sync_viewport_size)
+	get_tree().create_timer(0.2).timeout.connect(_sync_viewport_size)
 	_cap_popup_widths()
 
 	slot_tiers.resize(GameState.slot_count)
@@ -122,6 +129,8 @@ func _ready() -> void:
 	Economy.income_granted.connect(_on_income_granted)
 	DailyRewardManager.daily_reward_available.connect(_on_daily_reward_available)
 	SaveManager.offline_earnings_ready.connect(_on_offline_ready)
+	AdService.rewarded_earned.connect(_on_rewarded_earned)
+	AdService.rewarded_finished.connect(_on_rewarded_finished)
 	EventManager.event_changed.connect(func(_event): _update_event_banner())
 
 	_auto_timer = Timer.new()
@@ -135,6 +144,12 @@ func _ready() -> void:
 	_ui_timer.autostart = true
 	_ui_timer.timeout.connect(_update_hud)
 	add_child(_ui_timer)
+
+	_ad_timer = Timer.new()
+	_ad_timer.wait_time = AdService.AD_INTERVAL
+	_ad_timer.autostart = true
+	_ad_timer.timeout.connect(_on_ad_timer_timeout)
+	add_child(_ad_timer)
 
 	_update_hud()
 	_update_event_banner()
@@ -1023,6 +1038,33 @@ func _check_pending_popups() -> void:
 	_check_pending_daily()
 
 
+func _on_ad_timer_timeout() -> void:
+	# Gate: only show when the player is actively on the base screen with no
+	# popup open and no drag/merge animation in flight.
+	if not is_inside_tree():
+		return
+	if not GameState.tutorial_completed:
+		return
+	if offline_popup.visible or daily_popup.visible or tutorial_popup.visible:
+		return
+	if _is_dragging or _is_animating:
+		return
+	if not AdService.is_ads_enabled():
+		return
+	# Only fire while the base screen is the visible screen.
+	var main := get_tree().root.get_node_or_null("Main")
+	if main != null and main.has_method("get_current_screen_name"):
+		if str(main.call("get_current_screen_name")) != "base":
+			return
+	var shown := AdService.show_interstitial_if_ready()
+	if not shown:
+		# Retry sooner if an ad was not ready.
+		_ad_timer.start(10.0)
+	else:
+		_ad_timer.start(AdService.AD_INTERVAL)
+	# React to dismissal by reloading state; nothing else needed here.
+
+
 func _on_offline_ready(amount: float) -> void:
 	if amount <= 0.0:
 		return
@@ -1044,8 +1086,32 @@ func _show_offline() -> void:
 
 
 func _on_claim_offline_x2() -> void:
-	AdService.show_rewarded_ad()
+	if not AdService.is_ads_enabled():
+		# Ads disabled: grant the bonus without an ad.
+		_claim_offline(2)
+		return
+	_awaiting_rewarded = true
+	var shown := AdService.show_rewarded_ad()
+	if not shown:
+		# No ad ready (or no plugin): fall back to a normal claim.
+		_awaiting_rewarded = false
+		_claim_offline(1)
+
+
+func _on_rewarded_earned() -> void:
+	if not _awaiting_rewarded:
+		return
+	_awaiting_rewarded = false
 	_claim_offline(2)
+
+
+func _on_rewarded_finished(earned: bool) -> void:
+	if not _awaiting_rewarded:
+		return
+	if earned:
+		return
+	_awaiting_rewarded = false
+	_claim_offline(1)
 
 
 func _claim_offline(multiplier: int) -> void:

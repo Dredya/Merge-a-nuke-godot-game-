@@ -31,6 +31,16 @@ var mission_progress: Dictionary = {}
 var mission_claimed: Dictionary = {}
 var mission_last_reset_date: String = ""
 var tutorial_completed: bool = false
+# Prestige progression (persists across resets of run progress).
+var prestige_level: int = 0
+var prestige_count: int:
+	get:
+		return prestige_level
+	set(value):
+		prestige_level = value
+var prestige_multiplier: float:
+	get:
+		return pow(1.5, float(prestige_level))
 
 
 func _ready() -> void:
@@ -75,8 +85,52 @@ func get_tier(tier_number: int) -> NukeTierScript:
 
 
 func add_cash(amount: float) -> void:
-	cash += amount
+	cash += amount * Economy.prestige_money_multiplier
 	cash_changed.emit(cash)
+
+
+func can_prestige() -> bool:
+	return highest_tier_reached >= MAX_TIER
+
+
+func prestige() -> bool:
+	if not can_prestige():
+		return false
+	prestige_level += 1
+	# Reset run progress; permanent prestige bonuses are kept.
+	cash = 0.0
+	slot_count = BASE_SLOTS
+	slots.clear()
+	slots.resize(BASE_SLOTS)
+	for i in range(BASE_SLOTS):
+		slots[i] = 0
+	highest_tier_reached = 0
+	owned_nukes.clear()
+	lock_until = 0.0
+	lock_cooldown_until = 0.0
+	mission_progress.clear()
+	mission_claimed.clear()
+	mission_last_reset_date = ""
+	SaveManager.pending_offline = 0.0
+	SaveManager.pending_offline_seconds = 0.0
+	Economy.upgrade_levels.clear()
+	for upgrade in Economy.upgrades:
+		if upgrade is Dictionary:
+			Economy.upgrade_levels[str(upgrade.get("id", ""))] = 0
+	Economy._recompute_multipliers()
+	cash_changed.emit(cash)
+	slot_count_changed.emit()
+	slots_changed.emit()
+	SaveManager.save()
+	return true
+
+
+func do_prestige() -> bool:
+	return prestige()
+
+
+func perform_prestige() -> bool:
+	return prestige()
 
 
 func commit_slots(new_slots: Array[int]) -> void:

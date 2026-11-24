@@ -43,6 +43,7 @@ func save() -> void:
 		"slot_count": GameState.slot_count,
 		"slots": GameState.slots,
 		"highest_tier_reached": GameState.highest_tier_reached,
+		"prestige_level": GameState.prestige_level,
 		"upgrade_levels": Economy.upgrade_levels,
 		"lock_until": GameState.lock_until,
 		"lock_cooldown_until": GameState.lock_cooldown_until,
@@ -183,6 +184,7 @@ func load_save() -> void:
 	if saved_upgrades is Dictionary:
 		for k in saved_upgrades.keys():
 			Economy.upgrade_levels[str(k)] = int(saved_upgrades[k])
+	GameState.prestige_level = int(data.get("prestige_level", 0))
 	Economy._recompute_multipliers()
 	GameState.slots.resize(GameState.slot_count)
 	var saved_slots: Variant = data.get("slots", [])

@@ -1,5 +1,7 @@
 extends Control
 
+const UiIconScript = preload("res://scripts/ui_icon.gd")
+
 ## Shop: daily reward and missions. Bombs now arrive for free on the base.
 
 var _content: VBoxContainer
@@ -58,34 +60,62 @@ func _build_ui() -> void:
 	scroll.add_child(_content)
 
 	_build_rewards()
-	_build_iap()
 	_build_missions()
 
 
-func _section(title_text: String) -> void:
+func _section(title_text: String, icon_kind: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_content.add_child(row)
+	var icon := _icon(icon_kind, Color("#FFC83D"))
+	icon.custom_minimum_size = Vector2(40, 40)
+	row.add_child(icon)
 	var label := Label.new()
 	label.text = title_text
 	label.theme_type_variation = &"H2"
 	label.add_theme_color_override("font_color", Color("#FFC83D"))
-	_content.add_child(label)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
 
 
-func _card() -> PanelContainer:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"PanelCard"
-	return card
+func _icon(kind: String, color: Color) -> Control:
+	var icon := UiIconScript.new()
+	icon.kind = kind
+	icon.icon_color = color
+	icon.accent_color = Color("#B6F23C")
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return icon
+
+
+func _section_panel(parent: VBoxContainer) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"PanelSection"
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+	return box
+
+
+func _separator(parent: VBoxContainer) -> void:
+	var line := HSeparator.new()
+	line.add_theme_constant_override("separation", 10)
+	parent.add_child(line)
 
 
 func _build_rewards() -> void:
-	_section("REWARDS")
+	_section("REWARDS", "cash")
+	var box := _section_panel(_content)
 
-	var daily_card := _card()
-	_content.add_child(daily_card)
 	var daily_row := HBoxContainer.new()
 	daily_row.add_theme_constant_override("separation", 14)
-	daily_card.add_child(daily_row)
+	box.add_child(daily_row)
+	var daily_icon := _icon("cash", Color("#FFC83D"))
+	daily_row.add_child(daily_icon)
 	var daily_text := VBoxContainer.new()
 	daily_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily_text.add_theme_constant_override("separation", 2)
 	daily_row.add_child(daily_text)
 	var daily_title := Label.new()
 	daily_title.text = "Daily Reward"
@@ -105,20 +135,28 @@ func _build_rewards() -> void:
 	_daily_button.pressed.connect(_on_claim_daily)
 	daily_row.add_child(_daily_button)
 
+	_separator(box)
+	var cash_title := Label.new()
+	cash_title.text = "BUY CASH"
+	cash_title.theme_type_variation = &"H2"
+	cash_title.add_theme_color_override("font_color", Color("#FFC83D"))
+	box.add_child(cash_title)
+	_build_iap(box)
 
-func _build_iap() -> void:
-	_section("BUY CASH")
+
+func _build_iap(parent: VBoxContainer) -> void:
 	for product in IAPService.get_products():
 		if not (product is Dictionary):
 			continue
 		var pid := str(product.get("id", ""))
-		var card := _card()
-		_content.add_child(card)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
-		card.add_child(row)
+		parent.add_child(row)
+		var icon := _icon("chest", Color("#FFC83D"))
+		row.add_child(icon)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 2)
 		row.add_child(info)
 		var title := Label.new()
 		title.text = str(product.get("name", pid))
@@ -150,10 +188,11 @@ func _refresh_iap() -> void:
 
 
 func _build_missions() -> void:
-	_section("MISSIONS")
+	_section("MISSIONS", "trophy")
+	var box := _section_panel(_content)
 	_missions_box = VBoxContainer.new()
-	_missions_box.add_theme_constant_override("separation", 8)
-	_content.add_child(_missions_box)
+	_missions_box.add_theme_constant_override("separation", 10)
+	box.add_child(_missions_box)
 
 
 func _refresh_all() -> void:
@@ -195,13 +234,14 @@ func _refresh_missions() -> void:
 		var target := int(mission.get("target", 1))
 		var progress := int(GameState.mission_progress.get(id, 0))
 		var claimed := bool(GameState.mission_claimed.get(id, false))
-		var card := _card()
-		_missions_box.add_child(card)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		card.add_child(row)
+		row.add_theme_constant_override("separation", 14)
+		_missions_box.add_child(row)
+		var icon := _icon("trophy", Color("#B6F23C"))
+		row.add_child(icon)
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.add_theme_constant_override("separation", 2)
 		row.add_child(info)
 		var name_label := Label.new()
 		name_label.text = str(mission.get("name", id))

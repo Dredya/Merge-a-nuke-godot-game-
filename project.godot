@@ -37,13 +37,12 @@ window/size/window_width_override=540
 window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/stretch/scale_mode="fractional"
-window/handheld/orientation=0
+window/handheld/orientation=1
 display/window/dpi/allow_hidpi=true
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/funplay_mcp/plugin.cfg")
+enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg", "res://addons/funplay_mcp/plugin.cfg")
 
 [physics]
 
@@ -53,3 +52,4 @@ enabled=PackedStringArray("res://addons/funplay_mcp/plugin.cfg")
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

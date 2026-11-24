@@ -197,6 +197,8 @@ func _build_slots() -> void:
 
 	var edge_mat := LowPoly.material(C_PAD_EDGE, 0.0, 0.9)
 	var pad_mat := LowPoly.material(C_PAD, 0.0, 0.8)
+	var inset_mat := LowPoly.material(Color("#6E747E"), 0.0, 0.75)
+	var grid_mat := LowPoly.material(Color("#B6F23C"), 0.0, 0.45, Color("#B6F23C"), 0.28)
 	for i in range(SLOT_COUNT):
 		var pos := slot_position(i)
 		var pad := Node3D.new()
@@ -221,6 +223,34 @@ func _build_slots() -> void:
 			Vector3(0.0, 45.0, 0.0),
 			Vector3.ONE,
 			"Pad"
+		)
+		# Inset diamond plate plus a subtle lime cross reads as a modern grid pad.
+		LowPoly.add_mesh(
+			pad,
+			LowPoly.box(Vector3(PAD_SIZE * 0.86, 0.055, PAD_SIZE * 0.86)),
+			inset_mat,
+			Vector3(0.0, 0.004, 0.0),
+			Vector3(0.0, 45.0, 0.0),
+			Vector3.ONE,
+			"PadInset"
+		)
+		LowPoly.add_mesh(
+			pad,
+			LowPoly.box(Vector3(PAD_SIZE * 0.72, 0.018, 0.035)),
+			grid_mat,
+			Vector3(0.0, 0.036, 0.0),
+			Vector3(0.0, 45.0, 0.0),
+			Vector3.ONE,
+			"GridLineA"
+		)
+		LowPoly.add_mesh(
+			pad,
+			LowPoly.box(Vector3(PAD_SIZE * 0.72, 0.018, 0.035)),
+			grid_mat,
+			Vector3(0.0, 0.036, 0.0),
+			Vector3(0.0, -45.0, 0.0),
+			Vector3.ONE,
+			"GridLineB"
 		)
 
 
@@ -260,6 +290,7 @@ func _build_props() -> void:
 	_build_runway(root, hz)
 	_build_sign(root, Vector3(hx + 1.8, GROUND_TOP_Y, -1.6))
 	_build_sell_bin(root, hx, hz)
+	_build_extra_props(root, hx, hz)
 
 
 func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
@@ -316,6 +347,50 @@ func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
 	label.position = Vector3(0.0, 1.9, 0.0)
 	_sell_bin_root.add_child(label)
 
+
+func _build_extra_props(root: Node3D, hx: float, hz: float) -> void:
+	# Low-poly environmental accents that sell the test-range setting without
+	# occluding the merge board. Everything stays on the near edges or far back.
+	var crate_mat := LowPoly.material(Color("#8A6B3A"), 0.0, 0.85)
+	var crate_dark := LowPoly.material(Color("#6B4A2E"), 0.0, 0.9)
+	var barrier_mat := LowPoly.material(Color("#FFC83D"), 0.0, 0.5, Color("#FFC83D"), 0.6, true)
+	var metal := LowPoly.material(Color("#7A7F88"), 0.45, 0.35)
+	var light_mat := LowPoly.material(Color("#6FA0FF"), 0.0, 0.2, Color("#6FA0FF"), 2.0, true)
+	var mesa_mat := LowPoly.material(Color("#C8A97E"), 0.0, 0.95)
+	var mesa_dark := LowPoly.material(Color("#A8895E"), 0.0, 0.95)
+	# Crates beside the sell bin.
+	for i in range(3):
+		var h := 0.55 + float(i) * 0.12
+		LowPoly.add_mesh(root, LowPoly.box(Vector3(0.7, h, 0.7)), crate_mat if i % 2 == 0 else crate_dark,
+			Vector3(4.6 + float(i) * 0.2, GROUND_TOP_Y + h * 0.5, hz + 3.0 + float(i) * 0.15),
+			Vector3(0.0, float(i) * 12.0, 0.0), Vector3.ONE, "Crate%d" % i)
+	# Sandbag barriers on the far corners.
+	for side in [-1.0, 1.0]:
+		for j in range(4):
+			LowPoly.add_mesh(root, LowPoly.box(Vector3(1.1, 0.32, 0.42)), LowPoly.material(Color("#B89B6E") if j % 2 == 0 else Color("#A88B60"), 0.0, 0.9),
+				Vector3(side * (hx + 0.8), GROUND_TOP_Y + 0.16, -hz + 0.6 + float(j) * 0.46),
+				Vector3(0.0, side * 8.0, 0.0), Vector3.ONE, "Sandbag%s%d" % [str(int(side)), j])
+	# Antenna dish on the far right.
+	LowPoly.add_mesh(root, LowPoly.cylinder(0.05, 0.05, 2.2, 6), metal, Vector3(hx + 2.4, GROUND_TOP_Y + 1.1, 0.4), Vector3.ZERO, Vector3.ONE, "AntennaMast")
+	LowPoly.add_mesh(root, LowPoly.cylinder(0.9, 0.9, 0.12, 8), metal, Vector3(hx + 2.4, GROUND_TOP_Y + 2.35, 0.4), Vector3(72.0, 0.0, 0.0), Vector3.ONE, "AntennaDish")
+	LowPoly.add_mesh(root, LowPoly.sphere(0.16, 6, 3), light_mat, Vector3(hx + 2.4, GROUND_TOP_Y + 2.9, 0.4), Vector3.ZERO, Vector3.ONE, "AntennaTip")
+	# Distant mesas behind the back fence.
+	var mesa_defs: Array[Dictionary] = [
+		{"pos": Vector3(-12.0, -2.4, -hz - 6.0), "scale": Vector3(4.5, 2.6, 3.0)},
+		{"pos": Vector3(13.5, -2.4, -hz - 4.5), "scale": Vector3(5.0, 3.0, 3.5)},
+		{"pos": Vector3(0.0, -2.4, -hz - 8.0), "scale": Vector3(3.8, 2.0, 2.6)},
+	]
+	for i in range(mesa_defs.size()):
+		var def: Dictionary = mesa_defs[i]
+		LowPoly.add_mesh(root, LowPoly.prism(Vector3(def["scale"].x, def["scale"].y, def["scale"].z)), mesa_mat if i % 2 == 0 else mesa_dark, def["pos"] as Vector3, Vector3.ZERO, Vector3.ONE, "Mesa%d" % i)
+	# Runway edge lights.
+	for i in range(6):
+		var x := -10.0 + float(i) * 4.0
+		LowPoly.add_mesh(root, LowPoly.box(Vector3(0.12, 0.12, 0.12)), light_mat, Vector3(x, GROUND_TOP_Y + 0.12, hz + 4.2 + 1.5), Vector3.ZERO, Vector3.ONE, "RunwayLight%d" % i)
+	# Fuel tanks near the hangar edge.
+	for i in range(2):
+		LowPoly.add_mesh(root, LowPoly.cylinder(0.7, 0.7, 1.6, 8), metal, Vector3(-hx - 2.0 - float(i) * 1.8, GROUND_TOP_Y + 0.8, hz + 1.2), Vector3.ZERO, Vector3.ONE, "FuelTank%d" % i)
+		LowPoly.add_mesh(root, LowPoly.cylinder(0.75, 0.75, 0.12, 8), crate_dark, Vector3(-hx - 2.0 - float(i) * 1.8, GROUND_TOP_Y + 1.66, hz + 1.2), Vector3.ZERO, Vector3.ONE, "FuelTankLid%d" % i)
 
 func _build_fence(root: Node3D, hx: float, hz: float) -> void:
 	# Chain-link panels on the two far sides only, leaving the near edge open so

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/settings_screen.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui_icon.gd" id="2"]
 
 [node name="SettingsScreen" type="Control"]
 layout_mode = 3
@@ -40,9 +41,21 @@ horizontal_scroll_mode = 0
 [node name="Content" type="VBoxContainer" parent="Margin/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 14
 
-[node name="AudioSection" type="Label" parent="Margin/VBox/Scroll/Content"]
+[node name="AudioSection" type="HBoxContainer" parent="Margin/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Control" parent="Margin/VBox/Scroll/Content/AudioSection"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+script = ExtResource("2")
+kind = "sound"
+icon_color = Color(1, 0.784314, 0.239216, 1)
+accent_color = Color(0.713726, 0.94902, 0.235294, 1)
+
+[node name="Label" type="Label" parent="Margin/VBox/Scroll/Content/AudioSection"]
 layout_mode = 2
 theme_type_variation = &"H2"
 theme_override_colors/font_color = Color(1, 0.784314, 0.239216, 1)
@@ -50,11 +63,11 @@ text = "AUDIO"
 
 [node name="AudioCard" type="PanelContainer" parent="Margin/VBox/Scroll/Content"]
 layout_mode = 2
-theme_type_variation = &"PanelCard"
+theme_type_variation = &"PanelSection"
 
 [node name="AudioBox" type="VBoxContainer" parent="Margin/VBox/Scroll/Content/AudioCard"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="SoundCheck" type="CheckButton" parent="Margin/VBox/Scroll/Content/AudioCard/AudioBox"]
 custom_minimum_size = Vector2(0, 64)
@@ -74,7 +87,19 @@ layout_mode = 2
 theme_type_variation = &"CheckButton"
 text = "Vibration"
 
-[node name="VideoSection" type="Label" parent="Margin/VBox/Scroll/Content"]
+[node name="VideoSection" type="HBoxContainer" parent="Margin/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Control" parent="Margin/VBox/Scroll/Content/VideoSection"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+script = ExtResource("2")
+kind = "graphics"
+icon_color = Color(1, 0.784314, 0.239216, 1)
+accent_color = Color(0.713726, 0.94902, 0.235294, 1)
+
+[node name="Label" type="Label" parent="Margin/VBox/Scroll/Content/VideoSection"]
 layout_mode = 2
 theme_type_variation = &"H2"
 theme_override_colors/font_color = Color(1, 0.784314, 0.239216, 1)
@@ -82,7 +107,7 @@ text = "GRAPHICS"
 
 [node name="VideoCard" type="PanelContainer" parent="Margin/VBox/Scroll/Content"]
 layout_mode = 2
-theme_type_variation = &"PanelCard"
+theme_type_variation = &"PanelSection"
 
 [node name="VideoBox" type="VBoxContainer" parent="Margin/VBox/Scroll/Content/VideoCard"]
 layout_mode = 2
@@ -113,7 +138,19 @@ text = "FPS Cap"
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
-[node name="DataSection" type="Label" parent="Margin/VBox/Scroll/Content"]
+[node name="DataSection" type="HBoxContainer" parent="Margin/VBox/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Control" parent="Margin/VBox/Scroll/Content/DataSection"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+script = ExtResource("2")
+kind = "save"
+icon_color = Color(1, 0.784314, 0.239216, 1)
+accent_color = Color(0.713726, 0.94902, 0.235294, 1)
+
+[node name="Label" type="Label" parent="Margin/VBox/Scroll/Content/DataSection"]
 layout_mode = 2
 theme_type_variation = &"H2"
 theme_override_colors/font_color = Color(1, 0.784314, 0.239216, 1)
@@ -122,19 +159,19 @@ text = "DATA"
 [node name="SaveButton" type="Button" parent="Margin/VBox/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_type_variation = &"GreenButton"
+theme_type_variation = &"RecessedButton"
 text = "SAVE NOW"
 
 [node name="ResetButton" type="Button" parent="Margin/VBox/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_type_variation = &"DangerButton"
+theme_type_variation = &"RecessedButton"
 text = "RESET SAVE"
 
 [node name="BackButton" type="Button" parent="Margin/VBox/Scroll/Content"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
-theme_type_variation = &"BlueButton"
+theme_type_variation = &"RecessedButton"
 text = "BACK TO BASE"
 
 [node name="Version" type="Label" parent="Margin/VBox/Scroll/Content"]

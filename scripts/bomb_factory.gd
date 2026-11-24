@@ -73,6 +73,10 @@ static func build(tier: int, low_quality: bool = false, tier_data: NukeTier = nu
 		_:
 			label_height = _build_by_tier(visual, bomb, tier)
 
+	# Subtle hex-pattern accent ring for a modern, glowing finish.
+	if build_id != "procedural":
+		_add_hex_accent(visual, bomb, 0.55, 0.58)
+
 	var shadow_radius := float(bomb.get_meta("shadow_radius", 0.55))
 	shadow.scale = Vector3.ONE * (shadow_radius / 0.55)
 	_add_label(bob, tier, label_height)
@@ -737,6 +741,8 @@ static func _build_procedural(visual: Node3D, bomb: Bomb, tier: int, tier_data: 
 			)
 		bomb.register_spinner(orbit, Vector3(0.0, 1.0, 0.0), 0.7 + t * 0.5)
 
+	_add_hex_accent(visual, bomb, center_y, radius + 0.18)
+
 	bomb.set_meta("shadow_radius", radius + 0.12)
 	return center_y + radius + 0.55
 
@@ -772,6 +778,24 @@ static func _build_singularity(visual: Node3D, bomb: Bomb) -> float:
 
 
 # --- Shared helpers ---------------------------------------------------------
+
+static func _add_hex_accent(visual: Node3D, bomb: Bomb, center_y: float, radius: float) -> void:
+	var hex_mat := LowPoly.material(Color("#B6F23C"), 0.0, 0.25, Color("#B6F23C"), 1.35, true, 0.72)
+	var pivot := Node3D.new()
+	pivot.name = "HexAccent"
+	pivot.position = Vector3(0.0, center_y, 0.0)
+	visual.add_child(pivot)
+	var ring := LowPoly.add_mesh(
+		pivot,
+		LowPoly.torus(radius, 0.018, 6, 3),
+		hex_mat,
+		Vector3.ZERO,
+		Vector3(90.0, 0.0, 0.0),
+		Vector3.ONE,
+		"HexRing"
+	)
+	bomb.register_glow(ring)
+	bomb.register_spinner(pivot, Vector3(0.0, 1.0, 0.0), 0.22)
 
 static func _add_label(parent: Node3D, tier: int, height: float) -> void:
 	var label := Label3D.new()

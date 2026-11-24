@@ -139,3 +139,9 @@ custom_minimum_size = Vector2(0, 82)
 layout_mode = 2
 theme_type_variation = &"GreenButton"
 text = "TAKE THE LOOT"
+
+[node name="DoubleButton" type="Button" parent="ResultPopup/Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_type_variation = &"OrangeButton"
+text = "DOUBLE LOOT (WATCH AD)"

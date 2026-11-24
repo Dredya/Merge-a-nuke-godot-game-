@@ -25,6 +25,10 @@ const MAX_CONTENT_WIDTH := 1200.0
 
 var _current_screen: Control = null
 var _current_name: String = ""
+
+
+func get_current_screen_name() -> String:
+	return _current_name
 var _nav_parts: Dictionary = {}
 
 
@@ -45,12 +49,23 @@ func _apply_safe_area() -> void:
 	var bottom := 12
 	if OS.has_feature("mobile"):
 		var safe := DisplayServer.get_display_safe_area()
-		var window_size := DisplayServer.window_get_size()
+		# Prefer the viewport size (what the engine actually renders into) over
+		# the raw window size; on Android these can disagree during early layout
+		# and produce enormous/invalid insets that push the whole UI off-screen.
+		var window_size := get_viewport().get_visible_rect().size
+		if window_size.x <= 0 or window_size.y <= 0:
+			window_size = Vector2(DisplayServer.window_get_size())
 		if safe.size.x > 0 and safe.size.y > 0:
-			left = maxi(12, safe.position.x)
-			top = maxi(12, safe.position.y)
-			right = maxi(12, window_size.x - safe.end.x)
-			bottom = maxi(12, window_size.y - safe.end.y)
+			# Clamp insets to a sane range so a bogus safe-area report can never
+			# collapse the SafeArea to zero size (which renders as a black screen).
+			left = clampi(safe.position.x, 0, 200)
+			top = clampi(safe.position.y, 0, 200)
+			right = clampi(int(window_size.x) - int(safe.end.x), 0, 200)
+			bottom = clampi(int(window_size.y) - int(safe.end.y), 0, 200)
+			left = maxi(12, left)
+			top = maxi(12, top)
+			right = maxi(12, right)
+			bottom = maxi(12, bottom)
 	safe_area.add_theme_constant_override("margin_left", left)
 	safe_area.add_theme_constant_override("margin_top", top)
 	safe_area.add_theme_constant_override("margin_right", right)

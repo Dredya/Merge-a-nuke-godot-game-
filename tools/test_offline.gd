@@ -35,6 +35,11 @@ func _run() -> void:
 			file.close()
 
 	GameState.tutorial_completed = true
+	GameState.cash = 0.0
+	GameState.slots.clear()
+	GameState.slots.resize(GameState.BASE_SLOTS)
+	for i in range(GameState.BASE_SLOTS):
+		GameState.slots[i] = 0
 	(base.get("tutorial_popup") as Control).visible = false
 	(base.get("daily_popup") as Control).visible = false
 	SaveManager.pending_offline = 2400000.0
@@ -55,8 +60,7 @@ func _run() -> void:
 			image.save_png("user://step7_offline.png")
 
 	var cash_before := GameState.cash
-	base.call("_on_claim_offline_x2")
-	await get_tree().process_frame
+	await base.call("_on_claim_offline_x2")
 	_check(absf(GameState.cash - (cash_before + 4800000.0)) < 0.5, "offline: x2 claim added $4.8M")
 	_check(not popup.visible, "offline: popup closed")
 	_check(SaveManager.pending_offline == 0.0, "offline: pending cleared")

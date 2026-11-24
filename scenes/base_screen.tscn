@@ -55,6 +55,12 @@ layout_mode = 2
 theme_type_variation = &"IncomeLabel"
 text = "+$0 / sec"
 
+[node name="PrestigeLabel" type="Label" parent="VBox/TopHud/HudRow/CashPanel/CashBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = ""
+visible = false
+
 [node name="LockPanel" type="PanelContainer" parent="VBox/TopHud/HudRow"]
 custom_minimum_size = Vector2(236, 0)
 layout_mode = 2

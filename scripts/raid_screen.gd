@@ -36,6 +36,10 @@ func _ready() -> void:
 	if root_vp != null and not root_vp.size_changed.is_connected(_sync_viewport_size):
 		root_vp.size_changed.connect(_sync_viewport_size)
 	_sync_viewport_size()
+	call_deferred("_sync_viewport_size")
+	if root_vp != null:
+		get_tree().create_timer(0.05).timeout.connect(_sync_viewport_size)
+		get_tree().create_timer(0.2).timeout.connect(_sync_viewport_size)
 	_cap_popup_widths()
 
 	result_ok.pressed.connect(_close_result)
