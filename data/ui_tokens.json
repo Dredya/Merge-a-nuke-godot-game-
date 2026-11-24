@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "canvas_width": 1080,
+    "figma_file": "db5QxnR8G5dGZ9bRnaZVQk",
+    "figma_url": "https://www.figma.com/design/db5QxnR8G5dGZ9bRnaZVQk",
+    "collection": "Tokens",
+    "direction": "Toy arsenal, option A (cobalt)",
+    "units": "Godot canvas px on the 1080-wide canvas. One Figma px is one canvas px. 1 dp is about 3 px.",
+    "naming": "Figma variable color/cash-deep = JSON key color.cash-deep = theme entry cash-deep on the theme type Tokens.",
+    "outline_note": "type.*.outline is the VISIBLE thickness of the text outline in px, measured outward from the glyph edge (the Figma frames draw it as an outside stroke of that weight). Godot's outline_size is not the same number: calibrate it against the Figma frames (start at 2x) and keep the factor in one place in tools/build_theme.gd.",
+    "shadow_note": "type.*.shadow is a hard text shadow [x, y] in px, colour ink at 100%, no blur. Panel shadows use shadow.hard.",
+    "not_in_figma": ["motion", "layout", "font", "button_common", "label"]
+  },
+
+  "color": {
+    "ink": "#0B1020",
+    "panel": "#18244A",
+    "panel-raised": "#24356B",
+    "panel-sunk": "#0E1630",
+    "line": "#3D55A0",
+    "text": "#FFF8E7",
+    "text-muted": "#A9B6E0",
+    "text-disabled": "#8C9ACB",
+    "white": "#FFFFFF",
+    "cash": "#FFC83D",
+    "cash-deep": "#B8790A",
+    "cash-light": "#FFE58A",
+    "go": "#3DDC5A",
+    "go-deep": "#1E9A38",
+    "raid": "#FF6A3D",
+    "raid-deep": "#B83A17",
+    "shield": "#3A7BFF",
+    "shield-deep": "#1F4FC4",
+    "shield-light": "#6FA0FF",
+    "danger": "#FF4D5E",
+    "danger-deep": "#AA1D2E",
+    "live": "#B6F23C",
+    "live-deep": "#6FA312",
+    "dim": "#0B1020BF",
+    "avatar-1": "#FF7A9A",
+    "avatar-2": "#4FE0FF",
+    "avatar-3": "#B6F23C",
+    "avatar-4": "#FFC83D",
+    "avatar-5": "#C77DFF",
+    "avatar-6": "#FF9A3D",
+    "avatar-7": "#6AD7FF",
+    "avatar-8": "#8F7CFF"
+  },
+
+  "radius": { "s": 18, "m": 30, "l": 42 },
+
+  "border": { "outline": 6, "rim": 3, "lip": 15, "lip-pressed": 6 },
+
+  "space": { "1": 6, "2": 12, "3": 18, "4": 24, "5": 36, "6": 48, "7": 72, "8": 96 },
+
+  "size": {
+    "touch-min": 132,
+    "button-l": 156,
+    "button-m": 132,
+    "nav": 168,
+    "icon-s": 48,
+    "icon-m": 72,
+    "icon-l": 96
+  },
+
+  "font-size": {
+    "hero": 120,
+    "cash": 84,
+    "title": 66,
+    "heading": 48,
+    "button-l": 48,
+    "button-m": 39,
+    "strong": 42,
+    "body": 39,
+    "caption": 33
+  },
+
+  "font": {
+    "display": { "file": "res://assets/fonts/LilitaOne-Regular.ttf", "family": "Lilita One", "weight": 400 },
+    "body-black": { "file": "res://assets/fonts/NunitoSans-Variable.ttf", "family": "Nunito Sans", "weight": 900 },
+    "body": { "file": "res://assets/fonts/NunitoSans-Variable.ttf", "family": "Nunito Sans", "weight": 800 }
+  },
+
+  "type": {
+    "hero":     { "font": "display",    "size": 120, "outline": 6, "shadow": [0, 9], "color": "cash",       "line-height": 1.0 },
+    "cash":     { "font": "display",    "size": 84,  "outline": 6, "shadow": [0, 6], "color": "cash",       "line-height": 1.0 },
+    "title":    { "font": "display",    "size": 66,  "outline": 5, "shadow": [0, 6], "color": "white",      "line-height": 1.05 },
+    "heading":  { "font": "display",    "size": 48,  "outline": 3, "shadow": [0, 4], "color": "white",      "line-height": 1.1 },
+    "button-l": { "font": "display",    "size": 48,  "outline": 3, "shadow": [0, 4], "color": "white",      "line-height": 1.0 },
+    "button-m": { "font": "display",    "size": 39,  "outline": 3, "shadow": [0, 4], "color": "white",      "line-height": 1.0 },
+    "strong":   { "font": "body-black", "size": 42,  "outline": 0, "shadow": [0, 0], "color": "text",       "line-height": 1.2 },
+    "body":     { "font": "body",       "size": 39,  "outline": 0, "shadow": [0, 0], "color": "text",       "line-height": 1.28 },
+    "caption":  { "font": "body",       "size": 33,  "outline": 0, "shadow": [0, 0], "color": "text-muted", "line-height": 1.24 }
+  },
+
+  "label": {
+    "CashAmount":  { "type": "cash",     "color": "cash" },
+    "BigGold":     { "type": "hero",     "color": "cash" },
+    "TitleLabel":  { "type": "title",    "color": "white" },
+    "H2":          { "type": "heading",  "color": "white" },
+    "TimerLabel":  { "type": "heading",  "color": "white" },
+    "IncomeLabel": { "type": "button-m", "color": "live", "outline": 0, "shadow": [0, 0] },
+    "GoldLabel":   { "type": "button-m", "color": "cash" },
+    "WhiteLabel":  { "type": "strong",   "color": "text" },
+    "MutedLabel":  { "type": "caption",  "color": "text-muted" },
+    "HudCaption":  { "type": "caption",  "color": "text-muted" },
+    "NavLabel":    { "type": "caption",  "color": "text-muted", "active-color": "live" },
+    "LockedLabel": { "type": "caption",  "color": "shield-light" }
+  },
+
+  "shadow": {
+    "hard": { "offset": [0, 12], "blur": 0, "color": "ink", "alpha": 0.35 }
+  },
+
+  "button": {
+    "GreenButton":    { "fill": "go",           "lip": "go-deep",     "text": "white", "type": "button-l", "meaning": "confirm, claim, buy when affordable" },
+    "GoldButton":     { "fill": "cash",         "lip": "cash-deep",   "text": "white", "type": "button-l", "meaning": "bonus (watch ad), sell: cash comes to the player" },
+    "BlueButton":     { "fill": "shield",       "lip": "shield-deep", "text": "white", "type": "button-m", "meaning": "lock / shield, information" },
+    "RecessedButton": { "fill": "panel-raised", "lip": "panel-sunk",  "text": "white", "type": "button-m", "meaning": "quiet action, close" }
+  },
+
+  "button_common": {
+    "outline": "ink",
+    "border": "outline",
+    "radius": "m",
+    "face-radius": 24,
+    "lip": "lip",
+    "lip-pressed": "lip-pressed",
+    "press-offset": 9,
+    "shade": { "color": "ink", "alpha": 0.12, "covers": "lower half of the face" },
+    "height": { "L": "button-l", "M": "button-m" },
+    "type": { "L": "button-l", "M": "button-m" },
+    "icon-size": "icon-m",
+    "icon-gap": "3",
+    "padding-h": 36,
+    "disabled": { "fill": "panel-raised", "lip": "panel-sunk", "text": "text-disabled", "icon-alpha": 0.5, "text-shadow": false },
+    "texture": {
+      "note": "Greyscale 9-slice (outline ink, face top half 255, lower half 226, lip 153). Use StyleBoxTexture.modulate_color = the button fill colour. The lip then comes out as 60% of the fill, which is close to but not exactly the *-deep token; the Figma frames use the exact *-deep tokens.",
+      "normal":  { "file": "res://assets/ui/9slice/button.png",         "size": [96, 132], "margin": { "left": 36, "right": 36, "top": 36, "bottom": 51 }, "content-margin": { "left": 36, "right": 36, "top": 6,  "bottom": 21 } },
+      "pressed": { "file": "res://assets/ui/9slice/button_pressed.png", "size": [96, 132], "margin": { "left": 36, "right": 36, "top": 45, "bottom": 42 }, "content-margin": { "left": 36, "right": 36, "top": 15, "bottom": 12 } }
+    }
+  },
+
+  "panel": {
+    "PanelHud":      { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "3",  "use": "cash pill, spawn timer, shield widget in the locked state" },
+    "PanelPopup":    { "fill": "panel",        "outline": "ink",  "border": "outline", "radius": "l", "shadow": "hard", "margin": "6",  "use": "pop-up panel" },
+    "PanelNav":      { "fill": "panel",        "outline": "ink",  "border": "outline", "border-sides": ["top"], "radius": 0, "shadow": null, "margin": 0, "use": "bottom nav bar" },
+    "PanelInset":    { "fill": "panel-sunk",   "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": "5",  "use": "amount well inside a pop-up" },
+    "PanelNavTab":   { "fill": "panel-raised", "outline": "line", "border": "rim",     "radius": "m", "shadow": null,   "margin": 0,    "use": "active nav item background" },
+    "PanelRibbon":   { "fill": "cash",         "outline": "ink",  "border": "outline", "radius": "s", "shadow": "hard", "margin": 0,    "use": "title plate of reward pop-ups" },
+    "PanelBadge":    { "fill": "danger",       "outline": "ink",  "border": "outline", "radius": 29,  "shadow": null,   "margin": 0,    "use": "nav badge" }
+  },
+
+  "progress": {
+    "track": { "fill": "panel-sunk", "outline": "line", "border": "rim", "radius": 15, "height": 30 },
+    "fill":  { "fill": "live", "radius": 15 },
+    "fill-full": { "fill": "cash", "radius": 15 }
+  },
+
+  "layout": {
+    "note": "Positions measured on the Figma screens. The world is full-bleed behind the HUD; top parts anchor to the top safe inset, bottom parts to the bottom.",
+    "screen-margin": "5",
+    "safe-top-drawn": 96,
+    "safe-bottom-drawn": 48,
+    "top-bar": { "offset-below-safe-top": "4", "gap": "4", "height": 168 },
+    "cash-pill": { "size": [552, 168], "padding": { "left": "4", "right": "5" }, "gap": "3", "icon": "icon-l", "income-icon": "icon-s" },
+    "shield-widget": { "size": [432, 168], "icon": "icon-l", "price-icon": "icon-s" },
+    "spawn-timer": { "height": 132, "padding": { "left": "3", "right": "5" }, "gap": "3", "icon": "icon-l", "gap-above-nav": "4" },
+    "sell-tray": { "size": [408, 132], "gap": "4" },
+    "nav": { "bar-height": "nav", "item": [216, 168], "icon": "icon-m", "icon-active": 84, "tab": { "inset-x": 9, "top": 15, "bottom": 9 }, "active-bar": [96, 9], "badge-height": 57 },
+    "popup": { "width": 936, "padding": { "top": 108, "left": "6", "right": "6", "bottom": "6" }, "gap": "5", "ribbon": { "size": [696, 120], "overhang": 54, "cap-width": 72 }, "close": { "size": [132, 132], "offset": [36, -36] }, "well-padding-v": "5" }
+  },
+
+  "motion": { "fast": 0.09, "base": 0.16, "slow": 0.26, "reward": 0.6 }
+}
