@@ -4,6 +4,7 @@
 [ext_resource type="Theme" path="res://resources/ui_theme.tres" id="2"]
 
 [node name="Main" type="Control"]
+texture_filter = 5
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +22,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.054902, 0.0784314, 0.12549, 1)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -30,54 +30,59 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+mouse_filter = 2
 
-[node name="Shell" type="VBoxContainer" parent="SafeArea"]
+[node name="ScreenContainer" type="Control" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BottomNav" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PanelNav"
+
+[node name="NavMargin" type="MarginContainer" parent="BottomNav"]
+layout_mode = 2
+
+[node name="NavRow" type="HBoxContainer" parent="BottomNav/NavMargin"]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="ScreenContainer" type="Control" parent="SafeArea/Shell"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="BottomNav" type="PanelContainer" parent="SafeArea/Shell"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 124)
-theme_type_variation = &"PanelNav"
-
-[node name="NavRow" type="HBoxContainer" parent="SafeArea/Shell/BottomNav"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="BaseButton" type="Button" parent="SafeArea/Shell/BottomNav/NavRow"]
+[node name="BaseButton" type="Button" parent="BottomNav/NavMargin/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 112)
 theme_type_variation = &"NavButton"
 
-[node name="ShopButton" type="Button" parent="SafeArea/Shell/BottomNav/NavRow"]
+[node name="ShopButton" type="Button" parent="BottomNav/NavMargin/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 112)
 theme_type_variation = &"NavButton"
 
-[node name="RaidButton" type="Button" parent="SafeArea/Shell/BottomNav/NavRow"]
+[node name="RaidButton" type="Button" parent="BottomNav/NavMargin/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 112)
 theme_type_variation = &"NavButton"
 
-[node name="UpgradesButton" type="Button" parent="SafeArea/Shell/BottomNav/NavRow"]
+[node name="UpgradesButton" type="Button" parent="BottomNav/NavMargin/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 112)
 theme_type_variation = &"NavButton"
 
-[node name="SettingsButton" type="Button" parent="SafeArea/Shell/BottomNav/NavRow"]
+[node name="SettingsButton" type="Button" parent="BottomNav/NavMargin/NavRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 112)
 theme_type_variation = &"NavButton"
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

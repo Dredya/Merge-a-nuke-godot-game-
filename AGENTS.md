@@ -152,8 +152,11 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
 - [x] Phase 9 — 100-tier expansion: generated data, procedural tiers 16–99, tier-100 Singularity, milestones, buying system removed.
 
 ## Implementation Notes
-- `scenes/main.tscn` holds the safe-area shell and five-button nav. Each screen
-  owns its own `SubViewport` with `own_world_3d` so 3D and Control UI compose cleanly.
+- `scenes/main.tscn` holds the safe-area shell, the five-button nav (its background runs under
+  the bottom inset) and an `Overlay` layer above the nav: screens move their pop-ups and toasts
+  there (the Base screen does, and frees them when it leaves). Safe insets are converted from
+  physical pixels to canvas units. Each screen owns its own `SubViewport` with `own_world_3d`
+  so 3D and Control UI compose cleanly.
 - `scripts/low_poly.gd` caches primitive meshes/materials and caps tessellation for mobile.
 - `scripts/bomb_factory.gd` builds all 100 tiers: bespoke 1–15, procedural 16–99, and the
   tier-100 Singularity. `scripts/bomb.gd` runs the bob, glow pulse, ring spinners,

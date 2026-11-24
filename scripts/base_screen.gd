@@ -25,6 +25,8 @@ const MERGE_HINT := "MERGE TWO IDENTICAL BOMBS TO LEVEL UP"
 @onready var locked_label: Label = $VBox/TopHud/HudRow/LockPanel/LockBox/LockedLabel
 @onready var lock_timer_label: Label = $VBox/TopHud/HudRow/LockPanel/LockBox/LockTimer
 @onready var lock_button: Button = $VBox/TopHud/HudRow/LockPanel/LockBox/LockButton
+@onready var top_hud: Control = $VBox/TopHud
+@onready var event_panel: PanelContainer = $EventBannerPanel
 @onready var event_banner: Label = $EventBannerPanel/EventBanner
 @onready var free_progress: ProgressBar = $VBox/BottomControls/BottomBox/ControlRow/FreePanel/FreeRow/FreeProgress
 @onready var free_seconds: Label = $VBox/BottomControls/BottomBox/ControlRow/FreePanel/FreeRow/FreeSeconds
@@ -75,6 +77,7 @@ var _milestone_tween: Tween
 var _awaiting_rewarded: bool = false
 var _x2_text: String = ""
 var _lock_state: int = -1  # 0 locked, 1 cooldown, 2 open; -1 forces the first apply
+var _overlay_nodes: Array[Control] = []
 
 const TUTORIAL_STEPS := [
 	"A free bomb arrives every few seconds. Wait for two of the same tier.",
@@ -107,6 +110,7 @@ func _ready() -> void:
 	get_tree().create_timer(0.05).timeout.connect(_sync_viewport_size)
 	get_tree().create_timer(0.2).timeout.connect(_sync_viewport_size)
 	_cap_popup_widths()
+	_move_to_shell_overlay()
 
 	slot_tiers.resize(GameState.slot_count)
 	slot_bombs.resize(GameState.slot_count)
@@ -164,6 +168,31 @@ func _ready() -> void:
 	get_tree().create_timer(0.6).timeout.connect(_check_pending_popups)
 
 
+func _move_to_shell_overlay() -> void:
+	# Pop-ups and toasts live on the shell's Overlay, above the nav, so a dim covers
+	# the whole screen. They still belong to this screen and leave with it.
+	var main := find_parent("Main")
+	var overlay := main.get_node_or_null("Overlay") as Control if main != null else null
+	if overlay == null:
+		return
+	for node: Control in [event_panel, milestone_panel, tutorial_popup, daily_popup, offline_popup]:
+		node.reparent(overlay, false)
+		_overlay_nodes.append(node)
+
+
+func _exit_tree() -> void:
+	for node in _overlay_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+
+
+func _place_toasts() -> void:
+	# Toasts follow the real bottom of the top HUD instead of fixed offsets.
+	var gap := float(get_theme_constant(&"space_4", &"Tokens"))
+	event_panel.global_position.y = top_hud.get_global_rect().end.y + gap
+	milestone_panel.global_position.y = event_panel.get_global_rect().end.y + gap
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_sync_viewport_size()
@@ -207,6 +236,7 @@ func _sync_viewport_size() -> void:
 	) * (0.75 if _low_quality else 1.0)
 	if world != null and world.has_method("fit_camera"):
 		world.call("fit_camera", target)
+	_place_toasts()
 
 
 func _ensure_slot_capacity() -> void:
@@ -1003,9 +1033,9 @@ func _update_event_banner() -> void:
 	if event_data is Dictionary and not event_data.is_empty():
 		var bonus := int(round(float(event_data.get("income_bonus", 0.0)) * 100.0))
 		event_banner.text = "%s  •  +%d%% INCOME" % [str(event_data.get("name", "EVENT")), bonus]
-		event_banner.get_parent().visible = true
+		event_panel.visible = true
 	else:
-		event_banner.get_parent().visible = false
+		event_panel.visible = false
 
 
 # --- Retention popups -------------------------------------------------------

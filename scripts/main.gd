@@ -1,6 +1,7 @@
 extends Control
 
-## Main shell: safe area, screen switcher and the five-button bottom nav.
+## Main shell: safe area, screen switcher, the five-button bottom nav, and the
+## Overlay layer above the nav where screens put their pop-ups and toasts.
 
 const SCREENS := {
 	"base": preload("res://scenes/base_screen.tscn"),
@@ -9,19 +10,22 @@ const SCREENS := {
 	"upgrades": preload("res://scenes/upgrades_screen.tscn"),
 	"settings": preload("res://scenes/settings_screen.tscn"),
 }
-const C_LIME := Color("#B6F23C")
-const C_MUTED := Color("#B8C2D8")
 ## Max logical width of the centered UI column on wide windows (desktop/tablet).
 const MAX_CONTENT_WIDTH := 1200.0
 
 @onready var safe_area: MarginContainer = $SafeArea
-@onready var screen_container: Control = $SafeArea/Shell/ScreenContainer
-@onready var nav_bar: PanelContainer = $SafeArea/Shell/BottomNav
-@onready var base_button: Button = $SafeArea/Shell/BottomNav/NavRow/BaseButton
-@onready var shop_button: Button = $SafeArea/Shell/BottomNav/NavRow/ShopButton
-@onready var raid_button: Button = $SafeArea/Shell/BottomNav/NavRow/RaidButton
-@onready var upgrades_button: Button = $SafeArea/Shell/BottomNav/NavRow/UpgradesButton
-@onready var settings_button: Button = $SafeArea/Shell/BottomNav/NavRow/SettingsButton
+@onready var screen_container: Control = $SafeArea/ScreenContainer
+@onready var nav_bar: PanelContainer = $BottomNav
+@onready var nav_margin: MarginContainer = $BottomNav/NavMargin
+@onready var base_button: Button = $BottomNav/NavMargin/NavRow/BaseButton
+@onready var shop_button: Button = $BottomNav/NavMargin/NavRow/ShopButton
+@onready var raid_button: Button = $BottomNav/NavMargin/NavRow/RaidButton
+@onready var upgrades_button: Button = $BottomNav/NavMargin/NavRow/UpgradesButton
+@onready var settings_button: Button = $BottomNav/NavMargin/NavRow/SettingsButton
+
+## Capture tool only: safe insets (left, top, right, bottom, canvas px) to pretend,
+## so desktop captures line up with the phone mock-ups.
+var debug_insets := Vector4.ZERO
 
 var _current_screen: Control = null
 var _current_name: String = ""
@@ -33,60 +37,48 @@ var _nav_parts: Dictionary = {}
 
 
 func _ready() -> void:
+	($Background as ColorRect).color = get_theme_color(&"ink", &"Tokens")
+	_setup_nav()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	if not OS.has_feature("mobile"):
 		# Keep the desktop window from being shrunk below readable size.
 		get_window().min_size = Vector2i(360, 640)
-	_setup_nav()
 	show_screen("base")
 
 
 func _apply_safe_area() -> void:
-	var left := 12
-	var top := 12
-	var right := 12
-	var bottom := 12
-	if OS.has_feature("mobile"):
+	var insets := debug_insets
+	if OS.has_feature("mobile") and insets == Vector4.ZERO:
+		# The safe rect is in physical pixels but the UI is laid out in canvas units
+		# (always 1080 wide), so scale it before using it as a margin.
+		var window := Vector2(DisplayServer.window_get_size())
 		var safe := DisplayServer.get_display_safe_area()
-		# Prefer the viewport size (what the engine actually renders into) over
-		# the raw window size; on Android these can disagree during early layout
-		# and produce enormous/invalid insets that push the whole UI off-screen.
-		var window_size := get_viewport().get_visible_rect().size
-		if window_size.x <= 0 or window_size.y <= 0:
-			window_size = Vector2(DisplayServer.window_get_size())
-		if safe.size.x > 0 and safe.size.y > 0:
-			# Clamp insets to a sane range so a bogus safe-area report can never
-			# collapse the SafeArea to zero size (which renders as a black screen).
-			left = clampi(safe.position.x, 0, 200)
-			top = clampi(safe.position.y, 0, 200)
-			right = clampi(int(window_size.x) - int(safe.end.x), 0, 200)
-			bottom = clampi(int(window_size.y) - int(safe.end.y), 0, 200)
-			left = maxi(12, left)
-			top = maxi(12, top)
-			right = maxi(12, right)
-			bottom = maxi(12, bottom)
-	safe_area.add_theme_constant_override("margin_left", left)
-	safe_area.add_theme_constant_override("margin_top", top)
-	safe_area.add_theme_constant_override("margin_right", right)
-	safe_area.add_theme_constant_override("margin_bottom", bottom)
+		if safe.size.x > 0 and safe.size.y > 0 and window.x > 0.0:
+			var to_canvas := get_viewport().get_visible_rect().size.x / window.x
+			insets = Vector4(safe.position.x, safe.position.y, window.x - safe.end.x, window.y - safe.end.y) * to_canvas
+			# Clamp so a bogus report can never collapse the UI to nothing.
+			insets = insets.clamp(Vector4.ZERO, Vector4.ONE * 200.0)
+	safe_area.add_theme_constant_override("margin_left", int(insets.x))
+	safe_area.add_theme_constant_override("margin_top", int(insets.y))
+	safe_area.add_theme_constant_override("margin_right", int(insets.z))
+	nav_margin.add_theme_constant_override("margin_left", int(insets.x))
+	nav_margin.add_theme_constant_override("margin_right", int(insets.z))
+	nav_margin.add_theme_constant_override("margin_bottom", int(insets.w))
+	# Screens end where the nav starts; the nav background runs to the bottom edge.
+	safe_area.offset_bottom = -nav_bar.get_combined_minimum_size().y
 	_apply_content_width_cap()
 
 
 func _apply_content_width_cap() -> void:
 	# On windows much wider than 9:16 (desktop landscape, 4:3 tablets) keep the
 	# UI in a centered column instead of stretching it across the screen.
-	var vp_size := get_viewport().get_visible_rect().size
-	if vp_size.x > MAX_CONTENT_WIDTH:
-		safe_area.anchor_left = 0.5
-		safe_area.anchor_right = 0.5
-		safe_area.offset_left = -MAX_CONTENT_WIDTH * 0.5
-		safe_area.offset_right = MAX_CONTENT_WIDTH * 0.5
-	else:
-		safe_area.anchor_left = 0.0
-		safe_area.anchor_right = 1.0
-		safe_area.offset_left = 0.0
-		safe_area.offset_right = 0.0
+	var wide := get_viewport().get_visible_rect().size.x > MAX_CONTENT_WIDTH
+	for column: Control in [safe_area, nav_bar]:
+		column.anchor_left = 0.5 if wide else 0.0
+		column.anchor_right = 0.5 if wide else 1.0
+		column.offset_left = -MAX_CONTENT_WIDTH * 0.5 if wide else 0.0
+		column.offset_right = MAX_CONTENT_WIDTH * 0.5 if wide else 0.0
 
 
 func _setup_nav() -> void:
@@ -137,7 +129,7 @@ func _decorate_nav_button(button: Button, icon_kind: String, label_text: String)
 
 	var indicator := ColorRect.new()
 	indicator.name = "ActiveIndicator"
-	indicator.color = C_LIME
+	indicator.color = get_theme_color(&"live", &"Tokens")
 	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	indicator.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	indicator.offset_left = 0.0
@@ -169,7 +161,7 @@ func _set_active_screen(screen_name: String) -> void:
 	for key in _nav_parts.keys():
 		var parts: Dictionary = _nav_parts[key]
 		var active := str(key) == screen_name
-		var color := C_LIME if active else C_MUTED
+		var color := get_theme_color(&"live" if active else &"text_muted", &"Tokens")
 		var label := parts["label"] as Label
 		label.add_theme_color_override("font_color", color)
 		(parts["indicator"] as ColorRect).visible = active
