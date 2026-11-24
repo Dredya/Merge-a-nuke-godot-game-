@@ -25,7 +25,13 @@
     "tier_100": {"triangles": 1500, "body_surfaces": 3, "moving_parts": 8, "draw_items": 8},
     "deck": {"triangles": 2500, "draw_items": 2},
     "raid_target": {"triangles": 3000, "draw_items": 4},
-    "fx": {"flame": 48, "smoke": 40, "mushroom": 320, "blob_shadow": 36}
+    "fx": {"flame": 48, "smoke": 80, "mushroom": 640, "blob_shadow": 36, "ring": 64, "flash": 80, "spark": 8},
+    "fx_max": 400,
+    "prop": {"triangles": 1200, "draw_items": 3},
+    "all_props": {"triangles": 6000, "draw_items": 12},
+    "launcher": {"triangles": 1200, "draw_items": 2},
+    "raid_prop": {"triangles": 600, "draw_items": 2}
   },
-  "raid": {"target_footprint": 6.0, "target_top_y": 0.0, "missile_scale": 2.0}
+  "raid": {"target_footprint": 6.0, "target_top_y": 0.0, "missile_scale": 2.0},
+  "folders": {"bomb": "bombs", "milestone": "bombs", "tier_100": "bombs", "fx": "fx", "deck": "base", "prop": "base", "raid_target": "raid", "launcher": "raid", "raid_prop": "raid"}
 }
