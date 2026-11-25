@@ -8,9 +8,6 @@ const PICK_RADIUS := 1.18
 ## Radius of the upright capsule a tap is tested against: the widest bomb (0.62 x 1.15) and a bit.
 const PICK_CAPSULE_RADIUS := 0.8
 const INCOME_LABEL_POOL := 14
-const LOCK_COST := 500.0
-const LOCK_DURATION := 120.0
-const LOCK_COOLDOWN := 300.0
 ## A press that moves less than this many pixels is treated as a tap (select),
 ## not a drag.
 const TAP_MOVE_THRESHOLD := 16.0
@@ -1026,12 +1023,13 @@ func _on_lock_pressed() -> void:
 	var now := Time.get_unix_time_from_system()
 	if now < GameState.lock_until or now < GameState.lock_cooldown_until:
 		return
-	if GameState.cash < LOCK_COST:
+	var lock_cost := Economy.bal("lock_cost", 500.0)
+	if GameState.cash < lock_cost:
 		return
-	GameState.cash -= LOCK_COST
+	GameState.cash -= lock_cost
 	GameState.cash_changed.emit(GameState.cash)
-	GameState.lock_until = now + LOCK_DURATION
-	GameState.lock_cooldown_until = now + LOCK_COOLDOWN
+	GameState.lock_until = now + Economy.bal("lock_duration", 120.0)
+	GameState.lock_cooldown_until = now + Economy.bal("lock_cooldown", 300.0)
 	SaveManager.save()
 	AudioManager.play_sfx("lock")
 	_update_hud()
@@ -1059,8 +1057,8 @@ func _update_hud() -> void:
 		lock_price.text = _format_time(GameState.lock_cooldown_until - now)
 		lock_button.disabled = true
 	else:
-		lock_price.text = "$" + Economy.format_number(LOCK_COST)
-		lock_button.disabled = GameState.cash < LOCK_COST
+		lock_price.text = "$" + Economy.format_number(Economy.bal("lock_cost", 500.0))
+		lock_button.disabled = GameState.cash < Economy.bal("lock_cost", 500.0)
 	# Disabled: the label and icons fade like the button face.
 	lock_content.modulate.a = 0.5 if lock_button.disabled else 1.0
 

@@ -17,6 +17,8 @@ var spawn_tier_level: int = 0
 var prestige_money_multiplier: float = 1.0
 var offline_cap_hours: float = 8.0
 var sell_income_seconds: float = 30.0
+## Every number of data/balance.json (AGENTS rule 2: balance lives in data, not code).
+var balance: Dictionary = {}
 
 var _income_timer: Timer
 
@@ -58,7 +60,13 @@ func _load_balance() -> void:
 	file.close()
 	var parsed: Variant = JSON.parse_string(text)
 	if parsed is Dictionary:
-		sell_income_seconds = float((parsed as Dictionary).get("sell_income_seconds", sell_income_seconds))
+		balance = parsed as Dictionary
+		sell_income_seconds = bal("sell_income_seconds", sell_income_seconds)
+
+
+## A number from data/balance.json, or `fallback` if the file lacks it.
+func bal(key: String, fallback: float) -> float:
+	return float(balance.get(key, fallback))
 
 
 func get_upgrade(id: String) -> Dictionary:
@@ -118,7 +126,7 @@ func _apply_upgrade_effect(id: String, u: Dictionary) -> void:
 		"spawn_tier":
 			spawn_tier_level = get_upgrade_level(id)
 		"offline_cap":
-			offline_cap_hours = 8.0 + float(get_upgrade_level(id)) * effect
+			offline_cap_hours = bal("offline_base_hours", 8.0) + float(get_upgrade_level(id)) * effect
 	_recompute_multipliers()
 
 
@@ -126,8 +134,8 @@ func _recompute_multipliers() -> void:
 	spawn_tier_level = get_upgrade_level("spawn_tier")
 	var ou := get_upgrade("offline_cap")
 	var oeffect := float(ou.get("effect_per_level", 2.0)) if not ou.is_empty() else 2.0
-	offline_cap_hours = 8.0 + float(get_upgrade_level("offline_cap")) * oeffect
-	prestige_money_multiplier = pow(1.5, float(GameState.prestige_level))
+	offline_cap_hours = bal("offline_base_hours", 8.0) + float(get_upgrade_level("offline_cap")) * oeffect
+	prestige_money_multiplier = pow(bal("prestige_income_multiplier", 1.5), float(GameState.prestige_level))
 	# Derive the board size from the Grid Size upgrade level. This keeps a reset
 	# or a legacy save from starting the player with free upgraded slots.
 	var su := get_upgrade("slot_count")
@@ -154,7 +162,7 @@ func _on_income_tick() -> void:
 
 
 func spawn_wait() -> float:
-	return maxf(1.0, 6.0 - float(GameState.prestige_level))
+	return maxf(1.0, bal("spawn_interval", 6.0) - float(GameState.prestige_level))
 
 
 func format_number(value: float) -> String:

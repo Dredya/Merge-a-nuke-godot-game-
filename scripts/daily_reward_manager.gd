@@ -4,7 +4,6 @@ extends Node
 
 signal daily_reward_available(day: int, amount: float)
 
-const REWARDS := [100.0, 200.0, 300.0, 400.0, 500.0, 750.0, 1000.0]
 
 
 func _ready() -> void:
@@ -42,11 +41,13 @@ func claim() -> void:
 	SaveManager.save()
 
 
+## The reward of streak day `day` (data/balance.json "daily_rewards"; the last one repeats).
 func get_reward_amount(day: int) -> float:
-	if REWARDS.is_empty():
+	var rewards: Array = Economy.balance.get("daily_rewards", [])
+	if rewards.is_empty():
 		return 0.0
-	var index := clampi(day - 1, 0, REWARDS.size() - 1)
-	return float(REWARDS[index]) * Economy.prestige_money_multiplier
+	var index := clampi(day - 1, 0, rewards.size() - 1)
+	return float(rewards[index]) * Economy.prestige_money_multiplier
 
 
 func _is_yesterday(last: String, today: String) -> bool:

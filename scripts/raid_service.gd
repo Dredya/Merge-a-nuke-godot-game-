@@ -6,9 +6,8 @@ extends Node
 signal targets_refreshed
 signal player_raided(amount: float)
 
-const REFRESH_INTERVAL := 120.0
-const AI_RAID_INTERVAL := 60.0
-const STEAL_FRACTION := 0.2
+## Share of a target's loot a raid takes; set from data/balance.json in _ready.
+var STEAL_FRACTION: float = 0.2
 const MAX_REVENGE_TARGETS := 5
 const AI_NAMES := [
 	"Cinder Keep", "Neon Vault", "Rustbucket", "Mega Mine", "Sky Fort",
@@ -21,14 +20,15 @@ var _ai_raid_timer: Timer
 
 
 func _ready() -> void:
+	STEAL_FRACTION = Economy.bal("raid_steal_fraction", 0.2)
 	_generate_targets()
 	_refresh_timer = Timer.new()
-	_refresh_timer.wait_time = REFRESH_INTERVAL
+	_refresh_timer.wait_time = Economy.bal("raid_refresh_interval", 120.0)
 	_refresh_timer.autostart = true
 	_refresh_timer.timeout.connect(_on_refresh)
 	add_child(_refresh_timer)
 	_ai_raid_timer = Timer.new()
-	_ai_raid_timer.wait_time = AI_RAID_INTERVAL
+	_ai_raid_timer.wait_time = Economy.bal("ai_raid_interval", 60.0)
 	_ai_raid_timer.autostart = true
 	_ai_raid_timer.timeout.connect(_on_ai_raid_tick)
 	add_child(_ai_raid_timer)
@@ -58,7 +58,8 @@ func _generate_targets() -> void:
 	targets.clear()
 	# Loot scales with the player's income (not current cash, which would
 	# compound exponentially across raids). Each target holds ~75s of income.
-	var base_loot := maxf(500.0, Economy.income_per_second() * 75.0)
+	var base_loot := maxf(Economy.bal("raid_loot_minimum", 500.0),
+		Economy.income_per_second() * Economy.bal("raid_loot_income_seconds", 75.0))
 	var count := randi_range(5, 8)
 	var name_offset := randi_range(0, AI_NAMES.size() - 1)
 	for i in range(count):
@@ -79,9 +80,9 @@ func _on_ai_raid_tick() -> void:
 		return
 	if GameState.cash <= 0.0:
 		return
-	if randf() > 0.35:
+	if randf() > Economy.bal("ai_raid_chance", 0.35):
 		return
-	var stolen := GameState.cash * 0.05
+	var stolen := GameState.cash * Economy.bal("ai_raid_steal_fraction", 0.05)
 	if stolen < 1.0:
 		stolen = 1.0
 	GameState.cash -= stolen
@@ -90,7 +91,7 @@ func _on_ai_raid_tick() -> void:
 		# Unique id: raids deduct loot and set cooldowns by id.
 		"id": "rev_%d" % Time.get_ticks_usec(),
 		"name": "Revenge Base",
-		"cash": stolen * 2.0,
+		"cash": stolen * Economy.bal("revenge_loot_factor", 2.0),
 		"locked": false,
 		"cooldown_until": 0.0,
 		"is_revenge": true,

@@ -187,7 +187,7 @@ func _on_launch(target: Dictionary) -> void:
 	for entry in RaidService.targets:
 		if entry is Dictionary and str(entry.get("id", "")) == str(target.get("id", "")):
 			entry["cash"] = maxf(float(entry.get("cash", 0.0)) - stolen, 0.0)
-			entry["cooldown_until"] = Time.get_unix_time_from_system() + 30.0
+			entry["cooldown_until"] = Time.get_unix_time_from_system() + Economy.bal("raid_target_cooldown", 30.0)
 	SaveManager.save()
 	_show_result(target, stolen)
 	_raiding = false
