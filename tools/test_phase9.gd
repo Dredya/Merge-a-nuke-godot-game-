@@ -351,7 +351,7 @@ func _test_shop() -> void:
 			continue
 		if label.text == "BOMBS":
 			has_bombs = true
-		elif label.text == "REWARDS":
+		elif label.text == "DAILY REWARD":
 			has_rewards = true
 		elif label.text == "MISSIONS":
 			has_missions = true

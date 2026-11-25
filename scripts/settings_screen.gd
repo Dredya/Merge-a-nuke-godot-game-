@@ -1,76 +1,70 @@
 extends Control
 
-## Settings: audio, haptics, graphics quality, FPS cap and save reset.
+## Settings (Figma 15): AUDIO (sound, music, vibration switches), GRAPHICS (quality and
+## frame rate as segmented controls) and SAVE DATA (save now, reset with a confirm pop-up,
+## the terms). There is no ads switch: ads are always on (owner's decision, 2026-11-24).
 
-@onready var sound_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/SoundCheck
-@onready var music_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/MusicCheck
-@onready var vibration_check: CheckButton = $Margin/VBox/Scroll/Content/AudioCard/AudioBox/VibrationCheck
-@onready var quality_option: OptionButton = $Margin/VBox/Scroll/Content/VideoCard/VideoBox/QualityOption
-@onready var fps_option: OptionButton = $Margin/VBox/Scroll/Content/VideoCard/VideoBox/FpsOption
-@onready var save_button: Button = $Margin/VBox/Scroll/Content/SaveButton
-@onready var reset_button: Button = $Margin/VBox/Scroll/Content/ResetButton
-@onready var back_button: Button = $Margin/VBox/Scroll/Content/BackButton
-@onready var confirm_dialog: AcceptDialog = $ConfirmDialog
+const TERMS_PATH := "res://data/terms.json"
+const VERSION := "v1.0.1"
+
+var _refs: Dictionary
+var _save_button: Button
 
 
 func _ready() -> void:
-	sound_check.button_pressed = AudioManager.sound_enabled
-	music_check.button_pressed = AudioManager.music_enabled
-	vibration_check.button_pressed = AudioManager.vibration_enabled
+	_refs = UiKit.screen(self, "SETTINGS", "nav_settings")
+	var content := _refs["content"] as VBoxContainer
+	var audio := UiKit.section(content, "AUDIO", "sound")["rows"] as VBoxContainer
+	_setting(audio, "sound", "Sound", UiKit.switch(AudioManager.sound_enabled, AudioManager.set_sound_enabled))
+	_setting(audio, "music", "Music", UiKit.switch(AudioManager.music_enabled, AudioManager.set_music_enabled))
+	_setting(audio, "vibration", "Vibration",
+		UiKit.switch(AudioManager.vibration_enabled, AudioManager.set_vibration_enabled))
 
-	quality_option.add_item("LOW", 0)
-	quality_option.add_item("HIGH", 1)
-	quality_option.selected = 0 if AudioManager.is_low_quality() else 1
+	var graphics := UiKit.section(content, "GRAPHICS", "graphics")["rows"] as VBoxContainer
+	_setting(graphics, "graphics", "Quality", UiKit.segmented(["LOW", "HIGH"],
+		0 if AudioManager.is_low_quality() else 1, func(i: int) -> void: AudioManager.set_graphics_quality(i)))
+	_setting(graphics, "fps", "Frame rate", UiKit.segmented(["30", "60"],
+		0 if AudioManager.fps_cap <= 30 else 1, func(i: int) -> void: AudioManager.set_fps_cap(30 if i == 0 else 60)))
 
-	fps_option.add_item("30 FPS", 0)
-	fps_option.add_item("60 FPS", 1)
-	fps_option.selected = 0 if AudioManager.fps_cap <= 30 else 1
+	var data := UiKit.section(content, "SAVE DATA", "save")["rows"] as VBoxContainer
+	_save_button = UiKit.button("SAVE", &"RecessedButton")
+	_save_button.pressed.connect(_on_save_pressed)
+	_setting(data, "save", "Save now", _save_button)
+	var reset := UiKit.button("RESET", &"DangerButton")
+	reset.pressed.connect(_on_reset_pressed)
+	_setting(data, "reset", "Reset save", reset)
+	var terms := UiKit.button("", &"NavButton", "chevron_right", 132.0)
+	terms.pressed.connect(_show_terms)
+	_setting(data, "terms", "Terms and Conditions", terms)
 
-	sound_check.toggled.connect(_on_sound_toggled)
-	music_check.toggled.connect(_on_music_toggled)
-	vibration_check.toggled.connect(_on_vibration_toggled)
-	quality_option.item_selected.connect(_on_quality_selected)
-	fps_option.item_selected.connect(_on_fps_selected)
-	reset_button.pressed.connect(_on_reset_pressed)
-	save_button.pressed.connect(_on_save_pressed)
-	back_button.pressed.connect(_on_back)
-	confirm_dialog.confirmed.connect(_on_reset_confirmed)
-
-
-func _on_sound_toggled(value: bool) -> void:
-	AudioManager.set_sound_enabled(value)
-
-
-func _on_music_toggled(value: bool) -> void:
-	AudioManager.set_music_enabled(value)
-
-
-func _on_vibration_toggled(value: bool) -> void:
-	AudioManager.set_vibration_enabled(value)
+	var version := UiKit.label("Merge-a-Nuke  " + VERSION, &"MutedLabel")
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(version)
+	GameState.cash_changed.connect(func(_cash: float) -> void: UiKit.update_cash(_refs))
+	Economy.income_granted.connect(func(_amount: float) -> void: UiKit.update_cash(_refs))
 
 
-func _on_quality_selected(index: int) -> void:
-	AudioManager.set_graphics_quality(0 if index == 0 else 1)
-
-
-func _on_fps_selected(index: int) -> void:
-	AudioManager.set_fps_cap(30 if index == 0 else 60)
+## One settings row: icon, label, and the control on the right.
+func _setting(rows: VBoxContainer, icon_kind: String, title: String, control: Control) -> void:
+	var row := UiKit.row(rows, icon_kind, title, "", control)
+	(row["panel"] as Control).custom_minimum_size.y = 156
 
 
 func _on_save_pressed() -> void:
-	save_button.disabled = true
-	save_button.text = "SAVING..."
+	var text := _save_button.find_child("Text", true, false) as Label
+	_save_button.disabled = true
 	SaveManager.save()
-	save_button.text = "SAVED"
+	text.text = "SAVED"
 	AudioManager.play_sfx("claim")
 	await get_tree().create_timer(1.2).timeout
-	if is_instance_valid(save_button):
-		save_button.text = "SAVE NOW"
-		save_button.disabled = false
+	if is_instance_valid(_save_button):
+		text.text = "SAVE"
+		_save_button.disabled = false
 
 
 func _on_reset_pressed() -> void:
-	confirm_dialog.popup_centered()
+	UiKit.confirm(self, "RESET SAVE?", "This deletes your bombs, cash, upgrades and prestige. It cannot be undone.",
+		"reset", "RESET", &"DangerButton", _on_reset_confirmed)
 
 
 func _on_reset_confirmed() -> void:
@@ -81,7 +75,21 @@ func _on_reset_confirmed() -> void:
 		main.call("show_screen", "base")
 
 
-func _on_back() -> void:
-	var main := get_tree().root.get_node_or_null("Main")
-	if main != null:
-		main.call("show_screen", "base")
+## The terms in a pop-up with a scrolling text and a close button.
+func _show_terms() -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TERMS_PATH))
+	var text := str((parsed as Dictionary).get("text", "")) if parsed is Dictionary else ""
+	var layer := UiKit.confirm(self, "TERMS", "", "terms", "CLOSE", &"BlueButton", func() -> void: pass)
+	var box := (layer.find_child("OkButton", true, false) as Control).get_parent().get_parent() as VBoxContainer
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(780, 900)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var body := UiKit.label(text, &"MutedLabel")
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 760
+	scroll.add_child(body)
+	box.add_child(scroll)
+	box.move_child(scroll, box.get_child_count() - 2)
+	# Only one button is needed here.
+	var buttons := (layer.find_child("OkButton", true, false) as Control).get_parent()
+	(buttons.get_child(0) as Control).visible = false
