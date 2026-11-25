@@ -190,6 +190,8 @@ static func avatar(fill: Color, emblem: String) -> PanelContainer:
 	plate.add_theme_stylebox_override(&"panel", style)
 	var glyph := icon(emblem, 84)
 	glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# The emblems are one-colour icons; the avatars draw them in ink.
+	glyph.modulate = color(&"ink")
 	plate.add_child(glyph)
 	return plate
 
