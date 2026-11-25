@@ -1,0 +1,106 @@
+{
+  "model": "bomb_060",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_060.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 60,
+    "name": "576Qa",
+    "family": "ion_drive",
+    "step": 3,
+    "triangles": 806,
+    "draw_items": 5,
+    "size": [
+      0.955,
+      1.36,
+      0.94
+    ],
+    "bounds_min": [
+      -0.47,
+      0.0,
+      -0.47
+    ],
+    "bounds_max": [
+      0.485,
+      1.36,
+      0.47
+    ],
+    "radius": 0.5946,
+    "height": 1.36,
+    "label_height": 1.6,
+    "shadow_radius": 0.506,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 654,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Emitter": {
+        "triangles": 92,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Lights": {
+        "triangles": 60,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.66,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.6,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Lights",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.8,
+        "pivot": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      {
+        "node": "Spin_Emitter",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -1.2,
+        "pivot": [
+          0,
+          0.735,
+          0
+        ]
+      }
+    ]
+  }
+}

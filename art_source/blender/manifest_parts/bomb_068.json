@@ -1,0 +1,115 @@
+{
+  "model": "bomb_068",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_068.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 68,
+    "name": "148Qi",
+    "family": "antimatter_bottle",
+    "step": 5,
+    "triangles": 1176,
+    "draw_items": 6,
+    "size": [
+      0.9151,
+      1.4903,
+      0.9151
+    ],
+    "bounds_min": [
+      -0.4292,
+      0.0,
+      -0.4859
+    ],
+    "bounds_max": [
+      0.4859,
+      1.4903,
+      0.4292
+    ],
+    "radius": 0.5902,
+    "height": 1.4903,
+    "label_height": 1.7303,
+    "shadow_radius": 0.54,
+    "hover": 0.14,
+    "nodes": {
+      "Body": {
+        "triangles": 1016,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Pulse_Core": {
+        "triangles": 80,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Pulse_CoreB": {
+        "triangles": 20,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Orbs": {
+        "triangles": 60,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5913,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7303,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Pulse_Core",
+        "kind": "pulse",
+        "pivot": [
+          0,
+          0.59125,
+          0
+        ]
+      },
+      {
+        "node": "Pulse_CoreB",
+        "kind": "pulse",
+        "pivot": [
+          0,
+          1.0414,
+          0
+        ]
+      },
+      {
+        "node": "Spin_Orbs",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.7,
+        "pivot": [
+          0,
+          0.59125,
+          0
+        ]
+      }
+    ]
+  }
+}

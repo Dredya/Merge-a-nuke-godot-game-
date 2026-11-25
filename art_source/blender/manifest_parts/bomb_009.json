@@ -1,0 +1,77 @@
+{
+  "model": "bomb_009",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_009.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 9,
+    "name": "Antimatter",
+    "triangles": 654,
+    "draw_items": 4,
+    "size": [
+      0.879,
+      1.592,
+      0.879
+    ],
+    "bounds_min": [
+      -0.4395,
+      0.0,
+      -0.4395
+    ],
+    "bounds_max": [
+      0.4395,
+      1.592,
+      0.4395
+    ],
+    "radius": 0.6003,
+    "height": 1.592,
+    "label_height": 1.832,
+    "shadow_radius": 0.56,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 590,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Pulse_Core": {
+        "triangles": 64,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.7,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.832,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Pulse_Core",
+        "kind": "pulse",
+        "pivot": [
+          0.2192,
+          0.7,
+          0.2192
+        ]
+      }
+    ]
+  }
+}

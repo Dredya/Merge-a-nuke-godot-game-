@@ -1,0 +1,85 @@
+{
+  "model": "bomb_078",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_078.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 78,
+    "name": "151Sx",
+    "family": "star_forge",
+    "step": 2,
+    "triangles": 726,
+    "draw_items": 4,
+    "size": [
+      0.9775,
+      1.426,
+      0.9775
+    ],
+    "bounds_min": [
+      -0.4888,
+      0.0184,
+      -0.4888
+    ],
+    "bounds_max": [
+      0.4888,
+      1.4444,
+      0.4888
+    ],
+    "radius": 0.5154,
+    "height": 1.4444,
+    "label_height": 1.6844,
+    "shadow_radius": 0.45,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 690,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Corona": {
+        "triangles": 36,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.736,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.6844,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0184,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Corona",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.8,
+        "pivot": [
+          0,
+          0.736,
+          0
+        ]
+      }
+    ]
+  }
+}

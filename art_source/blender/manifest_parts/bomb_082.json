@@ -1,0 +1,85 @@
+{
+  "model": "bomb_082",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_082.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 82,
+    "name": "2.42Sp",
+    "family": "nebula",
+    "step": 0,
+    "triangles": 528,
+    "draw_items": 4,
+    "size": [
+      0.6342,
+      1.1051,
+      0.5668
+    ],
+    "bounds_min": [
+      -0.3171,
+      0.0129,
+      -0.2834
+    ],
+    "bounds_max": [
+      0.3171,
+      1.118,
+      0.2834
+    ],
+    "radius": 0.3615,
+    "height": 1.118,
+    "label_height": 1.358,
+    "shadow_radius": 0.4,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 360,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Nebula": {
+        "triangles": 168,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.602,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.358,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0172,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Nebula",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.45,
+        "pivot": [
+          0,
+          0.172,
+          0
+        ]
+      }
+    ]
+  }
+}

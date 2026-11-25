@@ -1,0 +1,85 @@
+{
+  "model": "bomb_038",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_038.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 38,
+    "name": "137B",
+    "family": "warhead_bus",
+    "step": 0,
+    "triangles": 582,
+    "draw_items": 4,
+    "size": [
+      0.6589,
+      1.0912,
+      0.6589
+    ],
+    "bounds_min": [
+      -0.3294,
+      0.0,
+      -0.3294
+    ],
+    "bounds_max": [
+      0.3294,
+      1.0912,
+      0.3294
+    ],
+    "radius": 0.4491,
+    "height": 1.0912,
+    "label_height": 1.3312,
+    "shadow_radius": 0.404,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 456,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Bus": {
+        "triangles": 126,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.4928,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.3312,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0264,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Bus",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.7392,
+          0
+        ]
+      }
+    ]
+  }
+}

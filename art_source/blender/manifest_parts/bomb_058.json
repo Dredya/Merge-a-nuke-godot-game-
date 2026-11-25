@@ -1,0 +1,85 @@
+{
+  "model": "bomb_058",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_058.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 58,
+    "name": "144Qa",
+    "family": "ion_drive",
+    "step": 1,
+    "triangles": 630,
+    "draw_items": 4,
+    "size": [
+      0.955,
+      1.32,
+      0.94
+    ],
+    "bounds_min": [
+      -0.47,
+      0.0,
+      -0.47
+    ],
+    "bounds_max": [
+      0.485,
+      1.32,
+      0.47
+    ],
+    "radius": 0.4869,
+    "height": 1.32,
+    "label_height": 1.56,
+    "shadow_radius": 0.446,
+    "hover": 0.11,
+    "nodes": {
+      "Body": {
+        "triangles": 570,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Lights": {
+        "triangles": 60,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.66,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.56,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Lights",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.8,
+        "pivot": [
+          0,
+          0.3,
+          0
+        ]
+      }
+    ]
+  }
+}

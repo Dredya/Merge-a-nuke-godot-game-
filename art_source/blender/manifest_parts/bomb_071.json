@@ -1,0 +1,85 @@
+{
+  "model": "bomb_071",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_071.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 71,
+    "name": "1.18Sx",
+    "family": "crystal_spike",
+    "step": 2,
+    "triangles": 446,
+    "draw_items": 4,
+    "size": [
+      0.8989,
+      1.36,
+      0.8712
+    ],
+    "bounds_min": [
+      -0.4494,
+      0.0,
+      -0.4356
+    ],
+    "bounds_max": [
+      0.4494,
+      1.36,
+      0.4356
+    ],
+    "radius": 0.6002,
+    "height": 1.36,
+    "label_height": 1.6,
+    "shadow_radius": 0.54,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 430,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Shards": {
+        "triangles": 16,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.72,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.6,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Shards",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.3,
+        "pivot": [
+          0,
+          0.66,
+          0
+        ]
+      }
+    ]
+  }
+}

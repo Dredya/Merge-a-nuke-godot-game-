@@ -1,0 +1,85 @@
+{
+  "model": "bomb_077",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_077.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 77,
+    "name": "75.6Sx",
+    "family": "star_forge",
+    "step": 1,
+    "triangles": 834,
+    "draw_items": 4,
+    "size": [
+      0.8532,
+      1.364,
+      0.8532
+    ],
+    "bounds_min": [
+      -0.4816,
+      0.0176,
+      -0.4816
+    ],
+    "bounds_max": [
+      0.3716,
+      1.3816,
+      0.3716
+    ],
+    "radius": 0.5016,
+    "height": 1.3816,
+    "label_height": 1.6216,
+    "shadow_radius": 0.425,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 690,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Sparks": {
+        "triangles": 144,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.704,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.6216,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0176,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Sparks",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.5,
+        "pivot": [
+          0,
+          0.704,
+          0
+        ]
+      }
+    ]
+  }
+}

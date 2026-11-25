@@ -1,0 +1,85 @@
+{
+  "model": "bomb_041",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_041.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 41,
+    "name": "1.1T",
+    "family": "warhead_bus",
+    "step": 3,
+    "triangles": 812,
+    "draw_items": 4,
+    "size": [
+      0.8855,
+      1.519,
+      0.8855
+    ],
+    "bounds_min": [
+      -0.4427,
+      0.0,
+      -0.4427
+    ],
+    "bounds_max": [
+      0.4427,
+      1.519,
+      0.4427
+    ],
+    "radius": 0.6079,
+    "height": 1.519,
+    "label_height": 1.759,
+    "shadow_radius": 0.547,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 560,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Bus": {
+        "triangles": 252,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5488,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.759,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0294,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Bus",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.9016,
+          0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "model": "bomb_070",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_070.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 70,
+    "name": "590Qi",
+    "family": "crystal_spike",
+    "step": 1,
+    "triangles": 446,
+    "draw_items": 4,
+    "size": [
+      0.8989,
+      1.34,
+      0.6732
+    ],
+    "bounds_min": [
+      -0.4494,
+      0.0,
+      -0.3366
+    ],
+    "bounds_max": [
+      0.4494,
+      1.34,
+      0.3366
+    ],
+    "radius": 0.4603,
+    "height": 1.34,
+    "label_height": 1.58,
+    "shadow_radius": 0.42,
+    "hover": 0.11,
+    "nodes": {
+      "Body": {
+        "triangles": 430,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Shards": {
+        "triangles": 16,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.72,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.58,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Shards",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.3,
+        "pivot": [
+          0,
+          0.66,
+          0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "model": "bomb_015",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_015.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 15,
+    "name": "Omega Nuke",
+    "triangles": 890,
+    "draw_items": 5,
+    "size": [
+      0.9153,
+      1.595,
+      0.9153
+    ],
+    "bounds_min": [
+      -0.4576,
+      0.0,
+      -0.4576
+    ],
+    "bounds_max": [
+      0.4576,
+      1.595,
+      0.4576
+    ],
+    "radius": 0.6154,
+    "height": 1.595,
+    "label_height": 1.835,
+    "shadow_radius": 0.58,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 674,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Hue_Core": {
+        "triangles": 48,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Crown": {
+        "triangles": 168,
+        "surfaces": [
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.7,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.835,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Hue_Core",
+        "kind": "hue",
+        "pivot": [
+          0.29795,
+          0.72,
+          0.29795
+        ]
+      },
+      {
+        "node": "Spin_Crown",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.8,
+        "pivot": [
+          0,
+          1.25,
+          0
+        ]
+      }
+    ]
+  }
+}

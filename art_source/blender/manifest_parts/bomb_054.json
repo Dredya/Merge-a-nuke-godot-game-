@@ -1,0 +1,85 @@
+{
+  "model": "bomb_054",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_054.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 54,
+    "name": "9.01Qa",
+    "family": "plasma_lance",
+    "step": 3,
+    "triangles": 968,
+    "draw_items": 4,
+    "size": [
+      0.816,
+      1.38,
+      0.816
+    ],
+    "bounds_min": [
+      -0.408,
+      0.0,
+      -0.408
+    ],
+    "bounds_max": [
+      0.408,
+      1.38,
+      0.408
+    ],
+    "radius": 0.5603,
+    "height": 1.38,
+    "label_height": 1.62,
+    "shadow_radius": 0.48,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 908,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Coil": {
+        "triangles": 60,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.69,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.62,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Coil",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 2.4,
+        "pivot": [
+          0,
+          0.69,
+          0
+        ]
+      }
+    ]
+  }
+}

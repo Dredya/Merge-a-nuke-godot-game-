@@ -1,0 +1,85 @@
+{
+  "model": "bomb_079",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_079.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 79,
+    "name": "302Sx",
+    "family": "star_forge",
+    "step": 3,
+    "triangles": 802,
+    "draw_items": 4,
+    "size": [
+      1.0571,
+      1.488,
+      1.0571
+    ],
+    "bounds_min": [
+      -0.5286,
+      0.0192,
+      -0.5286
+    ],
+    "bounds_max": [
+      0.5286,
+      1.5072,
+      0.5286
+    ],
+    "radius": 0.5472,
+    "height": 1.5072,
+    "label_height": 1.7472,
+    "shadow_radius": 0.475,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 766,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Corona": {
+        "triangles": 36,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.768,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7472,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0192,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Corona",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.8,
+        "pivot": [
+          0,
+          0.768,
+          0
+        ]
+      }
+    ]
+  }
+}

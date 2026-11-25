@@ -1,0 +1,61 @@
+{
+  "model": "bomb_008",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_008.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 8,
+    "name": "Crystal",
+    "triangles": 437,
+    "draw_items": 3,
+    "size": [
+      0.8556,
+      1.6,
+      0.8556
+    ],
+    "bounds_min": [
+      -0.4278,
+      0.0,
+      -0.4278
+    ],
+    "bounds_max": [
+      0.4278,
+      1.6,
+      0.4278
+    ],
+    "radius": 0.605,
+    "height": 1.6,
+    "label_height": 1.84,
+    "shadow_radius": 0.5,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 437,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.7,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.84,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

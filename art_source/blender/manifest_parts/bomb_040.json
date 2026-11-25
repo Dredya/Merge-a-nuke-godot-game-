@@ -1,0 +1,85 @@
+{
+  "model": "bomb_040",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_040.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 40,
+    "name": "550B",
+    "family": "warhead_bus",
+    "step": 2,
+    "triangles": 738,
+    "draw_items": 4,
+    "size": [
+      0.8584,
+      1.33,
+      0.8584
+    ],
+    "bounds_min": [
+      -0.4292,
+      0.0,
+      -0.4292
+    ],
+    "bounds_max": [
+      0.4292,
+      1.33,
+      0.4292
+    ],
+    "radius": 0.5892,
+    "height": 1.33,
+    "label_height": 1.57,
+    "shadow_radius": 0.53,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 528,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Bus": {
+        "triangles": 210,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.532,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.57,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0285,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Bus",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.855,
+          0
+        ]
+      }
+    ]
+  }
+}

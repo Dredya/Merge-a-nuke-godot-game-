@@ -1,0 +1,85 @@
+{
+  "model": "bomb_044",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_044.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 44,
+    "name": "8.8T",
+    "family": "heavy_lifter",
+    "step": 0,
+    "triangles": 572,
+    "draw_items": 4,
+    "size": [
+      0.7591,
+      1.0736,
+      0.7591
+    ],
+    "bounds_min": [
+      -0.3796,
+      0.0,
+      -0.3796
+    ],
+    "bounds_max": [
+      0.3796,
+      1.0736,
+      0.3796
+    ],
+    "radius": 0.5107,
+    "height": 1.0736,
+    "label_height": 1.3136,
+    "shadow_radius": 0.459,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 548,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Lights": {
+        "triangles": 24,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5808,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.3136,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0264,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Lights",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.1,
+        "pivot": [
+          0,
+          0.5192,
+          0
+        ]
+      }
+    ]
+  }
+}

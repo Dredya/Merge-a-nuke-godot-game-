@@ -1,0 +1,83 @@
+{
+  "model": "bomb_007",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_007.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 7,
+    "name": "Ion",
+    "triangles": 1026,
+    "draw_items": 4,
+    "size": [
+      0.8813,
+      1.6,
+      0.8514
+    ],
+    "bounds_min": [
+      -0.4257,
+      0.0,
+      -0.4257
+    ],
+    "bounds_max": [
+      0.4556,
+      1.6,
+      0.4257
+    ],
+    "radius": 0.5852,
+    "height": 1.6,
+    "label_height": 1.84,
+    "shadow_radius": 0.52,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 882,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Glow",
+          "MN_Paint"
+        ]
+      },
+      "Spin_Ions": {
+        "triangles": 144,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.74,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.84,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Ions",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 2.2,
+        "pivot": [
+          0,
+          0.74,
+          0
+        ]
+      }
+    ]
+  }
+}

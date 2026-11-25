@@ -1,0 +1,61 @@
+{
+  "model": "bomb_003",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_003.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 3,
+    "name": "Tech",
+    "triangles": 662,
+    "draw_items": 3,
+    "size": [
+      0.9228,
+      1.5289,
+      0.9228
+    ],
+    "bounds_min": [
+      -0.4614,
+      0.0,
+      -0.4614
+    ],
+    "bounds_max": [
+      0.4614,
+      1.5289,
+      0.4614
+    ],
+    "radius": 0.6115,
+    "height": 1.5289,
+    "label_height": 1.7689,
+    "shadow_radius": 0.5,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 662,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.78,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7689,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.04,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

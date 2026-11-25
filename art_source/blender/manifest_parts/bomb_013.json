@@ -1,0 +1,83 @@
+{
+  "model": "bomb_013",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_013.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 13,
+    "name": "Star Core",
+    "triangles": 708,
+    "draw_items": 4,
+    "size": [
+      0.9509,
+      1.58,
+      0.8982
+    ],
+    "bounds_min": [
+      -0.4491,
+      0.0,
+      -0.4491
+    ],
+    "bounds_max": [
+      0.5018,
+      1.58,
+      0.4491
+    ],
+    "radius": 0.6153,
+    "height": 1.58,
+    "label_height": 1.82,
+    "shadow_radius": 0.55,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 588,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Planets": {
+        "triangles": 120,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.7,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.82,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Planets",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.2,
+        "pivot": [
+          0,
+          1.25,
+          0
+        ]
+      }
+    ]
+  }
+}

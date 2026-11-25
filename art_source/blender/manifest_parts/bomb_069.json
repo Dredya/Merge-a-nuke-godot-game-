@@ -1,0 +1,85 @@
+{
+  "model": "bomb_069",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_069.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 69,
+    "name": "295Qi",
+    "family": "crystal_spike",
+    "step": 0,
+    "triangles": 378,
+    "draw_items": 4,
+    "size": [
+      0.8989,
+      1.12,
+      0.6449
+    ],
+    "bounds_min": [
+      -0.4494,
+      0.0,
+      -0.3224
+    ],
+    "bounds_max": [
+      0.4494,
+      1.12,
+      0.3224
+    ],
+    "radius": 0.4494,
+    "height": 1.12,
+    "label_height": 1.36,
+    "shadow_radius": 0.42,
+    "hover": 0.1,
+    "nodes": {
+      "Body": {
+        "triangles": 362,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Shards": {
+        "triangles": 16,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.72,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.36,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Shards",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.3,
+        "pivot": [
+          0,
+          0.66,
+          0
+        ]
+      }
+    ]
+  }
+}

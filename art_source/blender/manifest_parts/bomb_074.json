@@ -1,0 +1,121 @@
+{
+  "model": "bomb_074",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_074.glb",
+    "kind": "bomb",
+    "module": "bombs_era3",
+    "tier": 74,
+    "name": "9.44Sx",
+    "family": "crystal_spike",
+    "step": 5,
+    "triangles": 582,
+    "draw_items": 6,
+    "size": [
+      1.1589,
+      1.46,
+      1.1589
+    ],
+    "bounds_min": [
+      -0.5794,
+      0.0,
+      -0.5794
+    ],
+    "bounds_max": [
+      0.5794,
+      1.46,
+      0.5794
+    ],
+    "radius": 0.6002,
+    "height": 1.46,
+    "label_height": 1.7,
+    "shadow_radius": 0.54,
+    "hover": 0.14,
+    "nodes": {
+      "Body": {
+        "triangles": 514,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Pulse_Gem": {
+        "triangles": 12,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Shards": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_ShardsHigh": {
+        "triangles": 24,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.72,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Shards",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.3,
+        "pivot": [
+          0,
+          0.84,
+          0
+        ]
+      },
+      {
+        "node": "Pulse_Gem",
+        "kind": "pulse",
+        "pivot": [
+          0.18738,
+          0.455,
+          0.18738
+        ]
+      },
+      {
+        "node": "Spin_ShardsHigh",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -1.9,
+        "pivot": [
+          0,
+          1.22,
+          0
+        ]
+      }
+    ]
+  }
+}

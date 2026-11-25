@@ -1,0 +1,99 @@
+{
+  "model": "bomb_050",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_050.glb",
+    "kind": "milestone",
+    "module": "bombs_era2",
+    "tier": 50,
+    "name": "Apex",
+    "milestone": true,
+    "triangles": 1066,
+    "draw_items": 5,
+    "size": [
+      0.9726,
+      1.6392,
+      0.9802
+    ],
+    "bounds_min": [
+      -0.4932,
+      0.0,
+      -0.4794
+    ],
+    "bounds_max": [
+      0.4794,
+      1.6392,
+      0.5008
+    ],
+    "radius": 0.6191,
+    "height": 1.6392,
+    "label_height": 1.88,
+    "shadow_radius": 0.58,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 850,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Metal",
+          "MN_Glow"
+        ]
+      },
+      "Pulse_Core": {
+        "triangles": 48,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Halo": {
+        "triangles": 168,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.8,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.88,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.07,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Pulse_Core",
+        "kind": "pulse",
+        "pivot": [
+          0,
+          1.53,
+          0
+        ]
+      },
+      {
+        "node": "Spin_Halo",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -1.0,
+        "pivot": [
+          0,
+          1.2315,
+          0
+        ]
+      }
+    ]
+  }
+}

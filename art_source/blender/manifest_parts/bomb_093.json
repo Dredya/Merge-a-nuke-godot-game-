@@ -1,0 +1,127 @@
+{
+  "model": "bomb_093",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_093.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 93,
+    "name": "4.95Oc",
+    "family": "quantum",
+    "step": 5,
+    "triangles": 848,
+    "draw_items": 6,
+    "size": [
+      0.9473,
+      1.575,
+      0.9473
+    ],
+    "bounds_min": [
+      -0.4736,
+      0.02,
+      -0.4736
+    ],
+    "bounds_max": [
+      0.4736,
+      1.595,
+      0.4736
+    ],
+    "radius": 0.6083,
+    "height": 1.595,
+    "label_height": 1.835,
+    "shadow_radius": 0.52,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 728,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_FrameA": {
+        "triangles": 56,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_FrameB": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_FrameC": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.8,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.835,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_FrameA",
+        "kind": "spin",
+        "axis": [
+          -0.2418,
+          0.9397,
+          0.2418
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      {
+        "node": "Spin_FrameB",
+        "kind": "spin",
+        "axis": [
+          0.2876,
+          0.9135,
+          -0.2876
+        ],
+        "speed": -1.4,
+        "pivot": [
+          0,
+          0.8,
+          0
+        ]
+      },
+      {
+        "node": "Spin_FrameC",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.7,
+        "pivot": [
+          0,
+          1.4,
+          0
+        ]
+      }
+    ]
+  }
+}

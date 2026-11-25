@@ -1,0 +1,140 @@
+{
+  "model": "bomb_075",
+  "module": "bombs_era3",
+  "entry": {
+    "file": "bombs/bomb_075.glb",
+    "kind": "milestone",
+    "module": "bombs_era3",
+    "tier": 75,
+    "name": "Transcendent",
+    "milestone": true,
+    "triangles": 1116,
+    "draw_items": 6,
+    "size": [
+      0.8867,
+      1.59,
+      0.8867
+    ],
+    "bounds_min": [
+      -0.4434,
+      0.0,
+      -0.4434
+    ],
+    "bounds_max": [
+      0.4434,
+      1.59,
+      0.4434
+    ],
+    "radius": 0.6102,
+    "height": 1.59,
+    "label_height": 1.83,
+    "shadow_radius": 0.58,
+    "hover": 0.16,
+    "nodes": {
+      "Body": {
+        "triangles": 624,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      },
+      "Pulse_Core": {
+        "triangles": 192,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Plates": {
+        "triangles": 60,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      },
+      "Spin_SliceHigh": {
+        "triangles": 120,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      },
+      "Spin_SliceLow": {
+        "triangles": 120,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.82,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.83,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Pulse_Core",
+        "kind": "pulse",
+        "pivot": [
+          0,
+          0.82,
+          0
+        ]
+      },
+      {
+        "node": "Spin_SliceLow",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.59,
+          0
+        ]
+      },
+      {
+        "node": "Spin_SliceHigh",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -0.9,
+        "pivot": [
+          0,
+          1.1,
+          0
+        ]
+      },
+      {
+        "node": "Spin_Plates",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.6,
+        "pivot": [
+          0,
+          0.84,
+          0
+        ]
+      }
+    ]
+  }
+}

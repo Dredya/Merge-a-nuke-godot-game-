@@ -1,0 +1,85 @@
+{
+  "model": "bomb_039",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_039.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 39,
+    "name": "275B",
+    "family": "warhead_bus",
+    "step": 1,
+    "triangles": 696,
+    "draw_items": 4,
+    "size": [
+      0.6888,
+      1.2512,
+      0.6888
+    ],
+    "bounds_min": [
+      -0.3444,
+      0.0,
+      -0.3444
+    ],
+    "bounds_max": [
+      0.3444,
+      1.2512,
+      0.3444
+    ],
+    "radius": 0.4695,
+    "height": 1.2512,
+    "label_height": 1.4912,
+    "shadow_radius": 0.422,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 528,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Bus": {
+        "triangles": 168,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5152,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.4912,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0276,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Bus",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.8096,
+          0
+        ]
+      }
+    ]
+  }
+}

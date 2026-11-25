@@ -1,0 +1,85 @@
+{
+  "model": "bomb_047",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_047.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 47,
+    "name": "70.4T",
+    "family": "heavy_lifter",
+    "step": 3,
+    "triangles": 740,
+    "draw_items": 4,
+    "size": [
+      0.8929,
+      1.4744,
+      0.8929
+    ],
+    "bounds_min": [
+      -0.4465,
+      0.0,
+      -0.4465
+    ],
+    "bounds_max": [
+      0.4465,
+      1.4744,
+      0.4465
+    ],
+    "radius": 0.6017,
+    "height": 1.4744,
+    "label_height": 1.7144,
+    "shadow_radius": 0.541,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 716,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Lights": {
+        "triangles": 24,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.6402,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7144,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0291,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Lights",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.1,
+        "pivot": [
+          0,
+          0.5723,
+          0
+        ]
+      }
+    ]
+  }
+}

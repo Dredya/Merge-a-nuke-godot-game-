@@ -1,0 +1,83 @@
+{
+  "model": "bomb_014",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_014.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 14,
+    "name": "Galaxy",
+    "triangles": 866,
+    "draw_items": 4,
+    "size": [
+      1.0227,
+      1.52,
+      1.0227
+    ],
+    "bounds_min": [
+      -0.5048,
+      0.0,
+      -0.5174
+    ],
+    "bounds_max": [
+      0.5179,
+      1.52,
+      0.5053
+    ],
+    "radius": 0.5352,
+    "height": 1.52,
+    "label_height": 1.76,
+    "shadow_radius": 0.5,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 592,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Spiral": {
+        "triangles": 274,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.86,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.76,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Spiral",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.6,
+        "pivot": [
+          0,
+          0.85,
+          0
+        ]
+      }
+    ]
+  }
+}

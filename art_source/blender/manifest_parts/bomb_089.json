@@ -1,0 +1,85 @@
+{
+  "model": "bomb_089",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_089.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 89,
+    "name": "309Sp",
+    "family": "quantum",
+    "step": 1,
+    "triangles": 656,
+    "draw_items": 4,
+    "size": [
+      0.7854,
+      1.395,
+      0.7854
+    ],
+    "bounds_min": [
+      -0.3927,
+      0.018,
+      -0.3927
+    ],
+    "bounds_max": [
+      0.3927,
+      1.413,
+      0.3927
+    ],
+    "radius": 0.5402,
+    "height": 1.413,
+    "label_height": 1.653,
+    "shadow_radius": 0.44,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 624,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_FrameA": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.72,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.653,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.018,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_FrameA",
+        "kind": "spin",
+        "axis": [
+          -0.2418,
+          0.9397,
+          0.2418
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.72,
+          0
+        ]
+      }
+    ]
+  }
+}

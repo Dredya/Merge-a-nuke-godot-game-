@@ -1,0 +1,85 @@
+{
+  "model": "bomb_088",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_088.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 88,
+    "name": "155Sp",
+    "family": "quantum",
+    "step": 0,
+    "triangles": 656,
+    "draw_items": 4,
+    "size": [
+      0.6289,
+      1.1868,
+      0.6289
+    ],
+    "bounds_min": [
+      -0.3145,
+      0.0172,
+      -0.3145
+    ],
+    "bounds_max": [
+      0.3145,
+      1.204,
+      0.3145
+    ],
+    "radius": 0.4344,
+    "height": 1.204,
+    "label_height": 1.444,
+    "shadow_radius": 0.42,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 624,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_FrameA": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.688,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.444,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0172,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_FrameA",
+        "kind": "spin",
+        "axis": [
+          -0.1711,
+          0.9703,
+          0.1711
+        ],
+        "speed": 0.9,
+        "pivot": [
+          0,
+          0.688,
+          0
+        ]
+      }
+    ]
+  }
+}

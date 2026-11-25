@@ -1,0 +1,85 @@
+{
+  "model": "bomb_033",
+  "module": "bombs_era2",
+  "entry": {
+    "file": "bombs/bomb_033.glb",
+    "kind": "bomb",
+    "module": "bombs_era2",
+    "tier": 33,
+    "name": "4.29B",
+    "family": "booster_cluster",
+    "step": 1,
+    "triangles": 828,
+    "draw_items": 4,
+    "size": [
+      0.7673,
+      1.288,
+      0.7673
+    ],
+    "bounds_min": [
+      -0.3836,
+      0.0,
+      -0.3836
+    ],
+    "bounds_max": [
+      0.3836,
+      1.288,
+      0.3836
+    ],
+    "radius": 0.5154,
+    "height": 1.288,
+    "label_height": 1.528,
+    "shadow_radius": 0.464,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 684,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Collar": {
+        "triangles": 144,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.5704,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.528,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0276,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Collar",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -1.2,
+        "pivot": [
+          0,
+          0.8188,
+          0
+        ]
+      }
+    ]
+  }
+}

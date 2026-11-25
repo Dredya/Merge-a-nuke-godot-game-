@@ -1,0 +1,98 @@
+{
+  "model": "bomb_012",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_012.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 12,
+    "name": "Quantum Nuke",
+    "triangles": 920,
+    "draw_items": 5,
+    "size": [
+      0.8975,
+      1.5467,
+      0.8975
+    ],
+    "bounds_min": [
+      -0.4488,
+      0.0,
+      -0.4488
+    ],
+    "bounds_max": [
+      0.4488,
+      1.5467,
+      0.4488
+    ],
+    "radius": 0.6103,
+    "height": 1.5467,
+    "label_height": 1.7867,
+    "shadow_radius": 0.56,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 792,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Glass"
+        ]
+      },
+      "Hue_Core": {
+        "triangles": 8,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_Cage": {
+        "triangles": 120,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.6,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7867,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Hue_Core",
+        "kind": "hue",
+        "pivot": [
+          0,
+          1.07,
+          0
+        ]
+      },
+      {
+        "node": "Spin_Cage",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.4,
+        "pivot": [
+          0,
+          1.07,
+          0
+        ]
+      }
+    ]
+  }
+}

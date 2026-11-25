@@ -1,0 +1,104 @@
+{
+  "model": "bomb_005",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_005.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 5,
+    "name": "Plasma Core",
+    "triangles": 1022,
+    "draw_items": 5,
+    "size": [
+      0.8245,
+      1.6,
+      0.8245
+    ],
+    "bounds_min": [
+      -0.4122,
+      0.0,
+      -0.4122
+    ],
+    "bounds_max": [
+      0.4122,
+      1.6,
+      0.4122
+    ],
+    "radius": 0.5653,
+    "height": 1.6,
+    "label_height": 1.84,
+    "shadow_radius": 0.52,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 822,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_CoilLower": {
+        "triangles": 100,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_CoilUpper": {
+        "triangles": 100,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.78,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.84,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_CoilUpper",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 2.4,
+        "pivot": [
+          0,
+          0.865,
+          0
+        ]
+      },
+      {
+        "node": "Spin_CoilLower",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -2.4,
+        "pivot": [
+          0,
+          0.695,
+          0
+        ]
+      }
+    ]
+  }
+}

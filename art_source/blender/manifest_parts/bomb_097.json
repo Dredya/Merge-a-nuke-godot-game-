@@ -1,0 +1,106 @@
+{
+  "model": "bomb_097",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_097.glb",
+    "kind": "bomb",
+    "module": "bombs_era4",
+    "tier": 97,
+    "name": "79.2Oc",
+    "family": "omega",
+    "step": 3,
+    "triangles": 850,
+    "draw_items": 5,
+    "size": [
+      0.8539,
+      1.5132,
+      0.8539
+    ],
+    "bounds_min": [
+      -0.427,
+      0.0194,
+      -0.427
+    ],
+    "bounds_max": [
+      0.427,
+      1.5326,
+      0.427
+    ],
+    "radius": 0.5823,
+    "height": 1.5326,
+    "label_height": 1.7726,
+    "shadow_radius": 0.52,
+    "hover": 0.12,
+    "nodes": {
+      "Body": {
+        "triangles": 610,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      },
+      "Spin_CrownA": {
+        "triangles": 128,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_CrownB": {
+        "triangles": 112,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.6014,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7726,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0194,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_CrownA",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.0,
+        "pivot": [
+          0,
+          1.164,
+          0
+        ]
+      },
+      {
+        "node": "Spin_CrownB",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": -1.3,
+        "pivot": [
+          0,
+          1.2998,
+          0
+        ]
+      }
+    ]
+  }
+}

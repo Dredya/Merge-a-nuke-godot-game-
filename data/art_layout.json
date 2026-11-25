@@ -20,8 +20,8 @@
     "label_gap": 0.24
   },
   "budget": {
-    "bomb": {"triangles": 900, "body_surfaces": 3, "moving_parts": 3},
-    "milestone": {"triangles": 1200, "body_surfaces": 3, "moving_parts": 5, "draw_items": 6},
+    "bomb": {"triangles": 1250, "body_surfaces": 3, "moving_parts": 3},
+    "milestone": {"triangles": 1400, "body_surfaces": 3, "moving_parts": 5, "draw_items": 6},
     "tier_100": {"triangles": 1500, "body_surfaces": 3, "moving_parts": 8, "draw_items": 8},
     "deck": {"triangles": 2500, "draw_items": 2},
     "raid_target": {"triangles": 3000, "draw_items": 4},

@@ -1,0 +1,63 @@
+{
+  "model": "bomb_018",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_018.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 18,
+    "name": "131K",
+    "family": "sounding",
+    "step": 2,
+    "triangles": 592,
+    "draw_items": 3,
+    "size": [
+      0.7297,
+      1.46,
+      0.7297
+    ],
+    "bounds_min": [
+      -0.3649,
+      0.0,
+      -0.3649
+    ],
+    "bounds_max": [
+      0.3649,
+      1.46,
+      0.3649
+    ],
+    "radius": 0.5003,
+    "height": 1.46,
+    "label_height": 1.7,
+    "shadow_radius": 0.45,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 592,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.62,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

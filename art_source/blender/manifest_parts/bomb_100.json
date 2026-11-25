@@ -1,0 +1,162 @@
+{
+  "model": "bomb_100",
+  "module": "bombs_era4",
+  "entry": {
+    "file": "bombs/bomb_100.glb",
+    "kind": "tier_100",
+    "module": "bombs_era4",
+    "tier": 100,
+    "name": "Singularity",
+    "milestone": true,
+    "triangles": 1432,
+    "draw_items": 8,
+    "size": [
+      0.9808,
+      1.8954,
+      0.9808
+    ],
+    "bounds_min": [
+      -0.4904,
+      0.0,
+      -0.4904
+    ],
+    "bounds_max": [
+      0.4904,
+      1.8954,
+      0.4904
+    ],
+    "radius": 0.6119,
+    "height": 1.8954,
+    "label_height": 2.1354,
+    "shadow_radius": 0.6,
+    "hover": 0.16,
+    "nodes": {
+      "Body": {
+        "triangles": 800,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      },
+      "Hue_Seam": {
+        "triangles": 96,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      },
+      "Spin_GimbalInner": {
+        "triangles": 144,
+        "surfaces": [
+          "MN_Metal"
+        ]
+      },
+      "Spin_GimbalMid": {
+        "triangles": 160,
+        "surfaces": [
+          "MN_Metal"
+        ]
+      },
+      "Spin_GimbalOuter": {
+        "triangles": 200,
+        "surfaces": [
+          "MN_Metal"
+        ]
+      },
+      "Spin_SingularityShards": {
+        "triangles": 32,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.975,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        2.1354,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.0195,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Hue_Seam",
+        "kind": "hue",
+        "pivot": [
+          0,
+          1.235,
+          0
+        ]
+      },
+      {
+        "node": "Spin_GimbalOuter",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.5,
+        "pivot": [
+          0,
+          1.235,
+          0
+        ]
+      },
+      {
+        "node": "Spin_GimbalMid",
+        "kind": "spin",
+        "axis": [
+          0.7071,
+          0.0,
+          -0.7071
+        ],
+        "speed": -0.9,
+        "pivot": [
+          0,
+          1.235,
+          0
+        ]
+      },
+      {
+        "node": "Spin_GimbalInner",
+        "kind": "spin",
+        "axis": [
+          0.7071,
+          0.0,
+          0.7071
+        ],
+        "speed": 1.4,
+        "pivot": [
+          0,
+          1.235,
+          0
+        ]
+      },
+      {
+        "node": "Spin_SingularityShards",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 1.1,
+        "pivot": [
+          0,
+          0.806,
+          0
+        ]
+      }
+    ]
+  }
+}

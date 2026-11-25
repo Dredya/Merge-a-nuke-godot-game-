@@ -1,0 +1,83 @@
+{
+  "model": "bomb_011",
+  "module": "bombs_named_b",
+  "entry": {
+    "file": "bombs/bomb_011.glb",
+    "kind": "bomb",
+    "module": "bombs_named_b",
+    "tier": 11,
+    "name": "Void",
+    "triangles": 658,
+    "draw_items": 4,
+    "size": [
+      0.8944,
+      1.58,
+      0.8944
+    ],
+    "bounds_min": [
+      -0.4472,
+      0.0,
+      -0.4472
+    ],
+    "bounds_max": [
+      0.4472,
+      1.58,
+      0.4472
+    ],
+    "radius": 0.6103,
+    "height": 1.58,
+    "label_height": 1.82,
+    "shadow_radius": 0.55,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 586,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow",
+          "MN_Metal"
+        ]
+      },
+      "Spin_Horizon": {
+        "triangles": 72,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.6,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.82,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.03,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Horizon",
+        "kind": "spin",
+        "axis": [
+          -0.1949,
+          0.9613,
+          0.1949
+        ],
+        "speed": -0.9,
+        "pivot": [
+          0,
+          1.13,
+          0
+        ]
+      }
+    ]
+  }
+}

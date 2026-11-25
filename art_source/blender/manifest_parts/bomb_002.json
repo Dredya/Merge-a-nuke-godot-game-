@@ -1,0 +1,59 @@
+{
+  "model": "bomb_002",
+  "module": "bombs_named_a",
+  "entry": {
+    "file": "bombs/bomb_002.glb",
+    "kind": "bomb",
+    "module": "bombs_named_a",
+    "tier": 2,
+    "name": "Steel",
+    "triangles": 580,
+    "draw_items": 1,
+    "size": [
+      0.92,
+      1.5177,
+      0.92
+    ],
+    "bounds_min": [
+      -0.46,
+      0.0,
+      -0.46
+    ],
+    "bounds_max": [
+      0.46,
+      1.5177,
+      0.46
+    ],
+    "radius": 0.46,
+    "height": 1.5177,
+    "label_height": 1.7577,
+    "shadow_radius": 0.46,
+    "hover": 0.0,
+    "nodes": {
+      "Body": {
+        "triangles": 580,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.86,
+        0
+      ],
+      "Mk_Label": [
+        0,
+        1.7577,
+        0
+      ],
+      "Mk_Nozzle": [
+        0,
+        0.02,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}
