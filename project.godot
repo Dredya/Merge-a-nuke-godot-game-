@@ -44,6 +44,16 @@ display/window/dpi/allow_hidpi=true
 
 enabled=PackedStringArray("res://addons/AdmobPlugin/plugin.cfg", "res://addons/funplay_mcp/plugin.cfg")
 
+[importer_defaults]
+
+scene={
+"animation/import": false,
+"meshes/create_shadow_meshes": false,
+"meshes/ensure_tangents": false,
+"meshes/generate_lods": false,
+"meshes/light_baking": 0
+}
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
