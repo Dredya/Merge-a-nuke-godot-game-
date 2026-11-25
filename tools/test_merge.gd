@@ -74,7 +74,7 @@ func _run() -> void:
 	_check(GameState.slots[1] == 100, "merge: tier 99 + 99 became tier 100")
 	_check(GameState.slots[0] == 0, "merge: source slot emptied")
 	var milestone_label := _base.get("milestone_label") as Label
-	_check(milestone_label != null and milestone_label.text.contains("SINGULARITY"), "milestone: Singularity toast shown")
+	_check(milestone_label != null and milestone_label.text.to_upper().contains("SINGULARITY"), "milestone: Singularity toast shown")
 
 	# 5. Merging two max-tier bombs must not consume them.
 	GameState.slots[0] = 100

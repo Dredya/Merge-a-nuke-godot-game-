@@ -7,7 +7,7 @@ extends SceneTree
 ## $198K), "selected" (demo with a bomb selected), "offline" (demo + offline pop-up), "models"
 ## (demo with the approved slice's board: tiers 1, 4, 6, -, 22, 25, all Blender models),
 ## "launch" and "impact" (demo, then the raid missile, tier 4, mid-flight or just after the hit;
-## pass "raid" as the screen).
+## pass "raid" as the screen), "daily", "tutorial" (step 2) and "toasts" (raided + milestone).
 ## WxH (canvas px, e.g. 1080x2400) renders into an off-screen viewport of that size,
 ## so the capture is not limited by the monitor; run the window 1080 wide so the 3D
 ## renders at full scale.
@@ -81,6 +81,16 @@ func _process(_delta: float) -> bool:
 		var base := root.find_child("BaseScreen", true, false)
 		if base != null:
 			base.call("_select_slot", 1)
+	if _frames == 22 and _scenario in ["daily", "tutorial", "toasts"]:
+		var base := root.find_child("BaseScreen", true, false)
+		if _scenario == "daily":
+			base.call("_show_daily", 3, 50000.0)
+		elif _scenario == "tutorial":
+			base.set("_tutorial_step", 1)
+			base.call("_show_tutorial_step")
+		else:
+			root.get_node("RaidService").emit_signal("player_raided", 12400.0)
+			base.call("_show_milestone", 25)
 	if _frames == 30 and _scenario in ["launch", "impact"]:
 		var raid := root.find_child("RaidScreen", true, false)
 		(raid.get("world") as Node).call("launch")

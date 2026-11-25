@@ -318,13 +318,13 @@ func _test_base_ui() -> void:
 	var milestone_panel := _base.get("milestone_panel") as PanelContainer
 	_base.call("_show_milestone", 25)
 	await get_tree().process_frame
-	_check(milestone_panel.visible and milestone_label.text.contains("HYPER"), "milestone: Hyper toast")
+	_check(milestone_panel.visible and milestone_label.text.to_upper().contains("HYPER"), "milestone: Hyper toast")
 	_base.call("_show_milestone", 50)
-	_check(milestone_label.text.contains("APEX"), "milestone: Apex toast")
+	_check(milestone_label.text.to_upper().contains("APEX"), "milestone: Apex toast")
 	_base.call("_show_milestone", 75)
-	_check(milestone_label.text.contains("TRANSCENDENT"), "milestone: Transcendent toast")
+	_check(milestone_label.text.to_upper().contains("TRANSCENDENT"), "milestone: Transcendent toast")
 	_base.call("_show_milestone", 100)
-	_check(milestone_label.text.contains("SINGULARITY"), "milestone: Singularity toast")
+	_check(milestone_label.text.to_upper().contains("SINGULARITY"), "milestone: Singularity toast")
 	var toast_tween := _base.get("_milestone_tween") as Tween
 	if toast_tween != null and toast_tween.is_valid():
 		toast_tween.kill()

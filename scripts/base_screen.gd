@@ -88,6 +88,15 @@ var _x2_label: Label
 var _sell_label: Label
 var _lock_state: int = -1  # 0 locked, 1 cooldown, 2 open; -1 forces the first apply
 var _overlay_nodes: Array[Control] = []
+## Figma 05-08 pieces built in code: the event chip's bonus, the daily pop-up's week of
+## pips, the "you were raided" toast and the tutorial card's step label and dots.
+var _event_bonus: Label
+var _daily_pips: HBoxContainer
+var _raided_panel: PanelContainer
+var _raided_body: Label
+var _raided_tween: Tween
+var _tutorial_step_label: Label
+var _tutorial_dots: HBoxContainer
 
 const TUTORIAL_STEPS := [
 	"A free bomb arrives every few seconds. Wait for two of the same tier.",
@@ -117,6 +126,7 @@ func _ready() -> void:
 	get_tree().create_timer(0.05).timeout.connect(_sync_viewport_size)
 	get_tree().create_timer(0.2).timeout.connect(_sync_viewport_size)
 	_style_from_tokens()
+	_restyle_retention()
 	_cap_popup_widths()
 	_move_to_shell_overlay()
 
@@ -234,7 +244,7 @@ func _move_to_shell_overlay() -> void:
 	var overlay := main.get_node_or_null("Overlay") as Control if main != null else null
 	if overlay == null:
 		return
-	for node: Control in [event_panel, milestone_panel, tutorial_popup, daily_popup, offline_popup]:
+	for node: Control in [event_panel, milestone_panel, _raided_panel, tutorial_popup, daily_popup, offline_popup]:
 		node.reparent(overlay, false)
 		_overlay_nodes.append(node)
 
@@ -248,8 +258,16 @@ func _exit_tree() -> void:
 func _place_toasts() -> void:
 	# Toasts follow the real bottom of the top HUD instead of fixed offsets.
 	var gap := float(get_theme_constant(&"space_4", &"Tokens"))
-	event_panel.global_position.y = top_hud.get_global_rect().end.y + gap
-	milestone_panel.global_position.y = event_panel.get_global_rect().end.y + gap
+	# The bar's own rect (cash pill to shield widget), not its margin container.
+	var hud := (top_hud.get_node("TopBar") as Control).get_global_rect()
+	event_panel.global_position = Vector2(hud.position.x, hud.end.y + gap)
+	var below := event_panel.get_global_rect().end.y if event_panel.visible else hud.end.y
+	# The toasts are as wide as the top bar, stacked under the event chip.
+	for toast: Control in [_raided_panel, milestone_panel]:
+		toast.custom_minimum_size.x = hud.size.x
+		toast.global_position = Vector2(hud.position.x, below + gap)
+		if toast.visible:
+			below = toast.get_global_rect().end.y
 
 
 func _notification(what: int) -> void:
@@ -269,7 +287,6 @@ func _cap_popup_widths() -> void:
 	cap.call(daily_popup.get_node_or_null("Center/Panel") as PanelContainer, 840.0)
 	cap.call(offline_panel, 936.0)
 	_fit_offline_frame()
-	event_panel.custom_minimum_size.x = min(600.0, max(200.0, vp_w - 40.0))
 
 
 func _fit_offline_frame() -> void:
@@ -885,7 +902,7 @@ func _show_milestone(tier: int) -> void:
 	# Only the four milestone tiers get a toast; renamed income tiers do not.
 	if tier not in [25, 50, 75, 100]:
 		return
-	milestone_label.text = "MILESTONE  •  " + tier_data.name.to_upper()
+	milestone_label.text = "Tier %d - %s reached" % [tier, tier_data.name]
 	milestone_panel.visible = true
 	milestone_panel.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	if _milestone_tween != null and _milestone_tween.is_valid():
@@ -1103,7 +1120,8 @@ func _update_event_banner() -> void:
 	var event_data := EventManager.active_event
 	if event_data is Dictionary and not event_data.is_empty():
 		var bonus := int(round(float(event_data.get("income_bonus", 0.0)) * 100.0))
-		event_banner.text = "%s  •  +%d%% INCOME" % [str(event_data.get("name", "EVENT")), bonus]
+		event_banner.text = str(event_data.get("name", "EVENT")).to_upper()
+		_event_bonus.text = "+%d%% INCOME" % bonus
 		event_panel.visible = true
 	else:
 		event_panel.visible = false
@@ -1116,12 +1134,179 @@ func _update_event_banner() -> void:
 func _show_tutorial_step() -> void:
 	if _tutorial_step < TUTORIAL_STEPS.size():
 		tutorial_label.text = TUTORIAL_STEPS[_tutorial_step]
+		_tutorial_step_label.text = "STEP %d OF %d" % [_tutorial_step + 1, TUTORIAL_STEPS.size()]
+		for i in _tutorial_dots.get_child_count():
+			(_tutorial_dots.get_child(i) as Control).modulate = Color.WHITE if i == _tutorial_step else Color(1, 1, 1, 0.45)
 		tutorial_popup.visible = true
 	else:
 		tutorial_popup.visible = false
 		GameState.tutorial_completed = true
 		SaveManager.save()
 		_check_pending_popups()
+
+
+## Figma frames 05 to 08, built on the scene's nodes: the event chip, the milestone toast,
+## the new "you were raided" toast, the daily pop-up and the tutorial coach card.
+func _restyle_retention() -> void:
+	var gap := get_theme_constant(&"space_3", &"Tokens")
+	# Event chip: icon, the event's name, its bonus in the live colour.
+	event_panel.theme_type_variation = &"PanelChip"
+	var chip := UiKit.hbox(get_theme_constant(&"space_2", &"Tokens"))
+	event_panel.add_child(chip)
+	chip.add_child(UiKit.icon("event", 60))
+	event_banner.reparent(chip, false)
+	event_banner.theme_type_variation = &"WhiteLabel"
+	event_banner.add_theme_font_size_override(&"font_size", get_theme_constant(&"font_size_caption", &"Tokens"))
+	_event_bonus = UiKit.label("", &"IncomeLabel")
+	chip.add_child(_event_bonus)
+
+	# Milestone toast: gold, medal, title and the tier reached.
+	milestone_panel.theme_type_variation = &"PanelToastGold"
+	var milestone_row := UiKit.hbox(gap)
+	milestone_panel.add_child(milestone_row)
+	milestone_row.add_child(UiKit.icon("milestone", get_theme_constant(&"size_icon_l", &"Tokens")))
+	var milestone_text := UiKit.vbox(-6)
+	milestone_row.add_child(milestone_text)
+	milestone_text.add_child(UiKit.label("MILESTONE!", &"H2"))
+	milestone_label.reparent(milestone_text, false)
+	milestone_label.theme_type_variation = &"WhiteLabel"
+	milestone_label.add_theme_color_override(&"font_color", get_theme_color(&"ink", &"Tokens"))
+
+	# "You were raided" toast (the raid service signals it; it used to be silent).
+	_raided_panel = PanelContainer.new()
+	_raided_panel.name = "RaidedToast"
+	_raided_panel.theme_type_variation = &"PanelToast"
+	_raided_panel.visible = false
+	_raided_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_raided_panel)
+	var raided_row := UiKit.hbox(gap)
+	_raided_panel.add_child(raided_row)
+	raided_row.add_child(UiKit.icon("raided", get_theme_constant(&"size_icon_l", &"Tokens")))
+	var raided_text := UiKit.vbox(-6)
+	raided_row.add_child(raided_text)
+	raided_text.add_child(UiKit.label("YOU WERE RAIDED", &"H2"))
+	_raided_body = UiKit.label("", &"WhiteLabel", get_theme_constant(&"font_size_caption", &"Tokens"))
+	raided_text.add_child(_raided_body)
+	RaidService.player_raided.connect(_on_player_raided)
+
+	# Daily pop-up: title ribbon, streak line, a week of pips, the amount in a well.
+	var daily_box := daily_popup.get_node("Center/Panel/Box") as VBoxContainer
+	daily_box.add_theme_constant_override(&"separation", get_theme_constant(&"space_5", &"Tokens"))
+	var title := daily_box.get_node("Title") as Label
+	var ribbon := PanelContainer.new()
+	ribbon.theme_type_variation = &"PanelRibbon"
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	daily_box.add_child(ribbon)
+	daily_box.move_child(ribbon, 0)
+	title.reparent(ribbon, false)
+	var streak := UiKit.hbox(gap)
+	streak.alignment = BoxContainer.ALIGNMENT_CENTER
+	daily_box.add_child(streak)
+	daily_box.move_child(streak, 1)
+	streak.add_child(UiKit.icon("streak", get_theme_constant(&"size_icon_m", &"Tokens")))
+	daily_day_label.reparent(streak, false)
+	daily_day_label.theme_type_variation = &"H2"
+	_daily_pips = UiKit.hbox(gap)
+	_daily_pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	daily_box.add_child(_daily_pips)
+	daily_box.move_child(_daily_pips, 2)
+	var well := PanelContainer.new()
+	well.theme_type_variation = &"PanelInset"
+	well.custom_minimum_size.y = 192
+	daily_box.add_child(well)
+	daily_box.move_child(well, 3)
+	var amount_row := UiKit.hbox(gap)
+	amount_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	well.add_child(amount_row)
+	amount_row.add_child(UiKit.icon("cash", 96))
+	daily_amount_label.reparent(amount_row, false)
+
+	# Tutorial: a cream coach card in the lower half with step, text, dots, SKIP, NEXT.
+	var centre := tutorial_popup.get_node("Center") as Control
+	centre.anchor_top = 0.45
+	var card := tutorial_popup.get_node("Center/Panel") as PanelContainer
+	card.theme_type_variation = &"PanelCoach"
+	var tutorial_box := card.get_node("Box") as VBoxContainer
+	tutorial_box.add_theme_constant_override(&"separation", get_theme_constant(&"space_4", &"Tokens"))
+	_tutorial_step_label = tutorial_box.get_node("Title") as Label
+	_tutorial_step_label.theme_type_variation = &"LockedLabel"
+	_tutorial_step_label.add_theme_color_override(&"font_color", get_theme_color(&"shield_deep", &"Tokens"))
+	_tutorial_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tutorial_label.add_theme_color_override(&"font_color", get_theme_color(&"ink", &"Tokens"))
+	tutorial_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var controls := UiKit.hbox(get_theme_constant(&"space_4", &"Tokens"))
+	tutorial_box.add_child(controls)
+	_tutorial_dots = UiKit.hbox(12)
+	_tutorial_dots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(_tutorial_dots)
+	for i in TUTORIAL_STEPS.size():
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(24, 24)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var dot_style := StyleBoxFlat.new()
+		dot_style.bg_color = get_theme_color(&"shield", &"Tokens")
+		dot_style.set_corner_radius_all(12)
+		dot.add_theme_stylebox_override(&"panel", dot_style)
+		_tutorial_dots.add_child(dot)
+	var skip := UiKit.button("SKIP", &"RecessedButton", "", 216.0)
+	skip.pressed.connect(func() -> void:
+		_tutorial_step = TUTORIAL_STEPS.size()
+		_show_tutorial_step())
+	controls.add_child(skip)
+	tutorial_next_button.reparent(controls, false)
+	tutorial_next_button.custom_minimum_size = Vector2(276, 132)
+	var next_label := UiKit.label(tutorial_next_button.text, &"ButtonText")
+	next_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	next_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tutorial_next_button.text = ""
+	tutorial_next_button.add_child(next_label)
+	UiKit.on_face(tutorial_next_button, next_label)
+
+
+## One round pip per day of the week: done (green tick), today (gold), still to come.
+func _fill_daily_pips(day: int) -> void:
+	for child in _daily_pips.get_children():
+		child.queue_free()
+	var today := (day - 1) % 7 + 1
+	for d in range(1, 8):
+		var pip := PanelContainer.new()
+		pip.custom_minimum_size = Vector2(96, 96)
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(48)
+		style.set_border_width_all(get_theme_constant(&"border_outline", &"Tokens"))
+		style.border_color = get_theme_color(&"ink", &"Tokens")
+		style.bg_color = get_theme_color(&"go" if d < today else (&"cash" if d == today else &"panel_sunk"), &"Tokens")
+		if d > today:
+			style.border_color = get_theme_color(&"line", &"Tokens")
+		pip.add_theme_stylebox_override(&"panel", style)
+		if d < today:
+			var tick := UiKit.icon("check", 54)
+			tick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			pip.add_child(tick)
+		else:
+			var number := UiKit.label(str(d), &"H2" if d == today else &"MutedLabel")
+			number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			if d == today:
+				# Ink on gold, without the label's ink outline and shadow.
+				number.add_theme_color_override(&"font_color", get_theme_color(&"ink", &"Tokens"))
+				number.add_theme_color_override(&"font_outline_color", get_theme_color(&"cash", &"Tokens"))
+				number.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+			pip.add_child(number)
+		_daily_pips.add_child(pip)
+
+
+func _on_player_raided(amount: float) -> void:
+	_raided_body.text = "A rival stole $%s. Lock your base!" % Economy.format_number(amount)
+	_raided_panel.visible = true
+	_raided_panel.modulate.a = 0.0
+	_place_toasts.call_deferred()
+	if _raided_tween != null and _raided_tween.is_valid():
+		_raided_tween.kill()
+	_raided_tween = create_tween()
+	_raided_tween.tween_property(_raided_panel, "modulate:a", 1.0, 0.15)
+	_raided_tween.tween_interval(2.5)
+	_raided_tween.tween_property(_raided_panel, "modulate:a", 0.0, 0.35)
+	_raided_tween.finished.connect(func() -> void: _raided_panel.visible = false)
 
 
 func _on_tutorial_next() -> void:
@@ -1263,6 +1448,7 @@ func _show_daily(day: int, amount: float) -> void:
 	_pending_daily = {"day": day, "amount": amount}
 	daily_day_label.text = "DAY %d STREAK" % day
 	daily_amount_label.text = "+$" + Economy.format_number(amount)
+	_fill_daily_pips(day)
 	daily_popup.visible = true
 	_daily_popup_shown = true
 
