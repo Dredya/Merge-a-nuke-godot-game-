@@ -23,119 +23,103 @@ Android idle merge-and-raid game (Godot 4.7, GDScript, Mobile renderer, 3D, Robl
 2. Keep game data (tiers, upgrades, codes, missions, balance) in **Resources or JSON**, never hardcoded in scripts.
 3. **Model every 3D object in Blender** (owner's decision, 2026-11-24; this replaces the old
    "primitives and code only" rule). Models are built by the Python scripts in `art_source/blender/`
-   and exported as GLB into `assets/models/`. Original art only: nothing is downloaded. Until a
-   model exists for an object, its old code-built version stays in the game as the fallback.
+   and exported as GLB into `assets/models/`. Original art only: nothing is downloaded. The
+   code-built fallbacks were removed on 2026-11-25: a new 3D object needs its model.
    UI and 2D assets are designed in Figma; tokens live in `data/ui_tokens.json`, icons in `assets/ui/icons/`.
 4. After every change run `godot --headless --path . --quit` and fix **all** errors before continuing.
 5. Commit after each phase with a descriptive message.
 
 ---
 
-## 3D Visual Design Spec (authoritative)
+## Visual Design Spec (authoritative): "Toy Arsenal"
 
-> **Being replaced (2026-11-24).** The owner asked for a new look for the whole game ("rockets
-> do not look like rockets"). Sections 1 and 2 below describe the code-built art that is still in
-> the game; section 7 describes the current UI. A first slice of the new look (Blender models,
-> Figma UI) is in work on the branch `claude/godot-project-mcp-755de2` and is **not approved yet**.
-> These sections are rewritten once the owner approves it. Do not "restore" the game to this spec.
+Approved by the owner on 2026-11-24 (3D look after the first Blender slice; UI style A,
+cobalt). Every 3D object is a Blender model built by script; the UI follows the Figma
+file "Merge-a-Nuke - UI Kit" (https://www.figma.com/design/db5QxnR8G5dGZ9bRnaZVQk).
+The art direction, pipeline and budgets in full: `art_source/blender/README.md`.
 
 ### 1. World and camera
-- Fixed `Camera3D`, isometric-style: yaw 45°, pitch −35°, orthographic.
-- Player plot: **4×3 grid of slots** on a blocky baseplate slab.
-  - Slab top `#7B8088` (concrete), left side `#3E4450`, right side `#5A606B`.
-  - Each slot is a flat diamond-aligned pad (thin BoxMesh) `#8A8F99`, small gap between pads.
-- Environment: `ProceduralSkyMaterial` sky gradient `#6FA8D8` (top) → `#E8D4A8` (horizon);
-  desert sand ground `#D6BF96`; a few floating white blocky clouds (BoxMesh) drifting slowly.
-- One directional light (warm), no real-time shadows.
-- `WorldEnvironment` with low-intensity glow so emissive parts glow.
-- Every bomb has a cheap blob shadow (flat dark transparent disc).
+- Fixed orthographic `Camera3D`, yaw 45°, pitch −35°; the base camera frames the deck in the
+  free area between the top bar and the spawn timer (`BaseWorld.fit_camera`).
+- `ProceduralSkyMaterial` sky (`#6FA8D8` → `#E8D4A8`), one warm directional light without
+  real-time shadows, low glow so emissive parts glow. These stay engine settings.
+- Base: a sand island with dunes and mesas, the launch deck of the current board layout
+  (2x3, 2x4, 2x5, 3x4, 2x7, 4x4; round pads with a yellow ring), and the installation around
+  it: apron, chain-link fence with beacon posts, two guard towers, a quonset hangar, a radar
+  with a turning dish, a runway, a warning sign, the red sell bin with its $ coin, crates,
+  sandbags, an antenna, fuel tanks, and drifting clouds. Models: `assets/models/base/`.
+- Raid: the raid island, the player's launch site with a gantry, the dotted arc, and the
+  target of the player's rank: village (tier < 25), city (25+), country (50+), planet (75+),
+  galaxy (100). Each target shows the one before it in small. Models: `assets/models/raid/`.
+- Every bomb has a blob shadow (`fx/blob_shadow`).
 
 ### 2. Bomb tiers
-Each bomb is built in code from primitives (`SphereMesh`, `CylinderMesh`, `CapsuleMesh`,
-`BoxMesh`, `PrismMesh`, `TorusMesh`) with `StandardMaterial3D`. Glowing parts use emission.
-Each bomb has a billboard `Label3D` showing the doubled value `2^(tier-1)` (white, dark outline), not the tier index. All bombs gently bob
-and glow-pulse (looping Tweens). Budget: ≤ ~300 triangles per bomb.
-
-**Tiers 1–15 (hand-tuned showcase):**
-1. **Classic** — dark round body `#151A30`→`#5A6694`, gray cap, curved fuse, sparking yellow tip `#FFC83D` (CPUParticles3D).
-2. **Steel** — silver-blue sphere `#F2F6FF`→`#6C7BA8`, metal band (Torus), two side fins, dark cap.
-3. **Tech** — teal sphere `#3CD8C8`→`#0E3A4A`, emissive lime ring `#B6F23C`, antenna with glowing tip.
-4. **Gold Missile** — upright gold capsule `#FFE58A`→`#A86A10`, cone nose, two fins, orange stripe `#FF9A3D`, gloss highlight.
-5. **Plasma Core** — dark sphere `#14070F`, crossed orbiting orange/gold rings, glowing core `#FFF3B0`→`#FF6A3D`.
-6. **Neon Warhead** — pink/purple rocket (`#FF7A9A`, `#C03A9A`, `#5A1FA0`), emissive cyan stripes, glowing cockpit, purple fins, cyan glow disc, two orbiting cyan lights.
-7. **Ion** — chrome sphere inside a floating cage of three thin glowing rings.
-8. **Crystal** — faceted blue crystal (prism meshes), bright core, floating shards.
-9. **Antimatter** — split black/white halves, energy seam, swirling particles.
-10. **Solar Flare** — golden sphere, animated fire corona, short flame particles.
-11. **Void** — black sphere, purple event-horizon ring, inward-swirling particles.
-12. **Quantum Nuke** — transparent shell, rotating inner geometric core, color-shifting emission.
-13. **Star Core** — bright star, four rotating light beams, orbiting mini planets.
-14. **Galaxy** — dark sphere with spiral galaxy swirl, drifting star particles.
-15. **Omega Nuke** — rainbow-shifting core, crown of floating rings, trailing sparkles.
-
-**Tiers 16–99 (procedural escalation):**
-- One procedural builder scales with tier: body radius `0.45 → 0.70`, 2–4 rotating rings,
-  growing emissive core, two fins, and orbiting shards from tier 50 upward.
-- Body/glow colors progress cyan → blue → indigo → purple → magenta via HSV.
-- Tier names for procedural tiers (16–99) are the formatted income value (e.g. `32.8K`, `4.19M`)
-  via the same K/M/B/… suffix rules as `Economy.format_number`; milestones keep
-  **25 Hyper**, **50 Apex**, **75 Transcendent**, **100 Singularity**. Tiers 1–15 keep showcase names.
-- Reaching a milestone shows a temporary gold `MILESTONE` toast on the base.
-- Still ≤ ~300 triangles per bomb.
-
-**Tier 100 — Singularity:**
-- Biggest and brightest: rainbow-shifting core, three crown rings, four orbiting shards,
-  trailing sparkles, scale 1.3×, and a subtle rainbow **screen glow when merged**.
-- Only tier 100 triggers the screen glow; tier 15 does not.
-
-All tier data (name, colors, income/sec, build id) lives in `data/nuke_tiers.json`
-and the `NukeTier` resource. `tools/generate_tiers.gd` rebuilds the full 100-tier file.
-Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
+- 100 models, `assets/models/bombs/bomb_001.glb` … `bomb_100.glb`, one anatomy (nose,
+  hull, band, emblem, fins, nozzle) in four eras: I Arsenal (1–25: 15 named tiers redone as
+  real ordnance, then sounding rockets 16–19 and two-stage rockets 20–24), II Strategic
+  (26–49 in four families, tier 50 Apex), III Exotic (51–74, tier 75 Transcendent),
+  IV Cosmic (76–99, tier 100 Singularity in a gold gimbal, scale 1.3, rainbow seam).
+- Names and colours come from `data/nuke_tiers.json`; tier 1 is the store icon's nuke.
+- Inside a family parts accumulate step by step; the outline changes at each family; eras
+  III and IV float above the pad and have orbiting parts.
+- Moving parts are named in the model (`Spin_`, `Pulse_`, `Hue_`) with their axis and speed in
+  `assets/models/manifest.json`; `BombFactory` registers them with `Bomb`.
+- Each bomb has a billboard `Label3D` with the doubled value `2^(tier-1)` (white, dark outline)
+  at the manifest's label height. All bombs bob and glow-pulse (looping tweens).
+- Budget per bomb: 1,250 triangles (milestones 1,400, tier 100 1,500), body ≤ 3 surfaces,
+  ≤ 3 moving parts. Draw items matter more than triangles.
+- Reaching a milestone (25 Hyper, 50 Apex, 75 Transcendent, 100 Singularity) shows the gold
+  milestone toast; only tier 100 triggers the rainbow screen glow.
+- `tools/generate_tiers.gd` rebuilds the 100-tier data file. Bomb purchasing is removed.
 
 ### 3. Merge and gameplay feel
-- 3D drag and drop: raycast from camera, lift bomb, follow the ground plane under the finger, snap to nearest slot.
+- 3D drag and drop: raycast from camera, lift bomb, follow the ground plane under the finger,
+  snap to nearest slot. Picking uses a capsule as tall as the model.
 - Same tier merges into next tier; different tier swaps; empty slot moves.
-- Merge effect: bombs fly together, white flash, scale-pop, ring shockwave, particles in new tier color,
-  sound hook, and `Input.vibrate_handheld(30)` (settings toggle).
+- Merge effect: bombs fly together, flash (`fx/flash`), scale-pop, ring shockwave (`fx/ring`),
+  sparks (`fx/spark`) in the new tier's colour, sound hook, `Input.vibrate_handheld(30)`
+  (settings toggle). The raid missile flies nose-first with `fx/flame` at its nozzle, `fx/smoke`
+  puffs behind it, and `fx/mushroom` at the impact.
 - Pooled floating `+$` labels rise from bombs on each income tick.
 
-### 4. Screen 1 — Base
-2D Control UI over the 3D scene, safe-area aware.
-- Top HUD: `CASH` (`#A9B6E0` small), gold amount `#FFC83D` (32px chunky),
-  income `+$8.4K / sec` `#B6F23C`; right blue-outlined lock box (`#3A7BFF` border on `#0B1020`)
-  with countdown and `BASE LOCKED`.
-- Under plot: `Next free bomb` panel + progress bar (`#B6F23C` on `#0B1020`) + seconds left.
-- Below it a muted merge hint: `MERGE TWO IDENTICAL BOMBS TO LEVEL UP`.
-- Bombs arrive free on a timer; there is no Buy Bomb button or bomb shop.
-- Bottom nav, 5 icon buttons: Base, Shop, Raid, Upgrades, Settings (active lime `#B6F23C`, inactive `#A9B6E0`, ≥48px tall).
+### 4. Screen 1 — Base (Figma 01, 02, 04–09)
+2D Control UI over the full-bleed 3D world, safe-area aware, 1080-wide canvas.
+- Top bar: cash pill (coin, cash, `+$X / sec`) and the shield widget (blue LOCK BASE with its
+  price, or the BASE LOCKED countdown). Under it the event chip and the toasts (milestone gold,
+  "YOU WERE RAIDED", info), as wide as the top bar.
+- Bottom: the NEXT BOMB spawn timer and the SELL tray; the five-tab nav (Base, Shop, Raid,
+  Upgrades, Settings) with a raised active tab and a Shop badge.
+- Pop-ups on the shell overlay: offline earnings (ribbon, CLAIM x2 with the ad icon, CLAIM,
+  close), daily reward (streak, a week of pips, the amount in a well, CLAIM), and the tutorial
+  as a cream coach card (step counter, dots, SKIP, NEXT).
 
-### 5. Screen 2 — Raid
-- Top 3D mini scene: player's biggest bomb (highest tier reached) arcs through the sky on a dotted white path
-  toward a small enemy base plot (2×2).
-- Target cards: colored avatar block, name, `Loot: $310K` gold, orange `Launch` button `#FF6A3D`;
-  locked targets show a gray `Locked` tag.
-- Gold `Revenge` section with green `Revenge` buttons.
-- Raid animation: missile launch, flame trail, parabolic arc, explosion with particles + camera shake,
-  then stolen-cash popup.
+### 5. Sub-screens — Raid, Upgrades, Shop, Settings (Figma 10–16)
+- All share `scripts/ui_kit.gd` (`UiKit`): the blue banded backdrop, the top bar (cash pill and
+  the screen's title with its icon), section panels with a header and caption, row cards,
+  price buttons, tags, switches, segmented controls and the confirm pop-up.
+- Raid: the diorama in a framed panel; ENEMY BASES (time to the next refresh) and REVENGE rows
+  with avatar and emblem, what the player gets (20% of the loot), LAUNCH / WAIT / LOCKED;
+  the RAID SUCCESS pop-up.
+- Upgrades: level, the effect now and after the next level, progress, price button or MAXED;
+  PRESTIGE row with its confirm pop-up.
+- Shop: DAILY REWARD and MISSIONS (debug builds also show the stub BUY CASH section).
+- Settings: sound, music, vibration switches; quality LOW/HIGH and frame rate 30/60; save,
+  reset (confirm pop-up), terms (`data/terms.json`). There is no ads switch.
 
-### 6. Screen 3 — Offline earnings popup
-- Dark dim overlay over the base. Centered panel: `Welcome back!`,
-  `Your nukes worked for 5h 12m`, huge gold `+$2.4M`,
-  green `Claim x2 (watch ad)` button, smaller blue-gray `Claim` button below.
+### 6. UI style rules
+- Tokens in `data/ui_tokens.json` (record of truth, mirrored by the Figma variables);
+  `tools/build_theme.gd` turns them into `resources/ui_theme.tres` and the theme type `Tokens`.
+  Scripts read colours and sizes from the theme, never hex literals.
+- Cobalt panels, ink outlines, hard shadows, hazard gold; buttons are the Figma 9-slice tinted
+  per colour, with a lip that shrinks on press. Lilita One + Nunito Sans (SIL OFL).
+- Nothing tappable under 132 px and no text under 33 px on the 1080 canvas (checked by
+  `test_phase9`). Icons: `assets/ui/icons/*.svg` from the Figma kit, drawn by `UiIcon`.
 
-### 7. UI style rules
-- Roblox-like chunky look: panels `#141C38` at 90% opacity, 3px `#0B1020` outlines, 14px rounded corners.
-- Buttons: flat bright colors (green `#3DDC5A`, orange `#FF6A3D`, blue-gray `#3A4673`),
-  thick darker bottom border (6px) that shrinks on press.
-- Fonts: chunky rounded display font (Lilita One) + clean bold sans (Nunito Sans), bundled open-license.
-  Bright button text is white with dark drop shadow.
-- One shared `Theme` resource (`resources/ui_theme.tres`).
-
-### 8. Performance
-- Target 60 FPS on low-end phones.
-- Low-poly meshes, cached/reused meshes + materials per tier, CPUParticles3D, no real-time reflections,
-  at most one cheap shadow.
-- Settings graphics quality option: **Low** disables glow, particles, and blob shadows.
+### 7. Performance
+- Target 60 FPS on low-end phones. Shared meshes and materials per model (`Models` cache),
+  vertex colours and five shared materials, CPUParticles3D, no real-time reflections or
+  shadows. 3D renders at the screen's pixel size.
+- Settings graphics quality Low disables glow, particles and blob shadows and renders 3D at 0.75.
 
 ---
 
@@ -150,6 +134,10 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
 - [x] Step 7 — Offline earnings popup.
 - [x] Step 8 — Performance pass, final validation.
 - [x] Phase 9 — 100-tier expansion: generated data, procedural tiers 16–99, tier-100 Singularity, milestones, buying system removed.
+- [x] Phase 10 (2026-11-24/25) — code audit fixes (tests isolated from the real save, overflows,
+  offline earnings, ads, prestige, daily streak, balance data), every 3D object modelled in
+  Blender (100 bombs, 6 decks, 17 base props, 5 raid targets, launch site, effects), all
+  screens rebuilt to the Figma kit, code-built art removed.
 
 ## Implementation Notes
 - `scenes/main.tscn` holds the safe-area shell, the five-button nav (its background runs under
@@ -157,10 +145,15 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   there (the Base screen does, and frees them when it leaves). Safe insets are converted from
   physical pixels to canvas units. Each screen owns its own `SubViewport` with `own_world_3d`
   so 3D and Control UI compose cleanly.
-- `scripts/low_poly.gd` caches primitive meshes/materials and caps tessellation for mobile.
-- `scripts/bomb_factory.gd` builds all 100 tiers: bespoke 1–15, procedural 16–99, and the
-  tier-100 Singularity. `scripts/bomb.gd` runs the bob, glow pulse, ring spinners,
-  hue-shifting cores and vortex animation.
+- `scripts/models.gd` (`Models`) loads the Blender GLBs once, swaps in the game's five shared
+  materials by name (vertex colours, sRGB) and reads `assets/models/manifest.json`.
+- `scripts/bomb_factory.gd` builds a bomb of any tier from its model (node tree `Bomb > Bob >
+  Visual, TierLabel` and `BlobShadow`); `scripts/bomb.gd` runs the bob, glow pulse, spinners
+  and hue shift. `BaseWorld` and `RaidWorld` place their models with the numbers the old code
+  used. `scripts/low_poly.gd` remains for the environment, the slot highlight, the dotted arc
+  and effect fallbacks.
+- Models are rebuilt by Blender from `art_source/blender/` (one command per module, see its
+  README); `data/art_layout.json` holds the numbers the scripts and the game share.
 - `data/nuke_tiers.json` is generated by `tools/generate_tiers.gd`; edit the existing
   tiers or the generator, then rerun it to rebuild all 100 entries.
 - Shop now contains daily reward and missions only. Bombs spawn free on the
@@ -185,8 +178,8 @@ Bomb purchasing is removed; `buy_cost` is no longer part of the tier data.
   rerun the builder rather than hand-editing the serialized theme. Every token colour and number
   is also on the theme type `Tokens` (names use `_`: `cash_deep`, `size_touch_min`, `space_4`), so
   scripts call `get_theme_color(&"cash", &"Tokens")` instead of using hex colours.
-- Triangle budget is measured with `tools/count_tris.gd`; current total is 30,366 triangles
-  across all 100 tiers, with the worst bomb at 356 triangles. Only 12 bombs are on the board.
+- Triangle budget is measured with `tools/count_tris.gd`: 100 of 100 tiers are models, 76,523
+  triangles in all, the worst tier 100 at 1,432. At most 16 bombs are on the board.
 - Graphics quality Low disables environment glow, bomb/merge/raid particles and blob shadows,
   and renders 3D at 0.75 scale. Both 3D SubViewports render at the screen's pixel size
   (`scaling_3d_scale`), not the 1080-wide layout size.
@@ -221,15 +214,17 @@ Every headless run, and any scene or script under `tools/`, uses throwaway
 `user://test_save.json` and `user://test_settings.cfg` (wiped at start), never the player's
 save. Each test refuses to run otherwise. Keep new tests under `tools/` so this holds.
 
-Debug/visual scenes: `scenes/bomb_gallery.tscn` (1–15 plus milestone samples through 100) and
+Debug/visual scenes: `scenes/bomb_gallery.tscn` (sample tiers) and
 `godot --path . --resolution 540x960 --script tools/capture.gd -- res://scenes/main.tscn user://shot.png base`
 (capture also accepts `shop`, `raid`, `upgrades`, `settings` as the third user argument, `-` for
-none). A fourth argument `demo`, `selected` or `offline` sets up the Figma mock-up state with the
+none). A fourth argument `demo`, `selected`, `offline`, `models`, `daily`, `tutorial`, `toasts`,
+`launch` or `impact` sets up a Figma mock-up state with the
 frames' safe insets, and a fifth such as `1080x2400` renders off-screen at that canvas size:
 `godot --path . --resolution 1080x1000 --script tools/capture.gd -- res://scenes/main.tscn <png> - offline 1080x2400`.
 
 ## Notes
 - Original names, art, and audio only. Fonts are SIL OFL licensed (license texts included in `assets/fonts/`).
 - The 100-tier pass removes bomb purchasing; only free spawns, merging, raids and upgrades remain.
-- Current QA findings (including the unreachable high-tier progression risk) live in `QA_REVIEW.md`.
+- `QA_REVIEW.md` predates the 2026-11-24 audit; its high-tier blocker is obsolete (the Spawn Tier
+  upgrade makes tier 100 reachable).
 - Android export and real-device testing remain.

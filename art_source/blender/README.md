@@ -345,19 +345,23 @@ Node names are the contract with the game. The build stops on anything else.
 
 ## 8. Kinds, folders, budgets
 
+The bomb limits were raised on 2026-11-25 (from 900 and 1,200): the limit was set for
+readability, the real cost is draw items, and a full 16-bomb board stays near 20,000
+triangles. Aim low anyway.
+
 The numbers live in `data/art_layout.json`.
 
 | Kind | Folder | Triangles | Draw items | Also |
 |---|---|---|---|---|
-| `bomb` (tiers 1 to 99) | `bombs/` | 900, aim for 600 | Body with up to 3 surfaces, plus up to 3 moving parts | radius 0.62, height 1.6 |
-| `milestone` (25, 50, 75) | `bombs/` | 1,200 | 6 in all, up to 5 moving parts | height 1.75 |
+| `bomb` (tiers 1 to 99) | `bombs/` | 1,250, aim for 600 to 900 | Body with up to 3 surfaces, plus up to 3 moving parts | radius 0.62, height 1.6 |
+| `milestone` (25, 50, 75) | `bombs/` | 1,400 | 6 in all, up to 5 moving parts | height 1.75 |
 | `tier_100` | `bombs/` | 1,500 | 8 in all, up to 8 moving parts | height 1.9 |
 | `deck` | `base/` | 2,500 | 2 | |
 | `prop` | `base/` | 1,200 each | 3 each | all props together: 6,000 triangles, and the plan asks for 12 draw items |
 | `raid_target` | `raid/` | 3,000 | 4 | footprint 6 x 6, ground at z = 0.06 |
 | `launcher` | `raid/` | 1,200 | 2 | |
 | `raid_prop` | `raid/` | 600 | 2 | |
-| `fx` | `fx/` | flame 48, smoke 80, mushroom 640, blob_shadow 36, ring 64, flash 80, spark 8 | always 1 | any other effect: `model.meta.update(budget=N)`, N at most 400 |
+| `fx` | `fx/` | flame 48, smoke 80, mushroom 640, blob_shadow 36, ring 96, flash 80, spark 8 | always 1 | any other effect: `model.meta.update(budget=N)`, N at most 400 |
 
 A draw item is one surface of one node. Radius is the largest distance from the axis,
 fins included. A bomb stands on z = 0; one with `hover` above 0 may start up to 0.3 higher.
