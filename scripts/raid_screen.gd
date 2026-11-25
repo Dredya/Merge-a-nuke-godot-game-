@@ -182,9 +182,7 @@ func _on_launch(target: Dictionary) -> void:
 	AudioManager.play_sfx("raid")
 	await world.launch()
 	GameState.add_cash(stolen)
-	var mission_manager := get_node_or_null("/root/MissionManager")
-	if mission_manager != null:
-		mission_manager.call("on_raid")
+	MissionManager.on_raid()
 	# Consume the loot and start a short cooldown.
 	for entry in RaidService.targets:
 		if entry is Dictionary and str(entry.get("id", "")) == str(target.get("id", "")):

@@ -2,7 +2,6 @@ extends Node
 
 ## Autoload singleton holding global game state: cash, slots, and tier data.
 
-const NukeTierScript = preload("res://scripts/nuke_tier.gd")
 
 signal cash_changed(new_cash: float)
 signal slots_changed
@@ -14,11 +13,10 @@ const BASE_SLOTS := 6
 const MAX_SLOTS := 16
 const MAX_TIER := 100
 
-var tiers: Array[NukeTierScript] = []
+var tiers: Array[NukeTier] = []
 var cash: float = 0.0
 var slot_count: int = BASE_SLOTS
 var slots: Array[int] = []
-var owned_nukes: Dictionary = {}
 # Highest tier the player has ever owned; drives the raid target scale.
 var highest_tier_reached: int = 0
 var lock_until: float = 0.0
@@ -33,14 +31,6 @@ var mission_last_reset_date: String = ""
 var tutorial_completed: bool = false
 # Prestige progression (persists across resets of run progress).
 var prestige_level: int = 0
-var prestige_count: int:
-	get:
-		return prestige_level
-	set(value):
-		prestige_level = value
-var prestige_multiplier: float:
-	get:
-		return pow(1.5, float(prestige_level))
 
 
 func _ready() -> void:
@@ -48,7 +38,6 @@ func _ready() -> void:
 	slots.resize(slot_count)
 	for i in range(slot_count):
 		slots[i] = 0
-	owned_nukes.clear()
 
 
 func _load_tiers() -> void:
@@ -65,7 +54,7 @@ func _load_tiers() -> void:
 	for entry in parsed:
 		if not (entry is Dictionary):
 			continue
-		var t = NukeTierScript.new()
+		var t := NukeTier.new()
 		t.tier = int(entry.get("tier", 0))
 		t.name = str(entry.get("name", ""))
 		t.color = Color.html(str(entry.get("color", "#ffffff")))
@@ -75,10 +64,10 @@ func _load_tiers() -> void:
 		t.income_per_sec = float(entry.get("income_per_sec", 0.0))
 		t.build_id = str(entry.get("build_id", "classic"))
 		tiers.append(t)
-	tiers.sort_custom(func(a: NukeTierScript, b: NukeTierScript) -> bool: return a.tier < b.tier)
+	tiers.sort_custom(func(a: NukeTier, b: NukeTier) -> bool: return a.tier < b.tier)
 
 
-func get_tier(tier_number: int) -> NukeTierScript:
+func get_tier(tier_number: int) -> NukeTier:
 	# Index lookup (called per slot several times a second); null if the data has gaps.
 	if tier_number < 1 or tier_number > tiers.size():
 		return null
@@ -123,7 +112,6 @@ func reset_run(keep_prestige: bool) -> void:
 	for i in range(BASE_SLOTS):
 		slots[i] = 0
 	highest_tier_reached = 0
-	owned_nukes.clear()
 	lock_until = 0.0
 	lock_cooldown_until = 0.0
 	mission_progress.clear()
@@ -142,14 +130,6 @@ func reset_run(keep_prestige: bool) -> void:
 	slot_count_changed.emit()
 	slots_changed.emit()
 	SaveManager.save()
-
-
-func do_prestige() -> bool:
-	return prestige()
-
-
-func perform_prestige() -> bool:
-	return prestige()
 
 
 func commit_slots(new_slots: Array[int]) -> void:
@@ -176,7 +156,7 @@ func spawn_free(tier_number: int = 1) -> int:
 		if slots[i] == 0:
 			slots[i] = tier
 			slots_changed.emit()
-			_track_owned(tier)
+			_note_tier(tier)
 			return i
 	return -1
 
@@ -185,15 +165,10 @@ func income_per_second_total() -> float:
 	var total := 0.0
 	for slot_tier in slots:
 		if slot_tier > 0:
-			var t: NukeTierScript = get_tier(slot_tier)
+			var t: NukeTier = get_tier(slot_tier)
 			if t != null:
 				total += t.income_per_sec
 	return total
-
-
-func _track_owned(tier_number: int) -> void:
-	owned_nukes[tier_number] = int(owned_nukes.get(tier_number, 0)) + 1
-	_note_tier(tier_number)
 
 
 func _note_tier(tier_number: int) -> void:

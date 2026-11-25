@@ -15,14 +15,6 @@ var upgrade_levels: Dictionary = {}
 var event_income_multiplier: float = 1.0
 var spawn_tier_level: int = 0
 var prestige_money_multiplier: float = 1.0
-var money_multiplier: float:
-	get:
-		return prestige_money_multiplier
-var prestige_level: int:
-	get:
-		return GameState.prestige_level
-	set(value):
-		GameState.prestige_level = value
 var offline_cap_hours: float = 8.0
 var sell_income_seconds: float = 30.0
 
@@ -158,29 +150,11 @@ func _on_income_tick() -> void:
 	if income > 0.0:
 		GameState.add_cash(income)
 		income_granted.emit(income)
-		var mm = get_node_or_null("/root/MissionManager")
-		if mm != null:
-			mm.on_cash_earned(income)
+		MissionManager.on_cash_earned(income)
 
 
 func spawn_wait() -> float:
 	return maxf(1.0, 6.0 - float(GameState.prestige_level))
-
-
-func can_prestige() -> bool:
-	return GameState.can_prestige()
-
-
-func prestige() -> bool:
-	return GameState.prestige()
-
-
-func do_prestige() -> bool:
-	return GameState.do_prestige()
-
-
-func perform_prestige() -> bool:
-	return GameState.perform_prestige()
 
 
 func format_number(value: float) -> String:

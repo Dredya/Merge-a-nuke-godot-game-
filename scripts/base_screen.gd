@@ -850,9 +850,7 @@ func _merge_into(target: int) -> void:
 	merged.position = target_pos
 	_show_milestone(new_tier)
 
-	var mission_manager := get_node_or_null("/root/MissionManager")
-	if mission_manager != null:
-		mission_manager.call("on_merge")
+	MissionManager.on_merge()
 	SaveManager.save()
 	_drag_bomb = null
 	_drag_from = -1
