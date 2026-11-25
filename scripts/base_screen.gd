@@ -5,6 +5,8 @@ extends Control
 const FONT_PATH := "res://assets/fonts/LilitaOne-Regular.ttf"
 const DRAG_LIFT := 0.55
 const PICK_RADIUS := 1.18
+## Radius of the upright capsule a tap is tested against: the widest bomb (0.62 x 1.15) and a bit.
+const PICK_CAPSULE_RADIUS := 0.8
 const INCOME_LABEL_POOL := 14
 const LOCK_COST := 500.0
 const LOCK_DURATION := 120.0
@@ -446,24 +448,24 @@ func _ground_point(local_position: Vector2, height: float) -> Variant:
 
 
 func _pick_bomb(viewport_point: Vector2) -> int:
-	# Cheap analytic ray-vs-sphere pick against occupied slots (no physics bodies).
+	# Cheap analytic pick (no physics bodies): the ray against an upright capsule per bomb,
+	# from its pad up to its label, so a tap on a tall rocket's nose picks that rocket and
+	# not the slot behind it. Where capsules overlap on screen the one nearest the camera wins.
 	var origin := world.camera.project_ray_origin(viewport_point)
-	var direction := world.camera.project_ray_normal(viewport_point)
+	var ray_end := origin + world.camera.project_ray_normal(viewport_point) * 200.0
 	var best := -1
-	var best_t := 100000.0
+	var best_depth := INF
 	for i in range(GameState.slot_count):
-		if GameState.slots[i] <= 0:
+		if GameState.slots[i] <= 0 or slot_bombs[i] == null:
 			continue
-		var center := world.slot_position(i) + Vector3(0.0, 0.16, 0.0)
-		var oc := origin - center
-		var b := oc.dot(direction)
-		var c := oc.length_squared() - 1.0 * 1.0
-		var discriminant := b * b - c
-		if discriminant < 0.0:
-			continue
-		var t := -b - sqrt(discriminant)
-		if t > 0.0 and t < best_t:
-			best_t = t
+		var base := world.slot_position(i)
+		var top := (slot_bombs[i].get_node("Bob/TierLabel") as Node3D).global_position.y - base.y
+		var axis_low := base + Vector3.UP * PICK_CAPSULE_RADIUS
+		var axis_high := base + Vector3.UP * maxf(PICK_CAPSULE_RADIUS, top - PICK_CAPSULE_RADIUS)
+		var closest := Geometry3D.get_closest_points_between_segments(origin, ray_end, axis_low, axis_high)
+		var depth := origin.distance_to(closest[0])
+		if closest[0].distance_to(closest[1]) <= PICK_CAPSULE_RADIUS and depth < best_depth:
+			best_depth = depth
 			best = i
 	return best
 

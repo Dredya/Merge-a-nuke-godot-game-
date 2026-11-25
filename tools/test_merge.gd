@@ -114,6 +114,22 @@ func _run() -> void:
 		"sell bin: highlight leaves the $ mark's own glow on"
 	)
 
+	# Picking: slot 0 lies straight behind slot 3 on screen. A tap just under the label of a
+	# tall rocket (the tier 4 model) in slot 3 must select it, not slot 0 behind it.
+	GameState.slots[0] = 1
+	GameState.slots[3] = 4
+	_base.call("_refresh_all_slots")
+	await get_tree().create_timer(0.25).timeout
+	var rocket := (_base.get("slot_bombs") as Array)[3] as Bomb
+	var nose := (rocket.get_node("Bob/TierLabel") as Node3D).global_position - Vector3(0.0, 0.35, 0.0)
+	var nose_tap := _local_for_point(nose)
+	_base.call("_try_start_drag", nose_tap)
+	await get_tree().process_frame
+	_base.call("_finish_drag", nose_tap)
+	await get_tree().create_timer(0.4).timeout
+	_check(int(_base.get("_selected_slot")) == 3, "pick: a tap on a rocket's nose selects that rocket")
+	_base.call("_clear_selection")
+
 	# 7. Lock button spends cash and starts the shield countdown.
 	GameState.cash = 1000.0
 	GameState.cash_changed.emit(GameState.cash)
@@ -187,11 +203,13 @@ func _tap(slot: int) -> void:
 
 
 func _local_for_slot(slot: int) -> Vector2:
-	var world: BaseWorld = _base.get("world") as BaseWorld
-	var camera := world.camera
+	return _local_for_point((_base.get("world") as BaseWorld).slot_position(slot))
+
+
+func _local_for_point(world_pos: Vector3) -> Vector2:
+	var camera := (_base.get("world") as BaseWorld).camera
 	var viewport_size: Vector2i = (_base.get("sub_viewport") as SubViewport).size
 	var container_size: Vector2 = (_base.get("world_view") as SubViewportContainer).size
-	var world_pos := world.slot_position(slot)
 	var viewport_pos := camera.unproject_position(world_pos)
 	return Vector2(
 		viewport_pos.x / float(viewport_size.x) * container_size.x,
