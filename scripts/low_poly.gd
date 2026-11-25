@@ -11,13 +11,6 @@ static var _mesh_cache: Dictionary = {}
 static var _mat_cache: Dictionary = {}
 
 
-static func clear_cache() -> void:
-	_mesh_cache.clear()
-	_mat_cache.clear()
-
-
-# --- Meshes -----------------------------------------------------------------
-
 static func sphere(radius: float, segments: int = 10, rings: int = 6, hemisphere: bool = false) -> SphereMesh:
 	# Cap tessellation for the mobile triangle budget; the chunky look is intentional.
 	segments = mini(segments, 8)
@@ -47,21 +40,6 @@ static func cylinder(top_radius: float, bottom_radius: float, height: float, seg
 	mesh.height = height
 	mesh.radial_segments = segments
 	mesh.rings = 1
-	_mesh_cache[key] = mesh
-	return mesh
-
-
-static func capsule(radius: float, height: float, segments: int = 10, rings: int = 5) -> CapsuleMesh:
-	segments = mini(segments, 6)
-	rings = mini(rings, 2)
-	var key := "cap_%.4f_%.4f_%d_%d" % [radius, height, segments, rings]
-	if _mesh_cache.has(key):
-		return _mesh_cache[key] as CapsuleMesh
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	mesh.radial_segments = segments
-	mesh.rings = rings
 	_mesh_cache[key] = mesh
 	return mesh
 

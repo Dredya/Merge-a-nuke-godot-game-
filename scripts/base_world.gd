@@ -1,12 +1,13 @@
 class_name BaseWorld
 extends Node3D
 
-## The player's 3D plot: an Area 51 style desert test range.
+## The player's 3D plot: an Area 51 style desert test range, built from the Blender models
+## in assets/models/base (art_source/blender/env_base.py and env_base_props.py).
 ##
-## Sky, warm sun, sand island with dunes, a tarmac apron, a concrete/steel
-## merge deck with 4x3 diamond slot pads, and the surrounding installation
-## (chain-link fence, guard towers, radar dome, hangar, runway, warning sign).
-## The fixed isometric camera frames the deck.
+## Sky and sun (engine settings), the sand island with dunes, the launch deck of the
+## current board layout, and the installation around it: apron, fence, guard towers,
+## hangar, radar, runway, sign, sell bin and small props. The fixed isometric camera
+## frames the deck.
 
 # Layout is configured at setup()/rebuild() time.
 var cols: int = 2
@@ -24,22 +25,7 @@ const BOARD_CLEARANCE := 2.6
 const GROUND_TOP_Y := -1.9
 
 # Installation palette: concrete deck, steel sides, desert sand, olive drab.
-const C_TOP := Color("#7B8088")
-const C_LEFT := Color("#3E4450")
-const C_RIGHT := Color("#5A606B")
-const C_UNDER_RIM := Color("#2F343C")
-const C_PAD := Color("#8A8F99")
-const C_PAD_EDGE := Color("#555A62")
 const C_GROUND := Color("#D6BF96")
-const C_SAND_DARK := Color("#B89B6E")
-const C_TARMAC := Color("#3A3F47")
-const C_LANE := Color("#D8DEE8")
-const C_STEEL := Color("#7A7F88")
-const C_STEEL_DARK := Color("#4A4F5A")
-const C_OLIVE := Color("#5A6B3A")
-const C_FENCE := Color("#9AA0A8")
-const C_BEACON := Color("#FF4D3D")
-const C_SIGN := Color("#FFC83D")
 const C_HIGHLIGHT := Color("#B6F23C")
 # Desert sky: pale blue overhead fading into warm sand haze at the horizon.
 const C_SKY_TOP := Color("#6FA8D8")
@@ -52,8 +38,6 @@ var slots_root: Node3D
 var highlight: MeshInstance3D
 var _props: Node3D = null
 var _sell_bin_root: Node3D = null
-## True while the board is the Blender deck model, which has its own pads.
-var _deck_model: bool = false
 var _sell_lit: bool = false
 ## One overlay for the highlight: the bin's own materials come from the shared LowPoly cache.
 var _sell_glow := LowPoly.material_unique(Color("#FFC83D"), Color("#FFC83D"), 2.0, true, 0.35)
@@ -99,27 +83,14 @@ func _build_environment() -> void:
 
 
 func _build_ground() -> void:
-	if _prop(self, "ground", Vector3(0.0, GROUND_TOP_Y, 0.0), "Ground") != null:
-		_build_dunes()
-		return
-	var ground_mat := LowPoly.material(C_GROUND, 0.0, 0.95)
-	var ground := MeshInstance3D.new()
-	ground.name = "Ground"
-	# A finite blocky sand island: orthographic cameras never see a true horizon,
-	# so the island edge reads as the sky/ground divide.
-	ground.mesh = LowPoly.cylinder(20.0, 19.2, 1.8, 28, false)
-	ground.material_override = ground_mat
-	ground.position = Vector3(0.0, GROUND_TOP_Y - 0.9, 0.0)
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(ground)
+	# A finite sand island: an orthographic camera never sees a horizon, so its edge
+	# reads as the line between sky and ground.
+	_prop(self, "ground", Vector3(0.0, GROUND_TOP_Y, 0.0), "Ground")
 	_build_dunes()
 
 
 func _build_dunes() -> void:
-	# Sparse darker-sand ridges near the island edge sell the desert. They are
-	# kept short and low (top always below the deck plane) so they can never
-	# cover a bomb in the orthographic view.
-	var dune_mat := LowPoly.material(C_SAND_DARK, 0.0, 0.95)
+	# Low ridges near the island edge, always below the deck so they never cover a bomb.
 	var defs: Array[Dictionary] = [
 		{"pos": Vector3(-13.0, -2.15, -8.5), "scale": Vector3(6.0, 0.75, 4.0)},
 		{"pos": Vector3(-7.5, -2.15, -14.0), "scale": Vector3(5.0, 0.70, 3.5)},
@@ -128,22 +99,11 @@ func _build_dunes() -> void:
 		{"pos": Vector3(13.0, -2.15, 8.5), "scale": Vector3(5.4, 0.62, 3.8)},
 	]
 	for i in range(defs.size()):
-		var def: Dictionary = defs[i]
-		if _prop(self, "dune", def["pos"] as Vector3, "Dune%d" % i, 0.0, def["scale"] as Vector3) != null:
-			continue
-		LowPoly.add_mesh(
-			self,
-			LowPoly.sphere(1.0, 6, 3),
-			dune_mat,
-			def["pos"] as Vector3,
-			Vector3.ZERO,
-			def["scale"] as Vector3,
-			"Dune%d" % i
-		)
+		_prop(self, "dune", defs[i]["pos"] as Vector3, "Dune%d" % i, 0.0, defs[i]["scale"] as Vector3)
 
 
-## Puts the Blender prop base/<key> under `parent` and registers its turning parts. Returns
-## null while the model does not exist; the caller then builds its old code version.
+## Puts the Blender prop base/<key> under `parent` and registers its turning parts.
+## Returns null (and places nothing) if the model is missing.
 func _prop(parent: Node, key: String, pos: Vector3, node_name: String, yaw: float = 0.0,
 		scale_by: Vector3 = Vector3.ONE) -> Node3D:
 	var node := Models.instance("base/" + key)
@@ -164,137 +124,20 @@ func _prop(parent: Node, key: String, pos: Vector3, node_name: String, yaw: floa
 
 
 func _build_baseplate() -> void:
+	# One deck model per board layout, pads included (art_source/blender/env_base.py).
 	var deck := Models.instance("base/deck_%dx%d" % [cols, rows])
-	_deck_model = deck != null
-	if deck != null:
-		deck.name = "Baseplate"
-		add_child(deck)
+	if deck == null:
+		push_warning("BaseWorld: no deck model for %dx%d" % [cols, rows])
 		return
-	var plate := Node3D.new()
-	plate.name = "Baseplate"
-	add_child(plate)
-
-	var slab_size := Vector3(
-		float(cols) * SLOT_SPACING + 2.0,
-		SLAB_THICKNESS,
-		float(rows) * SLOT_SPACING + 2.0
-	)
-
-	# Main chunky slab (steel body). The top and visible sides get their own
-	# flush colored plates so the block reads as three distinct Roblox-style faces.
-	LowPoly.add_mesh(
-		plate,
-		LowPoly.box(slab_size),
-		LowPoly.material(C_LEFT, 0.0, 0.9),
-		Vector3(0.0, -SLAB_THICKNESS * 0.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"Slab"
-	)
-	LowPoly.add_mesh(
-		plate,
-		LowPoly.box(Vector3(slab_size.x + 0.02, 0.08, slab_size.z + 0.02)),
-		LowPoly.material(C_TOP, 0.0, 0.9),
-		Vector3(0.0, 0.035, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"TopFace"
-	)
-	# Left and right faces are slightly inset plates so they stay crisp.
-	LowPoly.add_mesh(
-		plate,
-		LowPoly.box(Vector3(0.06, SLAB_THICKNESS, slab_size.z)),
-		LowPoly.material(C_LEFT, 0.0, 0.9),
-		Vector3(-slab_size.x * 0.5 - 0.028, -SLAB_THICKNESS * 0.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"LeftFace"
-	)
-	LowPoly.add_mesh(
-		plate,
-		LowPoly.box(Vector3(0.06, SLAB_THICKNESS, slab_size.z)),
-		LowPoly.material(C_RIGHT, 0.0, 0.9),
-		Vector3(slab_size.x * 0.5 + 0.028, -SLAB_THICKNESS * 0.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"RightFace"
-	)
-	# Thin dark under-rim grounds the slab against the tarmac apron.
-	LowPoly.add_mesh(
-		plate,
-		LowPoly.box(Vector3(slab_size.x + 0.12, 0.12, slab_size.z + 0.12)),
-		LowPoly.material(C_UNDER_RIM, 0.0, 0.95),
-		Vector3(0.0, -SLAB_THICKNESS + 0.02, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"UnderRim"
-	)
+	deck.name = "Baseplate"
+	add_child(deck)
 
 
 func _build_slots() -> void:
+	# The pads are part of the deck model; this node only groups what sits on the slots.
 	slots_root = Node3D.new()
 	slots_root.name = "Slots"
 	add_child(slots_root)
-	if _deck_model:
-		return
-
-	var edge_mat := LowPoly.material(C_PAD_EDGE, 0.0, 0.9)
-	var pad_mat := LowPoly.material(C_PAD, 0.0, 0.8)
-	var inset_mat := LowPoly.material(Color("#6E747E"), 0.0, 0.75)
-	var grid_mat := LowPoly.material(Color("#B6F23C"), 0.0, 0.45, Color("#B6F23C"), 0.28)
-	for i in range(SLOT_COUNT):
-		var pos := slot_position(i)
-		var pad := Node3D.new()
-		pad.name = "Slot%d" % i
-		pad.position = pos
-		slots_root.add_child(pad)
-		# Wider diamond base gives each pad a chunky lip.
-		LowPoly.add_mesh(
-			pad,
-			LowPoly.box(Vector3(PAD_SIZE + 0.12, 0.045, PAD_SIZE + 0.12)),
-			edge_mat,
-			Vector3(0.0, -0.045, 0.0),
-			Vector3(0.0, 45.0, 0.0),
-			Vector3.ONE,
-			"PadEdge"
-		)
-		LowPoly.add_mesh(
-			pad,
-			LowPoly.box(Vector3(PAD_SIZE, 0.05, PAD_SIZE)),
-			pad_mat,
-			Vector3(0.0, 0.0, 0.0),
-			Vector3(0.0, 45.0, 0.0),
-			Vector3.ONE,
-			"Pad"
-		)
-		# Inset diamond plate plus a subtle lime cross reads as a modern grid pad.
-		LowPoly.add_mesh(
-			pad,
-			LowPoly.box(Vector3(PAD_SIZE * 0.86, 0.055, PAD_SIZE * 0.86)),
-			inset_mat,
-			Vector3(0.0, 0.004, 0.0),
-			Vector3(0.0, 45.0, 0.0),
-			Vector3.ONE,
-			"PadInset"
-		)
-		LowPoly.add_mesh(
-			pad,
-			LowPoly.box(Vector3(PAD_SIZE * 0.72, 0.018, 0.035)),
-			grid_mat,
-			Vector3(0.0, 0.036, 0.0),
-			Vector3(0.0, 45.0, 0.0),
-			Vector3.ONE,
-			"GridLineA"
-		)
-		LowPoly.add_mesh(
-			pad,
-			LowPoly.box(Vector3(PAD_SIZE * 0.72, 0.018, 0.035)),
-			grid_mat,
-			Vector3(0.0, 0.036, 0.0),
-			Vector3(0.0, -45.0, 0.0),
-			Vector3.ONE,
-			"GridLineB"
-		)
 
 
 func _build_props() -> void:
@@ -315,16 +158,7 @@ func _build_props() -> void:
 	var slab_z := float(rows) * SLOT_SPACING + 2.0
 	# Tarmac apron the installation sits on.
 	var apron := Vector3(slab_x + 4.0, 0.12, slab_z + 4.0)
-	if _prop(root, "apron", Vector3(0.0, GROUND_TOP_Y, 0.0), "Apron", 0.0, Vector3(apron.x, 1.0, apron.z)) == null:
-		LowPoly.add_mesh(
-			root,
-			LowPoly.box(apron),
-			LowPoly.material(C_TARMAC, 0.0, 0.95),
-			Vector3(0.0, GROUND_TOP_Y + 0.06, 0.0),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"Apron"
-		)
+	_prop(root, "apron", Vector3(0.0, GROUND_TOP_Y, 0.0), "Apron", 0.0, Vector3(apron.x, 1.0, apron.z))
 	var hx := apron.x * 0.5
 	var hz := apron.z * 0.5
 	_build_fence(root, hx, hz)
@@ -342,9 +176,6 @@ func _build_props() -> void:
 func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
 	# A small sell bin on the near edge (camera side) of the apron so a dragged
 	# bomb can be dropped onto it to be sold. Kept low so it never occludes bombs.
-	var body_mat := LowPoly.material(Color("#C0392B"), 0.1, 0.6)
-	var lid_mat := LowPoly.material(Color("#8B2A1F"), 0.2, 0.5)
-	var label_mat := LowPoly.material(C_SIGN, 0.0, 0.4, C_SIGN, 0.0 if low_quality else 1.2)
 	var pos := Vector3(6.0, GROUND_TOP_Y, hz + 3.6)
 	_sell_bin_root = Node3D.new()
 	_sell_lit = false
@@ -357,37 +188,6 @@ func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
 		var mark := bin.get_node_or_null("Pulse_SellMark")
 		if mark != null:
 			mark.name = "SellMark"
-	else:
-		# Body
-		LowPoly.add_mesh(
-			_sell_bin_root,
-			LowPoly.box(Vector3(1.5, 1.1, 1.2)),
-			body_mat,
-			Vector3(0.0, 0.55, 0.0),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"SellBody"
-		)
-		# Lid (slightly wider, tilted).
-		LowPoly.add_mesh(
-			_sell_bin_root,
-			LowPoly.box(Vector3(1.7, 0.12, 1.35)),
-			lid_mat,
-			Vector3(0.0, 1.18, 0.05),
-			Vector3(0.0, 0.0, -12.0),
-			Vector3.ONE,
-			"SellLid"
-		)
-		# Dollar sign marker on the front.
-		LowPoly.add_mesh(
-			_sell_bin_root,
-			LowPoly.box(Vector3(0.7, 0.7, 0.06)),
-			label_mat,
-			Vector3(0.0, 0.55, 0.62),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"SellMark"
-		)
 	# Floating "SELL" label above the bin.
 	var label := Label3D.new()
 	label.name = "SellLabel"
@@ -403,55 +203,8 @@ func _build_sell_bin(root: Node3D, hx: float, hz: float) -> void:
 
 
 func _build_extra_props(root: Node3D, hx: float, hz: float) -> void:
-	# Low-poly environmental accents that sell the test-range setting without
-	# occluding the merge board. Everything stays on the near edges or far back.
-	var crate_mat := LowPoly.material(Color("#8A6B3A"), 0.0, 0.85)
-	var crate_dark := LowPoly.material(Color("#6B4A2E"), 0.0, 0.9)
-	var barrier_mat := LowPoly.material(Color("#FFC83D"), 0.0, 0.5, Color("#FFC83D"), 0.6, true)
-	var metal := LowPoly.material(Color("#7A7F88"), 0.45, 0.35)
-	var light_mat := LowPoly.material(Color("#6FA0FF"), 0.0, 0.2, Color("#6FA0FF"), 2.0, true)
-	var mesa_mat := LowPoly.material(Color("#C8A97E"), 0.0, 0.95)
-	var mesa_dark := LowPoly.material(Color("#A8895E"), 0.0, 0.95)
-	if Models.instance("base/crates") != null:
-		_build_extra_prop_models(root, hx, hz)
-		return
-	# Crates beside the sell bin.
-	for i in range(3):
-		var h := 0.55 + float(i) * 0.12
-		LowPoly.add_mesh(root, LowPoly.box(Vector3(0.7, h, 0.7)), crate_mat if i % 2 == 0 else crate_dark,
-			Vector3(4.6 + float(i) * 0.2, GROUND_TOP_Y + h * 0.5, hz + 3.0 + float(i) * 0.15),
-			Vector3(0.0, float(i) * 12.0, 0.0), Vector3.ONE, "Crate%d" % i)
-	# Sandbag barriers on the far corners.
-	for side in [-1.0, 1.0]:
-		for j in range(4):
-			LowPoly.add_mesh(root, LowPoly.box(Vector3(1.1, 0.32, 0.42)), LowPoly.material(Color("#B89B6E") if j % 2 == 0 else Color("#A88B60"), 0.0, 0.9),
-				Vector3(side * (hx + 0.8), GROUND_TOP_Y + 0.16, -hz + 0.6 + float(j) * 0.46),
-				Vector3(0.0, side * 8.0, 0.0), Vector3.ONE, "Sandbag%s%d" % [str(int(side)), j])
-	# Antenna dish on the far right.
-	LowPoly.add_mesh(root, LowPoly.cylinder(0.05, 0.05, 2.2, 6), metal, Vector3(hx + 2.4, GROUND_TOP_Y + 1.1, 0.4), Vector3.ZERO, Vector3.ONE, "AntennaMast")
-	LowPoly.add_mesh(root, LowPoly.cylinder(0.9, 0.9, 0.12, 8), metal, Vector3(hx + 2.4, GROUND_TOP_Y + 2.35, 0.4), Vector3(72.0, 0.0, 0.0), Vector3.ONE, "AntennaDish")
-	LowPoly.add_mesh(root, LowPoly.sphere(0.16, 6, 3), light_mat, Vector3(hx + 2.4, GROUND_TOP_Y + 2.9, 0.4), Vector3.ZERO, Vector3.ONE, "AntennaTip")
-	# Distant mesas behind the back fence.
-	var mesa_defs: Array[Dictionary] = [
-		{"pos": Vector3(-12.0, -2.4, -hz - 6.0), "scale": Vector3(4.5, 2.6, 3.0)},
-		{"pos": Vector3(13.5, -2.4, -hz - 4.5), "scale": Vector3(5.0, 3.0, 3.5)},
-		{"pos": Vector3(0.0, -2.4, -hz - 8.0), "scale": Vector3(3.8, 2.0, 2.6)},
-	]
-	for i in range(mesa_defs.size()):
-		var def: Dictionary = mesa_defs[i]
-		LowPoly.add_mesh(root, LowPoly.prism(Vector3(def["scale"].x, def["scale"].y, def["scale"].z)), mesa_mat if i % 2 == 0 else mesa_dark, def["pos"] as Vector3, Vector3.ZERO, Vector3.ONE, "Mesa%d" % i)
-	# Runway edge lights.
-	for i in range(6):
-		var x := -10.0 + float(i) * 4.0
-		LowPoly.add_mesh(root, LowPoly.box(Vector3(0.12, 0.12, 0.12)), light_mat, Vector3(x, GROUND_TOP_Y + 0.12, hz + 4.2 + 1.5), Vector3.ZERO, Vector3.ONE, "RunwayLight%d" % i)
-	# Fuel tanks near the hangar edge.
-	for i in range(2):
-		LowPoly.add_mesh(root, LowPoly.cylinder(0.7, 0.7, 1.6, 8), metal, Vector3(-hx - 2.0 - float(i) * 1.8, GROUND_TOP_Y + 0.8, hz + 1.2), Vector3.ZERO, Vector3.ONE, "FuelTank%d" % i)
-		LowPoly.add_mesh(root, LowPoly.cylinder(0.75, 0.75, 0.12, 8), crate_dark, Vector3(-hx - 2.0 - float(i) * 1.8, GROUND_TOP_Y + 1.66, hz + 1.2), Vector3.ZERO, Vector3.ONE, "FuelTankLid%d" % i)
-
-## The Blender versions of _build_extra_props, at the same places. The runway model already
-## carries the runway's edge lights.
-func _build_extra_prop_models(root: Node3D, hx: float, hz: float) -> void:
+	# Accents that sell the test range without covering the board: crates, sandbags,
+	# antenna, mesas, fuel tanks (the runway model carries the runway's edge lights).
 	_prop(root, "crates", Vector3(4.6, GROUND_TOP_Y, hz + 3.0), "Crates")
 	for side in [-1.0, 1.0]:
 		_prop(root, "sandbags", Vector3(side * (hx + 0.8), GROUND_TOP_Y, -hz + 0.6),
@@ -472,11 +225,6 @@ func _build_extra_prop_models(root: Node3D, hx: float, hz: float) -> void:
 func _build_fence(root: Node3D, hx: float, hz: float) -> void:
 	# Chain-link panels on the two far sides only, leaving the near edge open so
 	# nothing ever occludes the merge board. Posts carry red beacon lights.
-	var post_mat := LowPoly.material(C_STEEL_DARK, 0.3, 0.5)
-	var beacon_mat := LowPoly.material(
-		C_BEACON, 0.0, 0.3, C_BEACON,
-		0.0 if low_quality else 2.0, true
-	)
 	var h := 1.5
 	var y := GROUND_TOP_Y + h * 0.5
 	var gap := 1.8
@@ -509,27 +257,7 @@ func _build_fence(root: Node3D, hx: float, hz: float) -> void:
 		Vector3(-hx - 0.35, GROUND_TOP_Y, hz + 1.0),
 	]
 	for i in range(post_positions.size()):
-		var p := post_positions[i]
-		if _prop(root, "fence_post", p, "FencePost%d" % i) != null:
-			continue
-		LowPoly.add_mesh(
-			root,
-			LowPoly.box(Vector3(0.14, 1.9, 0.14)),
-			post_mat,
-			p + Vector3(0.0, 0.95, 0.0),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"FencePost%d" % i
-		)
-		LowPoly.add_mesh(
-			root,
-			LowPoly.box(Vector3(0.2, 0.2, 0.2)),
-			beacon_mat,
-			p + Vector3(0.0, 1.98, 0.0),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"FenceBeacon%d" % i
-		)
+		_prop(root, "fence_post", post_positions[i], "FencePost%d" % i)
 
 
 func _build_fence_panel(root: Node3D, center: Vector3, size: Vector3, tag: String) -> void:
@@ -541,294 +269,30 @@ func _build_fence_panel(root: Node3D, center: Vector3, size: Vector3, tag: Strin
 	var step := length / float(count)
 	var dir := Vector3(0.0, 0.0, 1.0) if along_z else Vector3(1.0, 0.0, 0.0)
 	var base := center - Vector3(0.0, size.y * 0.5, 0.0) - dir * (length * 0.5 - step * 0.5)
-	if Models.instance("base/fence_panel") != null:
-		for k in count:
-			_prop(root, "fence_panel", base + dir * step * float(k), "%s%d" % [tag, k], 90.0 if along_z else 0.0,
-				Vector3(step, size.y / 1.5, 1.0))
-		return
-	var panel_mat := LowPoly.material(C_FENCE, 0.15, 0.6, Color.BLACK, 0.0, false, 0.40)
-	var rail_mat := LowPoly.material(C_STEEL, 0.35, 0.45)
-	var h := size.y
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(size),
-		panel_mat,
-		center,
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "Mesh"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(size.x, 0.08, size.z)),
-		rail_mat,
-		center + Vector3(0.0, h * 0.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "TopRail"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(size.x, 0.08, size.z)),
-		rail_mat,
-		center - Vector3(0.0, h * 0.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "BotRail"
-	)
-
-
-func _build_fence_run(root: Node3D, center: Vector3, size: Vector3, tag: String) -> void:
-	# Kept for backward compatibility; delegates to _build_fence_panel.
-	_build_fence_panel(root, center, size, tag)
+	for k in count:
+		_prop(root, "fence_panel", base + dir * step * float(k), "%s%d" % [tag, k], 90.0 if along_z else 0.0,
+			Vector3(step, size.y / 1.5, 1.0))
 
 
 func _build_tower(root: Node3D, pos: Vector3, tag: String) -> void:
-	if _prop(root, "tower", pos, tag) != null:
-		return
-	var leg_mat := LowPoly.material(C_STEEL_DARK, 0.3, 0.5)
-	var deck_mat := LowPoly.material(C_OLIVE, 0.1, 0.8)
-	var roof_mat := LowPoly.material(C_STEEL_DARK, 0.2, 0.7)
-	var lamp_mat := LowPoly.material(
-		C_SIGN, 0.0, 0.3, C_SIGN,
-		0.0 if low_quality else 1.6, true
-	)
-	var legs: Array[Vector2] = [
-		Vector2(-0.42, -0.42), Vector2(0.42, -0.42),
-		Vector2(-0.42, 0.42), Vector2(0.42, 0.42)
-	]
-	for i in range(legs.size()):
-		var l := legs[i]
-		LowPoly.add_mesh(
-			root,
-			LowPoly.box(Vector3(0.16, 2.6, 0.16)),
-			leg_mat,
-			pos + Vector3(l.x, 1.3, l.y),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"%sLeg%d" % [tag, i]
-		)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(1.5, 0.18, 1.5)),
-		deck_mat,
-		pos + Vector3(0.0, 2.68, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "Deck"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(1.7, 0.14, 1.7)),
-		roof_mat,
-		pos + Vector3(0.0, 3.5, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "Roof"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(0.1, 0.7, 0.1)),
-		roof_mat,
-		pos + Vector3(0.0, 3.15, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "Strut"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(0.34, 0.26, 0.34)),
-		lamp_mat,
-		pos + Vector3(0.0, 2.9, 0.62),
-		Vector3.ZERO,
-		Vector3.ONE,
-		tag + "Lamp"
-	)
+	_prop(root, "tower", pos, tag)
 
 
 func _build_hangar(root: Node3D, pos: Vector3) -> void:
-	if _prop(root, "hangar", pos, "Hangar") != null:
-		return
-	var wall_mat := LowPoly.material(C_STEEL_DARK, 0.25, 0.6)
-	var roof_mat := LowPoly.material(C_OLIVE, 0.1, 0.75)
-	var door_mat := LowPoly.material(Color("#2B2F38"), 0.2, 0.7)
-	var stripe_mat := LowPoly.material(
-		C_SIGN, 0.0, 0.55, C_SIGN,
-		0.0 if low_quality else 0.8
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(6.4, 2.6, 3.4)),
-		wall_mat,
-		pos + Vector3(0.0, 1.3, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"HangarBody"
-	)
-	# Ridge runs along X: triangle cross-section in ZY, extruded along X.
-	LowPoly.add_mesh(
-		root,
-		LowPoly.prism(Vector3(3.6, 1.1, 6.6)),
-		roof_mat,
-		pos + Vector3(0.0, 3.1, 0.0),
-		Vector3(0.0, 90.0, 0.0),
-		Vector3.ONE,
-		"HangarRoof"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(3.0, 1.9, 0.1)),
-		door_mat,
-		pos + Vector3(0.0, 0.95, 1.75),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"HangarDoor"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(3.2, 0.16, 0.12)),
-		stripe_mat,
-		pos + Vector3(0.0, 2.02, 1.78),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"HangarStripe"
-	)
+	_prop(root, "hangar", pos, "Hangar")
 
 
 func _build_radar(root: Node3D, pos: Vector3) -> void:
-	if _prop(root, "radar", pos, "Radar") != null:
-		return
-	var base_mat := LowPoly.material(C_STEEL_DARK, 0.25, 0.6)
-	var dome_mat := LowPoly.material(Color("#C8CED8"), 0.1, 0.5)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.cylinder(0.9, 1.1, 0.7, 8),
-		base_mat,
-		pos + Vector3(0.0, 0.35, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"RadarBase"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.sphere(1.15, 8, 3, true),
-		dome_mat,
-		pos + Vector3(0.0, 0.7, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"RadarDome"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(0.12, 0.9, 0.12)),
-		base_mat,
-		pos + Vector3(0.0, 1.9, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"RadarMast"
-	)
+	_prop(root, "radar", pos, "Radar")
 
 
 func _build_runway(root: Node3D, hz: float) -> void:
 	# The model holds the strip, its markings and edge lights, and the taxiway.
-	if _prop(root, "runway", Vector3(0.0, GROUND_TOP_Y, hz + 4.2), "Runway") != null:
-		return
-	var tarmac := LowPoly.material(C_TARMAC, 0.0, 0.95)
-	var lane := LowPoly.material(C_LANE, 0.0, 0.7, Color.WHITE, 0.0, true, 0.9)
-	var z := hz + 4.2
-	# Taxiway linking the apron to the strip.
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(2.4, 0.08, 3.0)),
-		tarmac,
-		Vector3(0.0, GROUND_TOP_Y + 0.04, hz + 1.5),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"Taxiway"
-	)
-	LowPoly.add_mesh(
-		root,
-		LowPoly.box(Vector3(22.0, 0.08, 2.6)),
-		tarmac,
-		Vector3(0.0, GROUND_TOP_Y + 0.04, z),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"Runway"
-	)
-	for i in range(5):
-		var x := -8.0 + float(i) * 4.0
-		LowPoly.add_mesh(
-			root,
-			LowPoly.box(Vector3(1.6, 0.02, 0.18)),
-			lane,
-			Vector3(x, GROUND_TOP_Y + 0.1, z),
-			Vector3.ZERO,
-			Vector3.ONE,
-			"RunwayDash%d" % i
-		)
+	_prop(root, "runway", Vector3(0.0, GROUND_TOP_Y, hz + 4.2), "Runway")
 
 
 func _build_sign(root: Node3D, pos: Vector3) -> void:
-	if _prop(root, "sign", pos, "Sign", 45.0) != null:
-		return
-	# Face the sign toward the camera (azimuth 45 deg).
-	var sign := Node3D.new()
-	sign.name = "WarningSign"
-	sign.position = pos
-	sign.rotation_degrees = Vector3(0.0, 45.0, 0.0)
-	root.add_child(sign)
-	var post_mat := LowPoly.material(C_STEEL_DARK, 0.3, 0.5)
-	var board_mat := LowPoly.material(
-		C_SIGN, 0.0, 0.55, C_SIGN,
-		0.0 if low_quality else 0.5
-	)
-	var dark_mat := LowPoly.material(Color("#2B2F38"), 0.0, 0.8)
-	LowPoly.add_mesh(
-		sign,
-		LowPoly.box(Vector3(0.1, 1.1, 0.1)),
-		post_mat,
-		Vector3(-0.45, 0.55, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"SignPostL"
-	)
-	LowPoly.add_mesh(
-		sign,
-		LowPoly.box(Vector3(0.1, 1.1, 0.1)),
-		post_mat,
-		Vector3(0.45, 0.55, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"SignPostR"
-	)
-	LowPoly.add_mesh(
-		sign,
-		LowPoly.box(Vector3(1.4, 0.9, 0.08)),
-		board_mat,
-		Vector3(0.0, 1.35, 0.0),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"SignBoard"
-	)
-	# Two dark bars suggest printed warning text.
-	LowPoly.add_mesh(
-		sign,
-		LowPoly.box(Vector3(1.0, 0.14, 0.02)),
-		dark_mat,
-		Vector3(0.0, 1.55, 0.05),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"SignLine1"
-	)
-	LowPoly.add_mesh(
-		sign,
-		LowPoly.box(Vector3(0.7, 0.12, 0.02)),
-		dark_mat,
-		Vector3(0.0, 1.25, 0.05),
-		Vector3.ZERO,
-		Vector3.ONE,
-		"SignLine2"
-	)
+	_prop(root, "sign", pos, "Sign", 45.0)
 
 
 func _build_highlight() -> void:
@@ -844,27 +308,16 @@ func _build_highlight() -> void:
 
 
 func _build_clouds() -> void:
-	# Thin high desert clouds: fewer and flatter than a temperate sky.
-	var cloud_mat := LowPoly.material(Color(1.0, 1.0, 1.0, 0.88), 0.0, 1.0, Color.WHITE, 0.12, true, 0.88)
+	# Thin high desert clouds that drift slowly (see _process).
 	var cloud_defs: Array[Dictionary] = [
 		{"pos": Vector3(-11.0, 16.0, -7.0), "scale": 1.25, "speed": 0.22},
 		{"pos": Vector3(4.0, 17.5, 1.0), "scale": 0.95, "speed": 0.15},
 		{"pos": Vector3(10.0, 15.0, -10.0), "scale": 0.8, "speed": 0.11},
 	]
 	for def in cloud_defs:
-		var model := _prop(self, "cloud", def["pos"] as Vector3, "Cloud", 0.0, Vector3.ONE * float(def["scale"]))
-		if model != null:
-			_clouds.append({"node": model, "speed": float(def["speed"])})
-			continue
-		var cloud := Node3D.new()
-		cloud.name = "Cloud"
-		cloud.position = def["pos"]
-		cloud.scale = Vector3.ONE * float(def["scale"])
-		add_child(cloud)
-		LowPoly.add_mesh(cloud, LowPoly.box(Vector3(2.4, 0.55, 0.9)), cloud_mat, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, "PuffA")
-		LowPoly.add_mesh(cloud, LowPoly.box(Vector3(1.30, 0.48, 0.8)), cloud_mat, Vector3(1.1, 0.28, 0.12), Vector3(0.0, 8.0, 0.0), Vector3.ONE, "PuffB")
-		LowPoly.add_mesh(cloud, LowPoly.box(Vector3(1.1, 0.42, 0.7)), cloud_mat, Vector3(-1.0, 0.2, -0.1), Vector3(0.0, -6.0, 0.0), Vector3.ONE, "PuffC")
-		_clouds.append({"node": cloud, "speed": float(def["speed"])})
+		var cloud := _prop(self, "cloud", def["pos"] as Vector3, "Cloud", 0.0, Vector3.ONE * float(def["scale"]))
+		if cloud != null:
+			_clouds.append({"node": cloud, "speed": float(def["speed"])})
 
 
 func _build_camera() -> void:
