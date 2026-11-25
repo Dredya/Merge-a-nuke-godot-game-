@@ -49,6 +49,21 @@ static func instance(key: String) -> Node3D:
 	return node
 
 
+## The mesh of a one-mesh model (the effect shapes in fx/), or `fallback` while it has none.
+## The caller keeps its own material: effects are tinted and faded per use.
+static func mesh(key: String, fallback: Mesh) -> Mesh:
+	var node := instance(key)
+	if node == null:
+		return fallback
+	var shape: Mesh = fallback
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			shape = (child as MeshInstance3D).mesh
+			break
+	node.free()
+	return shape
+
+
 ## The shared game material for an MN_ name. Colours come from the vertices.
 static func material(mat_name: String) -> StandardMaterial3D:
 	if _materials.is_empty():

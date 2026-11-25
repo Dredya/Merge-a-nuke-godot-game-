@@ -900,7 +900,7 @@ func _show_milestone(tier: int) -> void:
 func _spawn_flash(pos: Vector3, color: Color) -> void:
 	var mat := LowPoly.material_unique(color, color, 5.0, true, 0.9)
 	var flash := MeshInstance3D.new()
-	flash.mesh = LowPoly.sphere(0.38, 8, 4)
+	flash.mesh = Models.mesh("fx/flash", LowPoly.sphere(0.38, 8, 4))
 	flash.material_override = mat
 	flash.position = pos
 	flash.scale = Vector3.ONE * 0.25
@@ -915,7 +915,7 @@ func _spawn_flash(pos: Vector3, color: Color) -> void:
 func _spawn_shockwave(pos: Vector3, color: Color) -> void:
 	var mat := LowPoly.material_unique(color, color, 2.6, true, 0.85)
 	var ring := MeshInstance3D.new()
-	ring.mesh = LowPoly.torus(0.45, 0.045, 18, 5)
+	ring.mesh = Models.mesh("fx/ring", LowPoly.torus(0.45, 0.045, 18, 5))
 	ring.material_override = mat
 	ring.position = Vector3(pos.x, BaseWorld.PAD_TOP_Y + 0.20, pos.z)
 	ring.scale = Vector3.ONE * 0.25
@@ -944,7 +944,7 @@ func _spawn_particles(pos: Vector3, color: Color) -> void:
 	particles.scale_amount_min = 0.04
 	particles.scale_amount_max = 0.10
 	particles.color = color
-	particles.mesh = LowPoly.sphere(1.0, 4, 2)
+	particles.mesh = Models.mesh("fx/spark", LowPoly.sphere(1.0, 4, 2))
 	particles.material_override = LowPoly.material(color, 0.0, 0.2, color, 2.8, true)
 	particles.emitting = true
 	particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,0 +1,37 @@
+{
+  "model": "flash",
+  "module": "fx",
+  "entry": {
+    "file": "fx/flash.glb",
+    "kind": "fx",
+    "module": "fx",
+    "triangles": 80,
+    "draw_items": 1,
+    "size": [
+      0.7228,
+      0.76,
+      0.76
+    ],
+    "bounds_min": [
+      -0.3614,
+      -0.38,
+      -0.38
+    ],
+    "bounds_max": [
+      0.3614,
+      0.38,
+      0.38
+    ],
+    "radius": 0.38,
+    "nodes": {
+      "Body": {
+        "triangles": 80,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

@@ -9857,6 +9857,39 @@
       "markers": {},
       "moving_parts": []
     },
+    "fx/flash": {
+      "file": "fx/flash.glb",
+      "kind": "fx",
+      "module": "fx",
+      "triangles": 80,
+      "draw_items": 1,
+      "size": [
+        0.7228,
+        0.76,
+        0.76
+      ],
+      "bounds_min": [
+        -0.3614,
+        -0.38,
+        -0.38
+      ],
+      "bounds_max": [
+        0.3614,
+        0.38,
+        0.38
+      ],
+      "radius": 0.38,
+      "nodes": {
+        "Body": {
+          "triangles": 80,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
     "fx/mushroom": {
       "file": "fx/mushroom.glb",
       "kind": "fx",
@@ -9896,6 +9929,39 @@
       },
       "moving_parts": []
     },
+    "fx/ring": {
+      "file": "fx/ring.glb",
+      "kind": "fx",
+      "module": "fx",
+      "triangles": 96,
+      "draw_items": 1,
+      "size": [
+        0.9676,
+        0.075,
+        0.9676
+      ],
+      "bounds_min": [
+        -0.4838,
+        -0.05,
+        -0.4838
+      ],
+      "bounds_max": [
+        0.4838,
+        0.025,
+        0.4838
+      ],
+      "radius": 0.4933,
+      "nodes": {
+        "Body": {
+          "triangles": 96,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
     "fx/smoke": {
       "file": "fx/smoke.glb",
       "kind": "fx",
@@ -9923,6 +9989,39 @@
           "triangles": 80,
           "surfaces": [
             "MN_Paint"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "fx/spark": {
+      "file": "fx/spark.glb",
+      "kind": "fx",
+      "module": "fx",
+      "triangles": 8,
+      "draw_items": 1,
+      "size": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "bounds_min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "bounds_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "radius": 1.0,
+      "nodes": {
+        "Body": {
+          "triangles": 8,
+          "surfaces": [
+            "MN_Glow"
           ]
         }
       },

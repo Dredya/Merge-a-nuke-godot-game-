@@ -594,23 +594,26 @@ func _set_progress(value: float) -> void:
 func _explode(pos: Vector3) -> void:
 	_shake_time = 0.42
 	var flash := MeshInstance3D.new()
-	flash.mesh = LowPoly.sphere(0.55, 8, 4)
+	# fx/flash has radius 0.38: x1.45 gives the raid's 0.55.
+	flash.mesh = Models.mesh("fx/flash", LowPoly.sphere(0.38, 8, 4))
+	flash.scale = Vector3.ONE * 1.45
 	flash.material_override = LowPoly.material_unique(Color("#FFF3B0"), Color("#FF9A3D"), 5.0, true, 0.95)
 	flash.position = pos
 	add_child(flash)
 	var flash_tween := create_tween()
-	flash_tween.tween_property(flash, "scale", Vector3.ONE * 2.4, 0.22)
+	flash_tween.tween_property(flash, "scale", Vector3.ONE * 3.5, 0.22)
 	flash_tween.parallel().tween_property(flash.material_override as StandardMaterial3D, "albedo_color:a", 0.0, 0.3)
 	flash_tween.finished.connect(func(): flash.queue_free())
 
 	var ring := MeshInstance3D.new()
-	ring.mesh = LowPoly.torus(0.8, 0.09, 18, 5)
+	# fx/ring has radius 0.45: the scales below are x1.78 to give the raid's 0.8.
+	ring.mesh = Models.mesh("fx/ring", LowPoly.torus(0.45, 0.05, 18, 5))
 	ring.material_override = LowPoly.material_unique(Color("#FF9A3D"), Color("#FF6A3D"), 2.8, true, 0.9)
 	ring.position = Vector3(pos.x, impact_ring_y, pos.z)
-	ring.scale = Vector3.ONE * 0.3
+	ring.scale = Vector3.ONE * 0.53
 	add_child(ring)
 	var ring_tween := create_tween()
-	ring_tween.tween_property(ring, "scale", Vector3.ONE * 3.2, 0.5)
+	ring_tween.tween_property(ring, "scale", Vector3.ONE * 5.7, 0.5)
 	ring_tween.parallel().tween_property(ring.material_override as StandardMaterial3D, "albedo_color:a", 0.0, 0.55)
 	ring_tween.finished.connect(func(): ring.queue_free())
 
@@ -642,7 +645,7 @@ func _explode(pos: Vector3) -> void:
 		particles.scale_amount_min = 0.10
 		particles.scale_amount_max = 0.26
 		particles.color = Color("#FF9A3D")
-		particles.mesh = LowPoly.sphere(1.0, 4, 2)
+		particles.mesh = Models.mesh("fx/spark", LowPoly.sphere(1.0, 4, 2))
 		particles.material_override = LowPoly.material(Color("#FF9A3D"), 0.0, 0.2, Color("#FF6A3D"), 3.2, true)
 		particles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(particles)

@@ -25,7 +25,7 @@
     "tier_100": {"triangles": 1500, "body_surfaces": 3, "moving_parts": 8, "draw_items": 8},
     "deck": {"triangles": 2500, "draw_items": 2},
     "raid_target": {"triangles": 3000, "draw_items": 4},
-    "fx": {"flame": 48, "smoke": 80, "mushroom": 640, "blob_shadow": 36, "ring": 64, "flash": 80, "spark": 8},
+    "fx": {"flame": 48, "smoke": 80, "mushroom": 640, "blob_shadow": 36, "ring": 96, "flash": 80, "spark": 8},
     "fx_max": 400,
     "prop": {"triangles": 1200, "draw_items": 3},
     "all_props": {"triangles": 6000, "draw_items": 12},

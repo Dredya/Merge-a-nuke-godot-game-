@@ -1,0 +1,37 @@
+{
+  "model": "ring",
+  "module": "fx",
+  "entry": {
+    "file": "fx/ring.glb",
+    "kind": "fx",
+    "module": "fx",
+    "triangles": 96,
+    "draw_items": 1,
+    "size": [
+      0.9676,
+      0.075,
+      0.9676
+    ],
+    "bounds_min": [
+      -0.4838,
+      -0.05,
+      -0.4838
+    ],
+    "bounds_max": [
+      0.4838,
+      0.025,
+      0.4838
+    ],
+    "radius": 0.4933,
+    "nodes": {
+      "Body": {
+        "triangles": 96,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

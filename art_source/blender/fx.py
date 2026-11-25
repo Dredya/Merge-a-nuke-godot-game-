@@ -91,7 +91,44 @@ def build_blob_shadow(scene):
 
 
 # The table build_assets.py looks for: file name (without folder) -> builder.
+def build_ring(scene):
+    """Shockwave ring: radius 0.45, tube 0.05, lying flat. The game tints and fades it
+    (its own material), so the mesh is white; only the shape comes from here."""
+    model = Model("fx/ring", "fx", scene)
+    part = Part("Body", gradient=0.0, sheen=0.0)
+    part.torus(0.45, 0.05, "#FFFFFF", segs=16, tube=3, mat=MAT_GLOW)
+    model.add(part)
+    model.meta.update(radius=0.45, tube=0.05)
+    return model
+
+
+def build_flash(scene):
+    """Merge and impact flash: a ball of radius 0.38, white (the game tints it)."""
+    model = Model("fx/flash", "fx", scene)
+    part = Part("Body", gradient=0.0, sheen=0.0)
+    part.icoball(0.38, (0.0, 0.0, 0.0), lambda d: "#FFFFFF", subdivisions=2, mat=MAT_GLOW)
+    model.add(part)
+    model.meta.update(radius=0.38)
+    return model
+
+
+def build_spark(scene):
+    """Particle spark: an octahedron of radius 1 (8 triangles), white (the game tints it)."""
+    model = Model("fx/spark", "fx", scene)
+    part = Part("Body", gradient=0.0, sheen=0.0)
+    pts = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0),
+           (0.0, 0.0, -1.0)]
+    faces = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+    part.solid(pts, faces, lambda c, n: "#FFFFFF", mat=MAT_GLOW)
+    model.add(part)
+    model.meta.update(radius=1.0)
+    return model
+
+
 MODELS = {
+    "ring": build_ring,
+    "flash": build_flash,
+    "spark": build_spark,
     "flame": build_flame,
     "smoke": build_smoke,
     "mushroom": build_mushroom,
