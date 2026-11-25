@@ -131,43 +131,49 @@ func _test_data() -> void:
 func _test_factory() -> void:
 	var build_issues: Array[String] = []
 	var label_issues: Array[String] = []
+	# Triangle budgets per kind (art_source/blender/README.md, section 8).
+	var budgets: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/art_layout.json")) as Dictionary)["budget"]
 	for tier in range(1, 101):
 		var data := GameState.get_tier(tier)
 		var bomb := BombFactory.build(tier, false, data)
 		if bomb == null:
 			build_issues.append("tier %d did not build" % tier)
 			continue
-		var triangles := _count_triangles(bomb)
+		var triangles := _count_triangles(bomb.get_node("Bob/Visual"))
 		if triangles > _max_triangles:
 			_max_triangles = triangles
 			_max_triangle_tier = tier
-		if triangles > 400:
-			build_issues.append("tier %d uses %d triangles" % [tier, triangles])
+		var kind := "tier_100" if tier == 100 else ("milestone" if MILESTONES.has(tier) else "bomb")
+		if triangles > int(budgets[kind]["triangles"]):
+			build_issues.append("tier %d uses %d triangles, budget %d" % [tier, triangles, int(budgets[kind]["triangles"])])
 		var label := bomb.find_child("TierLabel", true, false) as Label3D
 		var expected_label := Economy.format_number(pow(2.0, float(tier - 1)))
 		if label == null or label.text != expected_label:
 			label_issues.append("tier %d label mismatch (got %s expected %s)" % [tier, label.text if label != null else "<null>", expected_label])
-		if tier == 100 and bomb.find_child("SingularityShards", true, false) == null:
-			build_issues.append("tier 100 missing SingularityShards")
-		if tier == 15 and bomb.find_child("SingularityShards", true, false) != null:
-			build_issues.append("tier 15 incorrectly has SingularityShards")
+		if tier == 100 and bomb.find_child("Spin_SingularityShards", true, false) == null:
+			build_issues.append("tier 100 missing Spin_SingularityShards")
+		if tier == 15 and bomb.find_child("Spin_SingularityShards", true, false) != null:
+			build_issues.append("tier 15 incorrectly has Spin_SingularityShards")
 		bomb.free()
 
-	_check(build_issues.is_empty(), "factory: all 100 tiers build within 400 triangles (max %d at tier %d)" % [_max_triangles, _max_triangle_tier])
+	_check(build_issues.is_empty(), "factory: all 100 tiers build within their triangle budgets (max %d at tier %d)" % [_max_triangles, _max_triangle_tier])
 	for issue in build_issues:
 		print("      ", issue)
 	_check(label_issues.is_empty(), "factory: every bomb label matches its tier number")
 
-	var first := BombFactory.build(50, false, GameState.get_tier(50))
-	var second := BombFactory.build(50, false, GameState.get_tier(50))
-	var body_a := first.find_child("Body", true, false) as MeshInstance3D
-	var body_b := second.find_child("Body", true, false) as MeshInstance3D
-	_check(
-		body_a != null and body_b != null and body_a.mesh == body_b.mesh and body_a.material_override == body_b.material_override,
-		"factory: same-tier procedural bombs reuse mesh and material resources"
-	)
-	first.free()
-	second.free()
+	# Tier 4 is a Blender model, tier 50 (for now) a code-built bomb.
+	for tier in [4, 50]:
+		var first := BombFactory.build(tier, false, GameState.get_tier(tier))
+		var second := BombFactory.build(tier, false, GameState.get_tier(tier))
+		var body_a := first.find_child("Body", true, false) as MeshInstance3D
+		var body_b := second.find_child("Body", true, false) as MeshInstance3D
+		_check(
+			body_a != null and body_b != null and body_a.mesh == body_b.mesh
+				and body_a.get_active_material(0) == body_b.get_active_material(0),
+			"factory: same-tier bombs (tier %d) reuse mesh and material resources" % tier
+		)
+		first.free()
+		second.free()
 
 
 # --- Base UI ----------------------------------------------------------------

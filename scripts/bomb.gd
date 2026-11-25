@@ -80,13 +80,18 @@ func _start_idle() -> void:
 	_bob = get_node_or_null("Bob") as Node3D
 	if _bob == null:
 		return
+	# Bob height: a model gives its own in the manifest (0 = it stands on its fins),
+	# code-built bombs float 0.12.
+	var hover := float(get_meta("hover", 0.12))
+	if hover <= 0.0:
+		return
 	# Looping gentle bob. Random start offset keeps a board of bombs from moving
 	# in lockstep.
-	var start := randf_range(0.02, 0.11)
+	var start := randf_range(0.02, hover - 0.01)
 	_bob.position.y = start
 	var tween := create_tween()
 	tween.set_loops()
-	tween.tween_property(_bob, "position:y", 0.13, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_bob, "position:y", 0.01 + hover, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(_bob, "position:y", 0.01, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 

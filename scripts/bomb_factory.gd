@@ -1,8 +1,8 @@
 class_name BombFactory
 extends RefCounted
 
-## Builds every bomb tier from cached Godot primitives. Visuals are procedural:
-## no imported meshes, textures or sounds.
+## Builds every bomb tier: its Blender model (assets/models/bombs/bomb_NNN) when one exists,
+## otherwise the old code-built bomb from cached Godot primitives.
 
 const NumFormat := preload("res://scripts/num_format.gd")
 const FONT_PATH := "res://assets/fonts/LilitaOne-Regular.ttf"
@@ -25,10 +25,51 @@ static func build(tier: int, low_quality: bool = false, tier_data: NukeTier = nu
 	visual.name = "Visual"
 	bob.add_child(visual)
 
-	var shadow := LowPoly.blob_shadow(0.55)
+	var shadow := Models.instance("fx/blob_shadow")
+	if shadow == null:
+		shadow = LowPoly.blob_shadow(1.0)
+	shadow.name = "BlobShadow"
 	shadow.position = Vector3(0.0, 0.035, 0.0)
 	bomb.add_child(shadow)
 
+	# The Blender model of the tier when it exists, the code-built bomb until then.
+	var key := "bombs/bomb_%03d" % tier
+	var model := Models.instance(key)
+	var label_height := _use_model(model, visual, bomb, Models.entry(key)) if model != null else _build_code(visual, bomb, tier, tier_data)
+
+	# Both shadows are discs of radius 1; "shadow_radius" is in bomb space.
+	shadow.scale = Vector3.ONE * float(bomb.get_meta("shadow_radius", 0.55))
+	_add_label(bob, tier, label_height)
+	bomb.setup(tier, low_quality)
+	return bomb
+
+
+## A Blender model: moving parts, shadow, hover and label height come from the manifest.
+static func _use_model(model: Node3D, visual: Node3D, bomb: Bomb, info: Dictionary) -> float:
+	visual.add_child(model)
+	# shortcut: Vortex_ parts stand still: models have no child nodes to spiral; wire them when one ships.
+	for part: Dictionary in info.get("moving_parts", []):
+		var node := model.get_node_or_null(String(part.get("node", ""))) as MeshInstance3D
+		if node == null:
+			continue
+		match String(part.get("kind", "")):
+			"spin":
+				var axis: Array = part["axis"]
+				bomb.register_spinner(node, Vector3(axis[0], axis[1], axis[2]), float(part["speed"]))
+			"pulse":
+				bomb.register_glow(node)
+			"hue":
+				# The hue shift edits its material, so each bomb gets its own copy.
+				var hue := Models.material("MN_Glow").duplicate() as StandardMaterial3D
+				node.material_override = hue
+				bomb.register_hue_material(hue)
+	# The model sits in Bob (scale 1.15); the shadow does not.
+	bomb.set_meta("shadow_radius", float(info.get("shadow_radius", 0.48)) * 1.15)
+	bomb.set_meta("hover", float(info.get("hover", 0.0)))
+	return float(info.get("label_height", 1.75))
+
+
+static func _build_code(visual: Node3D, bomb: Bomb, tier: int, tier_data: NukeTier) -> float:
 	var build_id := ""
 	if tier_data != null:
 		build_id = tier_data.build_id
@@ -77,12 +118,7 @@ static func build(tier: int, low_quality: bool = false, tier_data: NukeTier = nu
 	# Subtle hex-pattern accent ring for a modern, glowing finish.
 	if build_id != "procedural":
 		_add_hex_accent(visual, bomb, 0.55, 0.58)
-
-	var shadow_radius := float(bomb.get_meta("shadow_radius", 0.55))
-	shadow.scale = Vector3.ONE * (shadow_radius / 0.55)
-	_add_label(bob, tier, label_height)
-	bomb.setup(tier, low_quality)
-	return bomb
+	return label_height
 
 
 static func _default_build_id(tier: int) -> String:
@@ -756,7 +792,7 @@ static func _build_singularity(visual: Node3D, bomb: Bomb) -> float:
 	var gold := LowPoly.material(Color("#FFC83D"), 0.0, 0.2, Color("#FFC83D"), 2.8, true)
 	var cyan := LowPoly.material(Color("#4FE0FF"), 0.0, 0.2, Color("#4FE0FF"), 2.6, true)
 	var orbit := Node3D.new()
-	orbit.name = "SingularityShards"
+	orbit.name = "Spin_SingularityShards"  # the name the tier-100 model will carry
 	orbit.position = Vector3(0.0, 0.58, 0.0)
 	visual.add_child(orbit)
 	for i in range(4):
