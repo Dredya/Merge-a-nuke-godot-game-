@@ -87,6 +87,11 @@ func _target_index_for(highest_tier: int) -> int:
 
 
 func _build_ground() -> void:
+	var island := Models.instance("raid/raid_ground")
+	if island != null:
+		island.position = Vector3(0.0, -1.5, 0.0)
+		add_child(island)
+		return
 	var ground := MeshInstance3D.new()
 	ground.mesh = LowPoly.cylinder(11.0, 10.4, 1.8, 28, false)
 	ground.material_override = LowPoly.material(C_SAND, 0.0, 0.95)
@@ -99,6 +104,10 @@ func _build_player_base() -> void:
 	var root := Node3D.new()
 	root.position = PLAYER_POS
 	add_child(root)
+	var launcher := Models.instance("raid/launcher")
+	if launcher != null:
+		root.add_child(launcher)
+		return
 	LowPoly.add_mesh(root, LowPoly.box(Vector3(5.4, 1.2, 4.2)), LowPoly.material(C_PLAYER_SIDE), Vector3(0.0, -0.6, 0.0), Vector3.ZERO, Vector3.ONE, "PlayerSlab")
 	LowPoly.add_mesh(root, LowPoly.box(Vector3(5.45, 0.08, 4.25)), LowPoly.material(C_PLAYER_TOP), Vector3(0.0, 0.04, 0.0), Vector3.ZERO, Vector3.ONE, "PlayerTop")
 	LowPoly.add_mesh(root, LowPoly.box(Vector3(2.7, 0.10, 2.7)), LowPoly.material(C_PAD), Vector3(0.2, 0.1, 0.0), Vector3(0.0, 45.0, 0.0), Vector3.ONE, "LaunchPad")
@@ -500,6 +509,12 @@ func _build_clouds() -> void:
 		Vector3(10.0, 8.5, -8.0),
 	]
 	for pos in defs:
+		var model := Models.instance("base/cloud")
+		if model != null:
+			model.position = pos
+			model.scale = Vector3.ONE * 0.75
+			add_child(model)
+			continue
 		var cloud := Node3D.new()
 		cloud.position = pos
 		cloud.scale = Vector3.ONE * 0.9

@@ -9929,6 +9929,289 @@
       "markers": {},
       "moving_parts": []
     },
+    "raid/launcher": {
+      "file": "raid/launcher.glb",
+      "kind": "launcher",
+      "module": "env_raid",
+      "triangles": 588,
+      "draw_items": 2,
+      "size": [
+        5.47,
+        3.38,
+        4.29
+      ],
+      "bounds_min": [
+        -2.735,
+        -1.2,
+        -2.145
+      ],
+      "bounds_max": [
+        2.735,
+        2.18,
+        2.145
+      ],
+      "radius": 3.4696,
+      "nodes": {
+        "Body": {
+          "triangles": 588,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "raid/raid_ground": {
+      "file": "raid/raid_ground.glb",
+      "kind": "raid_prop",
+      "module": "env_raid",
+      "triangles": 224,
+      "draw_items": 1,
+      "size": [
+        22.0,
+        1.8,
+        22.0
+      ],
+      "bounds_min": [
+        -11.0,
+        -1.8,
+        -11.0
+      ],
+      "bounds_max": [
+        11.0,
+        0.0,
+        11.0
+      ],
+      "radius": 11.0,
+      "nodes": {
+        "Body": {
+          "triangles": 224,
+          "surfaces": [
+            "MN_Paint"
+          ]
+        }
+      },
+      "markers": {},
+      "moving_parts": []
+    },
+    "raid/target_city": {
+      "file": "raid/target_city.glb",
+      "kind": "raid_target",
+      "module": "env_raid",
+      "triangles": 1796,
+      "draw_items": 2,
+      "size": [
+        7.0,
+        5.26,
+        7.0
+      ],
+      "bounds_min": [
+        -3.5,
+        -0.52,
+        -3.5
+      ],
+      "bounds_max": [
+        3.5,
+        4.74,
+        3.5
+      ],
+      "radius": 4.9215,
+      "target_index": 1,
+      "footprint": 7.0,
+      "ground_y": 0.06,
+      "nodes": {
+        "Body": {
+          "triangles": 1796,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.06,
+          0
+        ]
+      },
+      "moving_parts": []
+    },
+    "raid/target_country": {
+      "file": "raid/target_country.glb",
+      "kind": "raid_target",
+      "module": "env_raid",
+      "triangles": 1124,
+      "draw_items": 2,
+      "size": [
+        7.0,
+        2.23,
+        7.0
+      ],
+      "bounds_min": [
+        -3.5,
+        -0.49,
+        -3.5
+      ],
+      "bounds_max": [
+        3.5,
+        1.74,
+        3.5
+      ],
+      "radius": 4.9075,
+      "target_index": 2,
+      "footprint": 7.0,
+      "ground_y": 0.14,
+      "nodes": {
+        "Body": {
+          "triangles": 1124,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0.2,
+          0.14,
+          -0.2
+        ]
+      },
+      "moving_parts": []
+    },
+    "raid/target_galaxy": {
+      "file": "raid/target_galaxy.glb",
+      "kind": "raid_target",
+      "module": "env_raid",
+      "triangles": 1108,
+      "draw_items": 3,
+      "size": [
+        7.3367,
+        2.17,
+        7.3367
+      ],
+      "bounds_min": [
+        -3.6683,
+        0.4,
+        -3.6683
+      ],
+      "bounds_max": [
+        3.6683,
+        2.57,
+        3.6683
+      ],
+      "radius": 3.7663,
+      "target_index": 4,
+      "footprint": 7.4,
+      "ground_y": 0.9,
+      "nodes": {
+        "Body": {
+          "triangles": 376,
+          "surfaces": [
+            "MN_Paint",
+            "MN_Glow"
+          ]
+        },
+        "Spin_Arms": {
+          "triangles": 732,
+          "surfaces": [
+            "MN_Glow"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          0.9,
+          0
+        ]
+      },
+      "moving_parts": [
+        {
+          "node": "Spin_Arms",
+          "kind": "spin",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "speed": 0.35,
+          "pivot": [
+            0,
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    "raid/target_planet": {
+      "file": "raid/target_planet.glb",
+      "kind": "raid_target",
+      "module": "env_raid",
+      "triangles": 736,
+      "draw_items": 3,
+      "size": [
+        6.8173,
+        5.2,
+        6.6788
+      ],
+      "bounds_min": [
+        -3.4147,
+        -3.6,
+        -3.3311
+      ],
+      "bounds_max": [
+        3.4026,
+        1.6,
+        3.3477
+      ],
+      "radius": 3.5426,
+      "target_index": 3,
+      "footprint": 7.0,
+      "ground_y": 1.35,
+      "nodes": {
+        "Body": {
+          "triangles": 416,
+          "surfaces": [
+            "MN_Glow",
+            "MN_Paint"
+          ]
+        },
+        "Spin_Globe": {
+          "triangles": 320,
+          "surfaces": [
+            "MN_Paint"
+          ]
+        }
+      },
+      "markers": {
+        "Mk_Fx": [
+          0,
+          1.35,
+          0
+        ]
+      },
+      "moving_parts": [
+        {
+          "node": "Spin_Globe",
+          "kind": "spin",
+          "axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "speed": 0.25,
+          "pivot": [
+            0,
+            -1,
+            0
+          ]
+        }
+      ]
+    },
     "raid/target_village": {
       "file": "raid/target_village.glb",
       "kind": "raid_target",

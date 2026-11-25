@@ -1,0 +1,47 @@
+{
+  "model": "target_country",
+  "module": "env_raid",
+  "entry": {
+    "file": "raid/target_country.glb",
+    "kind": "raid_target",
+    "module": "env_raid",
+    "triangles": 1124,
+    "draw_items": 2,
+    "size": [
+      7.0,
+      2.23,
+      7.0
+    ],
+    "bounds_min": [
+      -3.5,
+      -0.49,
+      -3.5
+    ],
+    "bounds_max": [
+      3.5,
+      1.74,
+      3.5
+    ],
+    "radius": 4.9075,
+    "target_index": 2,
+    "footprint": 7.0,
+    "ground_y": 0.14,
+    "nodes": {
+      "Body": {
+        "triangles": 1124,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0.2,
+        0.14,
+        -0.2
+      ]
+    },
+    "moving_parts": []
+  }
+}

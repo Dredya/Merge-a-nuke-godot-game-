@@ -1,10 +1,28 @@
 """Raid screen models: the enemy targets (toy dioramas, one merged mesh each).
 
-A target stands where RaidWorld puts "EnemyTarget": origin at the centre of a 6 x 6 block,
-ground surface at y = 0.06. Tall things stand at the back (away from the camera) so they
-hide nothing. Red roofs and a red flag mark the enemy.
+A target stands where RaidWorld puts "EnemyTarget": origin at the centre of its plot,
+ground surface at y = 0.06, nothing below y = -0.52. Tall things stand at the back (away
+from the camera) so they hide nothing. Red marks the enemy on every target.
+
+The targets are the rungs of a ladder, and each rung shows the one before it in small:
+  village   four huts on a grass block (6 x 6)
+  city      towers of glass around a plaza, a few village huts in its park (7 x 7)
+  country   a relief map: coast, mountains, a river, three small cities (7 x 7)
+  planet    a turning globe whose largest continent has the country's coastline
+  galaxy    a turning spiral with a small ringed planet in one arm
+target_base is the generic enemy base: a rival launch site with a bullseye on its yard.
+
+What the game needs from each target is in its markers (all in the manifest):
+  Mk_Fx      where the mushroom cloud stands
+  Mk_Impact  where the missile's nose should arrive and the flash appears. Every target
+             is built so that RaidWorld.ARC_END (0.3 left of the centre, 1.6 up) is a
+             good place for it, so the old constant still works
+  Mk_Ring    centre of the shockwave ring; its height is RaidWorld.impact_ring_y
 """
-from mn_core import (MAT_GLOW, Model, Part, az_vec, darken, front, lighten, move, rot_y, rot_z)
+import math
+
+from mn_core import (BAKE_RAW, MAT_GLOW, MAT_PAINT, Model, Part, az_vec, darken, front, lighten,
+                     mix, move, rot_x, rot_y, rot_z)
 
 GRASS = "#7CB85C"
 GRASS_DARK = "#5E8F43"
@@ -141,7 +159,262 @@ def build_target_village(scene):
     return model
 
 
+CONCRETE = "#7B8088"
+CONCRETE_SIDE = "#4A4F5A"
+ROAD = "#2B2F38"
+LANE = "#D8DEE8"
+STEEL = "#8A92A0"
+STEEL_DARK = "#5A5F6B"
+GLASS = "#6FA8D8"
+GLASS_DARK = "#3E6F9E"
+CITY_WINDOW = "#9FE4FF"
+HAZARD = "#FFC83D"
+NAVY = "#3A4673"
+
+
+def _flag(part, x, y, z0, height=1.9):
+    part.lathe([(0.05, z0), (0.04, z0 + height - 0.05), (0.0, z0 + height)], [STONE, STONE],
+               segs=6, xf=move(x, y, 0.0))
+    part.slab([(0.03, height - 0.6), (0.62, height - 0.48), (0.03, height - 0.1)], 0.025, ENEMY_RED,
+              xf=move(x, y, z0) @ rot_z(front(90.0)), top_color=lighten(ENEMY_RED, 0.1))
+
+
+def _tower(part, x, y, w, d, h, glass, bands, crown=None):
+    """Glass tower: a steel base, glass body with glowing window bands, a roof box."""
+    part.box((w + 0.1, d + 0.1, 0.18), (x, y, GROUND_Z + 0.09), STEEL_DARK, bevel=0.02)
+    part.box((w, d, h), (x, y, GROUND_Z + 0.18 + h * 0.5), darken(glass, 0.12), bevel=0.03,
+             top_color=lighten(glass, 0.1))
+    for k in range(bands):
+        z = GROUND_Z + 0.18 + h * (k + 0.6) / (bands + 0.4)
+        part.box((w + 0.03, d + 0.03, 0.07), (x, y, z), CITY_WINDOW, bevel=0.0, mat=MAT_GLOW)
+    part.box((w * 0.6, d * 0.6, 0.16), (x, y, GROUND_Z + 0.26 + h), STEEL, bevel=0.02)
+    if crown:
+        part.lathe([(0.0, 0.0), (0.06, 0.0), (0.03, 0.55), (0.0, 0.6)], [STEEL, STEEL, STEEL], segs=6,
+                   xf=move(x, y, GROUND_Z + 0.34 + h), sharp=(1, 2))
+        part.icoball(0.1, (x, y, GROUND_Z + 0.98 + h),
+                     lambda d: mix(darken(crown, 0.1), lighten(crown, 0.4), max(0.0, d.z)),
+                     subdivisions=1, mat=MAT_GLOW)
+
+
+def build_target_city(scene):
+    """Raid target 1: a glass and steel city on a 7 x 7 block, roads in a cross, a park
+    with village trees and one hut, the tallest tower at the back with a red beacon."""
+    model = Model("raid/target_city", "raid_target", scene)
+    part = Part("Body", gradient=0.14, sheen=0.14)
+    part.box((6.9, 6.9, 0.52), (0.0, 0.0, GROUND_Z - 0.32), CONCRETE_SIDE, bevel=0.06)
+    part.box((7.0, 7.0, 0.12), (0.0, 0.0, GROUND_Z - 0.06), darken(CONCRETE, 0.1), bevel=0.04,
+             top_color=CONCRETE)
+    lift = GROUND_Z + 0.006
+    for a, b in (((-0.45, -3.5), (0.45, 3.5)), ((-3.5, -0.45), (3.5, 0.45))):
+        part.poly([(a[0], a[1], lift), (b[0], a[1], lift), (b[0], b[1], lift), (a[0], b[1], lift)], ROAD)
+    for k in range(6):
+        t = -3.0 + 1.2 * k
+        z = lift + 0.003
+        part.poly([(-0.04, t, z), (0.04, t, z), (0.04, t + 0.5, z), (-0.04, t + 0.5, z)], LANE)
+        part.poly([(t, -0.04, z), (t + 0.5, -0.04, z), (t + 0.5, 0.04, z), (t, 0.04, z)], LANE)
+    part.lathe([(0.75, lift + 0.006), (0.0, lift + 0.006)], ["#8A92A0"], segs=12)
+    # Towers: tall at the back (Blender -x, +y), low at the front.
+    _tower(part, -2.0, 2.0, 1.4, 1.4, 3.6, GLASS, 5, crown=ENEMY_RED)
+    _tower(part, -2.3, 0.95, 0.9, 0.9, 2.4, GLASS_DARK, 3)
+    _tower(part, -0.95, 2.35, 1.0, 0.9, 2.7, "#7F9CC0", 4)
+    _tower(part, 1.95, 2.1, 1.2, 1.1, 2.1, GLASS, 3)
+    _tower(part, -2.15, -1.25, 1.1, 1.2, 1.7, "#7F9CC0", 2)
+    _tower(part, -1.0, -2.3, 0.9, 0.9, 1.15, GLASS_DARK, 2)
+    _tower(part, 1.15, 1.0, 0.8, 0.8, 1.5, GLASS_DARK, 2)
+    # Park at the front right corner: grass, trees and one village hut (the rung below).
+    part.box((2.2, 2.2, 0.05), (1.95, -1.95, GROUND_Z + 0.025), GRASS_DARK, bevel=0.02, top_color=GRASS)
+    _tree(part, 1.4, -1.35, 0.75)
+    _tree(part, 2.55, -2.6, 0.7)
+    _hut(part, 2.2, -1.45, 0.75, 0.5, 0.0)
+    _flag(part, 3.0, 3.0, GROUND_Z)
+    model.add(part)
+    model.marker("Mk_Fx", (0.0, 0.0, GROUND_Z))
+    model.meta.update(target_index=1, footprint=7.0, ground_y=GROUND_Z)
+    return model
+
+
+def _mountain(part, x, y, r, h):
+    pts = [(x + r * math.cos(math.tau * k / 5 + 0.3), y + r * math.sin(math.tau * k / 5 + 0.3))
+           for k in range(5)]
+    split = 0.62
+    keep = 1.0 - split * 0.9
+    part.prism(pts, GROUND_Z, GROUND_Z + h * split, "#6E7B8A", top_color="#8692A0",
+               top_scale=keep, bottom=False)
+    top = [(x + (px - x) * keep, y + (py - y) * keep) for px, py in pts]
+    part.prism(top, GROUND_Z + h * split, GROUND_Z + h, "#F2F5FA", top_scale=0.04, bottom=False)
+
+
+def _mini_city(part, x, y, n, scale=1.0):
+    for k in range(n):
+        a = math.tau * k / n
+        bx, by = x + 0.28 * scale * math.cos(a), y + 0.28 * scale * math.sin(a)
+        h = (0.35 + 0.25 * ((k * 7) % 3)) * scale
+        part.box((0.22 * scale, 0.22 * scale, h), (bx, by, GROUND_Z + 0.08 + h * 0.5), "#9AA2B0",
+                 bevel=0.0, top_color="#C8D0DC")
+    part.box((0.26 * scale, 0.26 * scale, 0.7 * scale), (x, y, GROUND_Z + 0.08 + 0.35 * scale), GLASS,
+             bevel=0.0, top_color=CITY_WINDOW)
+
+
+def build_target_country(scene):
+    """Raid target 2: a relief map of a country. Green land with a coastline on the camera
+    side, mountains at the back, a river, three small cities, the capital's red flag."""
+    model = Model("raid/target_country", "raid_target", scene)
+    part = Part("Body", gradient=0.12, sheen=0.1)
+    part.box((7.0, 7.0, 0.5), (0.0, 0.0, GROUND_Z - 0.3), "#2E6FB0", bevel=0.06, top_color=WATER)
+    coast = [(-3.4, 3.4), (-3.4, -2.2), (-2.6, -2.9), (-1.2, -2.4), (0.2, -3.1), (1.6, -2.3),
+             (2.6, -1.0), (3.1, 0.4), (2.4, 1.6), (3.0, 3.0), (1.0, 3.4)]
+    part.prism(coast, GROUND_Z - 0.06, GROUND_Z, "#E6D3AC", bottom=False)
+    inland = [(-3.3, 3.3), (-3.3, -2.0), (-2.5, -2.65), (-1.2, -2.2), (0.2, -2.85), (1.45, -2.1),
+              (2.4, -0.9), (2.85, 0.4), (2.2, 1.6), (2.8, 2.9), (1.0, 3.3)]
+    part.prism(inland, GROUND_Z, GROUND_Z + 0.08, "#5A8F43", top_color="#79B85A", bottom=False)
+    top = GROUND_Z + 0.08
+    river = [(-1.6, 2.6), (-1.1, 1.4), (-0.3, 0.6), (0.4, -0.6), (0.9, -1.8), (1.2, -2.4)]
+    for (x0, y0), (x1, y1) in zip(river, river[1:]):
+        nx, ny = -(y1 - y0), (x1 - x0)
+        ln = math.hypot(nx, ny)
+        nx, ny = nx / ln * 0.12, ny / ln * 0.12
+        z = top + 0.004
+        part.poly([(x0 - nx, y0 - ny, z), (x1 - nx, y1 - ny, z), (x1 + nx, y1 + ny, z),
+                   (x0 + nx, y0 + ny, z)], WATER, mat=MAT_GLOW)
+    for x, y, r, h in ((-2.6, 2.6, 0.7, 1.6), (-1.5, 2.8, 0.55, 1.2), (-2.8, 1.4, 0.55, 1.15),
+                       (-0.5, 2.9, 0.45, 0.9), (-2.9, 0.3, 0.45, 0.85)):
+        _mountain(part, x, y, r, h + 0.08)
+    for x, y in ((0.9, 2.1), (1.5, 2.6), (-0.4, -1.6), (-1.6, -1.3), (2.0, 0.2)):
+        _tree(part, x, y, 0.45)
+    for x, y, n, sc in ((0.2, 0.2, 6, 1.25), (1.6, -1.3, 4, 0.9), (-1.8, -0.2, 4, 0.85)):
+        _mini_city(part, x, y, n, sc)
+    for x, y in ((2.9, -2.6), (-2.9, -3.2)):
+        part.box((0.4, 0.16, 0.08), (x, y, GROUND_Z + 0.02), "#F2F5FA", bevel=0.02)
+    _flag(part, 0.15, 0.7, top, 1.6)
+    model.add(part)
+    model.marker("Mk_Fx", (0.2, 0.2, top))
+    model.meta.update(target_index=2, footprint=7.0, ground_y=top)
+    return model
+
+
+def _land(d):
+    """Continents on the globe, as a function of the direction from its centre."""
+    return (0.62 * math.sin(2.3 * d.x + 0.5) + 0.5 * math.sin(2.9 * d.y + 1.7)
+            + 0.45 * math.sin(3.3 * d.z + 0.2) + 0.3 * math.sin(5.0 * (d.x + d.y)))
+
+
+def build_target_planet(scene):
+    """Raid target 3: a turning planet. Ocean, green continents with sandy coasts, ice caps,
+    a tilted ring and a small moon. The globe is the moving part."""
+    model = Model("raid/target_planet", "raid_target", scene)
+    body = Part("Body", gradient=0.0, sheen=0.1)
+    centre_z, radius = -1.0, 2.6
+    ring = move(0.0, 0.0, centre_z + 0.1) @ rot_x(20.0) @ rot_y(-14.0)
+    body.torus(3.25, 0.09, "#B8C4D8", segs=24, tube=4, mat=MAT_GLOW, xf=ring)
+    body.torus(3.5, 0.05, "#8F9CB4", segs=24, tube=3, mat=MAT_GLOW, xf=ring)
+    body.icoball(0.4, (3.0, -0.9, 1.2), lambda d: mix("#8E949E", "#D0D5DE", 0.5 + 0.5 * d.z),
+                 subdivisions=2)
+    model.add(body)
+    globe = Part("Spin_Globe", gradient=0.0, sheen=0.15)
+
+    def color(d):
+        if abs(d.z) > 0.86:
+            return "#F2F7FC"
+        f = _land(d)
+        if f > 0.55:
+            return mix("#4E9A48", "#7CC05C", min(1.0, (f - 0.55) * 2.0))
+        if f > 0.42:
+            return "#E6D3AC"
+        return mix("#245C99", "#2E7FC0", 0.5 + 0.5 * d.z)
+
+    globe.icoball(radius, (0.0, 0.0, centre_z), color, subdivisions=3)
+    model.add_moving(globe, (0.0, 0.0, centre_z), axis=(0.0, 0.0, 1.0), speed=0.25)
+    model.marker("Mk_Fx", (0.0, 0.0, 1.35))
+    model.meta.update(target_index=3, footprint=7.0, ground_y=1.35)
+    return model
+
+
+def build_target_galaxy(scene):
+    """Raid target 4: a spiral galaxy floating above a dark disc. The arms turn; a small
+    ringed planet sits in one arm (the rung below)."""
+    model = Model("raid/target_galaxy", "raid_target", scene)
+    body = Part("Body", gradient=0.0, sheen=0.0)
+    cz = 1.0
+    body.lathe([(0.0, cz - 0.6), (3.7, cz - 0.6), (3.7, cz - 0.52), (0.0, cz - 0.52)],
+               ["#140C26", "#241640", "#1A1030"], segs=24, sharp=(1, 2))
+    body.icoball(0.7, (0.0, 0.0, cz), lambda d: mix("#FFD27A", "#FFF7D0", 0.5 + 0.5 * d.z),
+                 subdivisions=2, mat=MAT_GLOW, scale=(1.0, 1.0, 0.7))
+    body.icoball(1.25, (0.0, 0.0, cz), lambda d: mix("#FF9A3D", "#FFC83D", 0.5 + 0.5 * d.z),
+                 subdivisions=1, mat=MAT_GLOW, scale=(1.0, 1.0, 0.22))
+    for x, y, z in ((2.2, -0.4, 1.3), (-1.6, 2.0, 0.7), (0.5, 2.4, 1.5), (-2.6, -0.6, 0.9),
+                    (1.4, -2.2, 0.6), (-0.8, -2.5, 1.4), (2.8, 1.4, 1.0), (-2.2, 1.0, 1.2),
+                    (0.2, 2.9, 0.5)):
+        body.icoball(0.07, (x, y, cz + z), lambda d: "#FFFFFF", subdivisions=0, mat=MAT_GLOW)
+    model.add(body)
+    arms = Part("Spin_Arms", gradient=0.0, sheen=0.0)
+    for a in range(2):
+        lo, hi = ("#4FB8E8", "#BFF0FF") if a == 0 else ("#9A50E0", "#E2B8FF")
+        for i in range(16):
+            t = i / 15.0
+            ang = t * math.pi * 2.2 + a * math.pi
+            r = 0.9 + t * 2.75
+            arms.icoball(0.26 - 0.13 * t, (math.cos(ang) * r, math.sin(ang) * r,
+                                           cz + 0.12 * math.sin(t * math.pi)),
+                         lambda d, lo=lo, hi=hi: mix(lo, hi, 0.5 + 0.5 * d.z), subdivisions=1,
+                         mat=MAT_GLOW)
+    px, py = math.cos(1.1 * math.pi) * 2.2, math.sin(1.1 * math.pi) * 2.2
+    arms.icoball(0.24, (px, py, cz + 0.15), lambda d: mix("#245C99", "#5DAA52", 0.5 + 0.5 * d.x),
+                 subdivisions=1, mat=MAT_GLOW)
+    arms.torus(0.38, 0.03, "#D8E0EE", segs=12, tube=3, mat=MAT_GLOW,
+               xf=move(px, py, cz + 0.15) @ rot_x(24.0))
+    model.add_moving(arms, (0.0, 0.0, cz), axis=(0.0, 0.0, 1.0), speed=0.35)
+    model.marker("Mk_Fx", (0.0, 0.0, 0.9))
+    model.meta.update(target_index=4, footprint=7.4, ground_y=0.9)
+    return model
+
+
+def build_launcher(scene):
+    """The player's launch site in the raid scene: a steel and concrete slab, a round pad
+    under the missile, a gantry behind it and a blast deflector. Top of the slab at 0.08."""
+    model = Model("raid/launcher", "launcher", scene)
+    part = Part("Body", gradient=0.16, sheen=0.12)
+    part.box((5.4, 4.2, 1.2), (0.0, 0.0, -0.6), CONCRETE_SIDE, bevel=0.05)
+    part.box((5.45, 4.25, 0.08), (0.0, 0.0, 0.04), darken(CONCRETE, 0.08), bevel=0.02,
+             top_color=CONCRETE)
+    part.box((5.47, 4.27, 0.16), (0.0, 0.0, -0.18), HAZARD, bevel=0.0)
+    for k in range(9):
+        part.box((0.22, 4.29, 0.17), (-2.4 + 0.6 * k, 0.0, -0.18), "#1A1F2B", bevel=0.0)
+    part.lathe([(0.0, 0.08), (1.25, 0.08), (1.25, 0.16), (1.05, 0.18), (0.0, 0.18)],
+               ["#5A606B", "#8A8F99", HAZARD, "#59616F"], segs=16, xf=move(0.2, 0.0, 0.0),
+               sharp=(1, 2, 3))
+    for x in (-1.2, 1.6):
+        part.box((0.4, 0.4, 2.1), (x, 1.1, 1.13), NAVY, bevel=0.03)
+        for z in (0.5, 1.1, 1.7):
+            part.box((0.46, 0.46, 0.06), (x, 1.1, 0.08 + z), HAZARD, bevel=0.0)
+    part.box((3.2, 0.3, 0.26), (0.2, 1.1, 2.0), NAVY, bevel=0.03)
+    part.box((0.18, 0.7, 0.14), (0.2, 0.65, 1.7), STEEL, bevel=0.02)
+    part.prism([(-0.9, -1.6), (1.3, -1.6), (1.3, -1.1), (-0.9, -1.1)], 0.08, 0.42, STEEL_DARK,
+               top_scale=0.7, top_color=STEEL)
+    for x in (-2.4, 2.4):
+        part.box((0.26, 0.26, 0.09), (x, -1.8, 0.125), HAZARD, bevel=0.0, mat=MAT_GLOW)
+    model.add(part)
+    model.meta.update(top_y=0.08)
+    return model
+
+
+def build_raid_ground(scene):
+    """The sand island of the raid scene: radius 11 at the top, which is at z = 0."""
+    model = Model("raid/raid_ground", "raid_prop", scene)
+    part = Part("Body", gradient=0.0, sheen=0.0)
+    part.lathe([(0.0, -1.8), (10.4, -1.8), (10.8, -0.9), (11.0, -0.1), (11.0, 0.0), (0.0, 0.0)],
+               ["#9C8259", ("#9C8259", "#B89B6E"), ("#B89B6E", "#D6BF96"), "#DCC79F", "#D6BF96"],
+               segs=28, sharp=(1, 2, 3, 4))
+    model.add(part)
+    return model
+
+
 # The table build_assets.py looks for: file name (without folder) -> builder.
 MODELS = {
     "target_village": build_target_village,
+    "target_city": build_target_city,
+    "target_country": build_target_country,
+    "target_planet": build_target_planet,
+    "target_galaxy": build_target_galaxy,
+    "launcher": build_launcher,
+    "raid_ground": build_raid_ground,
 }

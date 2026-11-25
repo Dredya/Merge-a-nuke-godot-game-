@@ -1,0 +1,47 @@
+{
+  "model": "target_city",
+  "module": "env_raid",
+  "entry": {
+    "file": "raid/target_city.glb",
+    "kind": "raid_target",
+    "module": "env_raid",
+    "triangles": 1796,
+    "draw_items": 2,
+    "size": [
+      7.0,
+      5.26,
+      7.0
+    ],
+    "bounds_min": [
+      -3.5,
+      -0.52,
+      -3.5
+    ],
+    "bounds_max": [
+      3.5,
+      4.74,
+      3.5
+    ],
+    "radius": 4.9215,
+    "target_index": 1,
+    "footprint": 7.0,
+    "ground_y": 0.06,
+    "nodes": {
+      "Body": {
+        "triangles": 1796,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        0.06,
+        0
+      ]
+    },
+    "moving_parts": []
+  }
+}

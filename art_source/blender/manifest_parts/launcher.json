@@ -1,0 +1,38 @@
+{
+  "model": "launcher",
+  "module": "env_raid",
+  "entry": {
+    "file": "raid/launcher.glb",
+    "kind": "launcher",
+    "module": "env_raid",
+    "triangles": 588,
+    "draw_items": 2,
+    "size": [
+      5.47,
+      3.38,
+      4.29
+    ],
+    "bounds_min": [
+      -2.735,
+      -1.2,
+      -2.145
+    ],
+    "bounds_max": [
+      2.735,
+      2.18,
+      2.145
+    ],
+    "radius": 3.4696,
+    "nodes": {
+      "Body": {
+        "triangles": 588,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

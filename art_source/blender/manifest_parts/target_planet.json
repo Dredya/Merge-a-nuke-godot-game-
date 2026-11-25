@@ -1,0 +1,69 @@
+{
+  "model": "target_planet",
+  "module": "env_raid",
+  "entry": {
+    "file": "raid/target_planet.glb",
+    "kind": "raid_target",
+    "module": "env_raid",
+    "triangles": 736,
+    "draw_items": 3,
+    "size": [
+      6.8173,
+      5.2,
+      6.6788
+    ],
+    "bounds_min": [
+      -3.4147,
+      -3.6,
+      -3.3311
+    ],
+    "bounds_max": [
+      3.4026,
+      1.6,
+      3.3477
+    ],
+    "radius": 3.5426,
+    "target_index": 3,
+    "footprint": 7.0,
+    "ground_y": 1.35,
+    "nodes": {
+      "Body": {
+        "triangles": 416,
+        "surfaces": [
+          "MN_Glow",
+          "MN_Paint"
+        ]
+      },
+      "Spin_Globe": {
+        "triangles": 320,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Fx": [
+        0,
+        1.35,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Spin_Globe",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.25,
+        "pivot": [
+          0,
+          -1,
+          0
+        ]
+      }
+    ]
+  }
+}
