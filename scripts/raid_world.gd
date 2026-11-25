@@ -47,6 +47,11 @@ const C_SKY_HORIZON := Color("#E8D4A8")
 const C_SAND := Color("#D6BF96")
 
 var _launching: bool = false
+## Exhaust when the effect models exist: fx/flame at the nozzle, fx/smoke puffs on the path.
+var _flame: Node3D
+var _puffs: Array[Node3D] = []
+## Spin_ parts of the target model (the village's windmill).
+var _spinners: Array[Dictionary] = []
 var _progress: float = 0.0
 var _shake_time: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -107,6 +112,10 @@ func _build_enemy_base() -> void:
 	root.name = "EnemyTarget"
 	root.position = ENEMY_POS
 	add_child(root)
+	var model := _target_model()
+	if model != null:
+		root.add_child(model)
+		return
 	match target_index:
 		0:
 			_build_village(root)
@@ -118,6 +127,29 @@ func _build_enemy_base() -> void:
 			_build_planet(root)
 		_:
 			_build_galaxy(root)
+
+
+## The Blender model for this target (manifest kind raid_target with this target_index),
+## or null while it has none and the code-built target stays.
+func _target_model() -> Node3D:
+	var models := Models.manifest()
+	for key: String in models:
+		var info: Dictionary = models[key]
+		if info.get("kind") != "raid_target" or int(info.get("target_index", -1)) != target_index:
+			continue
+		var model := Models.instance(key)
+		if model == null:
+			return null
+		for part: Dictionary in info.get("moving_parts", []):
+			var node := model.get_node_or_null(String(part.get("node", ""))) as Node3D
+			if node != null and part.get("kind") == "spin":
+				var axis: Array = part["axis"]
+				_spinners.append({"node": node, "axis": Vector3(axis[0], axis[1], axis[2]).normalized(), "speed": float(part["speed"])})
+		# The ring and the mushroom start at the target's Mk_Fx (its ground).
+		var fx: Array = (info.get("markers", {}) as Dictionary).get("Mk_Fx", [0.0, impact_ring_y, 0.0])
+		impact_ring_y = float(fx[1])
+		return model
+	return null
 
 
 func _build_city(root: Node3D) -> void:
@@ -415,9 +447,26 @@ func _build_missile() -> void:
 	# Show the player's biggest bomb, not a fixed tier.
 	missile = BombFactory.build(player_tier, low_quality, GameState.get_tier(player_tier))
 	missile.name = "RaidMissile"
-	missile.position = ARC_START
 	missile.scale = Vector3.ONE * 2.0
 	add_child(missile)
+	# The value label would ride ahead of the turned nose; the flight shows none (approved sheet).
+	(missile.get_node("Bob/TierLabel") as Node3D).visible = false
+	_flame = Models.instance("fx/flame")
+	if _flame != null:
+		# The flame points down -Y from the nozzle marker; a code-built bomb has none.
+		var nozzle := missile.find_child("Mk_Nozzle", true, false) as Node3D
+		(nozzle if nozzle != null else missile).add_child(_flame)
+	for i in range(8):
+		var puff := Models.instance("fx/smoke")
+		if puff == null:
+			break
+		puff.scale = Vector3.ONE * (0.55 + 0.13 * float(i))  # older puffs are bigger
+		add_child(puff)
+		_puffs.append(puff)
+	if not _puffs.is_empty():
+		reset_raid()
+		return
+	# Without the smoke model: the old particle trail.
 	trail = CPUParticles3D.new()
 	trail.name = "FlameTrail"
 	trail.position = Vector3(0.0, -0.35, 0.0)
@@ -440,6 +489,7 @@ func _build_missile() -> void:
 	trail.material_override = LowPoly.material(Color("#FF9A3D"), 0.0, 0.2, Color("#FF6A3D"), 3.0, true)
 	trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	missile.add_child(trail)
+	reset_raid()
 
 
 func _build_clouds() -> void:
@@ -482,14 +532,11 @@ func launch() -> void:
 		return
 	_launching = true
 	reset_raid()
-	missile.visible = true
-	if not low_quality:
-		trail.emitting = true
+	_set_exhaust(true)
 	var tween := create_tween()
 	tween.tween_method(_set_progress, 0.0, 1.0, 1.2).set_trans(Tween.TRANS_LINEAR)
 	await tween.finished
-	if not low_quality:
-		trail.emitting = false
+	_set_exhaust(false)
 	missile.visible = false
 	_explode(ARC_END)
 	await get_tree().create_timer(0.55).timeout
@@ -498,12 +545,21 @@ func launch() -> void:
 
 
 func reset_raid() -> void:
-	_progress = 0.0
 	if missile != null:
-		missile.position = ARC_START
 		missile.visible = true
+	_set_progress(0.0)
+	_set_exhaust(false)
+
+
+## Flame and trail on while flying. Low quality keeps the flame (one mesh) but drops the trail.
+func _set_exhaust(on: bool) -> void:
+	if _flame != null:
+		_flame.visible = on
 	if trail != null:
-		trail.emitting = false
+		trail.emitting = on and not low_quality
+	if not on:
+		for puff in _puffs:
+			puff.visible = false
 
 
 func _set_progress(value: float) -> void:
@@ -511,8 +567,13 @@ func _set_progress(value: float) -> void:
 	if missile == null:
 		return
 	missile.position = _arc_point(value)
-	# Slight nose-up tilt through the arc.
-	missile.rotation_degrees = Vector3(0.0, 0.0, lerpf(18.0, -18.0, value))
+	# The nose (+Y of every bomb) follows the path: the arc's tangent.
+	var heading := (1.0 - value) * (ARC_CONTROL - ARC_START) + value * (ARC_END - ARC_CONTROL)
+	missile.quaternion = Quaternion(Vector3.UP, heading.normalized())
+	for i in range(_puffs.size()):
+		var t := value - 0.085 - 0.058 * float(i)
+		_puffs[i].visible = _launching and not low_quality and t >= 0.0
+		_puffs[i].position = _arc_point(maxf(t, 0.0))
 
 
 func _explode(pos: Vector3) -> void:
@@ -537,6 +598,17 @@ func _explode(pos: Vector3) -> void:
 	ring_tween.tween_property(ring, "scale", Vector3.ONE * 3.2, 0.5)
 	ring_tween.parallel().tween_property(ring.material_override as StandardMaterial3D, "albedo_color:a", 0.0, 0.55)
 	ring_tween.finished.connect(func(): ring.queue_free())
+
+	var cloud := Models.instance("fx/mushroom")
+	if cloud != null:
+		cloud.position = Vector3(ENEMY_POS.x, impact_ring_y, ENEMY_POS.z)
+		cloud.scale = Vector3.ONE * 0.2
+		add_child(cloud)
+		var cloud_tween := create_tween()
+		cloud_tween.tween_property(cloud, "scale", Vector3.ONE * 1.4, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		cloud_tween.tween_interval(0.9)
+		cloud_tween.tween_property(cloud, "scale", Vector3.ZERO, 0.3).set_trans(Tween.TRANS_SINE)
+		cloud_tween.finished.connect(cloud.queue_free)
 
 	if not low_quality:
 		var particles := CPUParticles3D.new()
@@ -574,6 +646,8 @@ func fit_camera(viewport_size: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
+	for spinner in _spinners:
+		(spinner["node"] as Node3D).rotate(spinner["axis"] as Vector3, float(spinner["speed"]) * delta)
 	if _shake_time <= 0.0:
 		return
 	_shake_time -= delta
