@@ -295,9 +295,19 @@ func _sync_viewport_size() -> void:
 	sub_viewport.scaling_3d_scale = clampf(
 		float(DisplayServer.window_get_size().x) / get_viewport().get_visible_rect().size.x, 0.5, 1.0
 	) * (0.75 if _low_quality else 1.0)
-	if world != null and world.has_method("fit_camera"):
-		world.call("fit_camera", target)
+	if world != null:
+		world.fit_camera(target, _free_area())
 	_place_toasts()
+
+
+## The part of the world view the HUD leaves open (viewport pixels, which are canvas units
+## here): below the top bar and the event banner, above the spawn timer row.
+func _free_area() -> Rect2:
+	var top := top_hud.get_global_rect().end.y
+	if event_panel.visible:
+		top = maxf(top, event_panel.get_global_rect().end.y)
+	var bottom := ($HUD/BottomMargin/ControlRow as Control).get_global_rect().position.y
+	return Rect2(0.0, top, get_viewport().get_visible_rect().size.x, bottom - top)
 
 
 func _ensure_slot_capacity() -> void:
@@ -379,9 +389,7 @@ func _on_slot_count_changed() -> void:
 	var rows := dims.y
 	if world != null:
 		world.rebuild(cols, rows)
-		if world.has_method("fit_camera"):
-			var vp: Vector2i = world_view.size if world_view != null else Vector2i(1080, 1920)
-			world.call("fit_camera", vp)
+		_sync_viewport_size()
 	# Free any bombs still referenced by the old (smaller) arrays before resizing.
 	for i in range(slot_bombs.size()):
 		if slot_bombs[i] != null:
@@ -1097,6 +1105,8 @@ func _update_event_banner() -> void:
 		event_panel.visible = true
 	else:
 		event_panel.visible = false
+	# The banner bounds the board's free area: refit once it has its size.
+	_sync_viewport_size.call_deferred()
 
 
 # --- Retention popups -------------------------------------------------------

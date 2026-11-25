@@ -18,6 +18,8 @@ const SLOT_SPACING := 2.55
 const PAD_SIZE := 1.72
 const PAD_TOP_Y := 0.16
 const SLAB_THICKNESS := 1.8  # 18 design units at 0.1 world scale.
+## Height above the deck the camera keeps in view: the tallest bomb (1.9 x 1.15 on the pad) and its label.
+const BOARD_CLEARANCE := 2.6
 ## Top surface of the sand island; all ground-level props sit on this plane.
 const GROUND_TOP_Y := -1.9
 
@@ -50,6 +52,8 @@ var slots_root: Node3D
 var highlight: MeshInstance3D
 var _props: Node3D = null
 var _sell_bin_root: Node3D = null
+## True while the board is the Blender deck model, which has its own pads.
+var _deck_model: bool = false
 var _sell_lit: bool = false
 ## One overlay for the highlight: the bin's own materials come from the shared LowPoly cache.
 var _sell_glow := LowPoly.material_unique(Color("#FFC83D"), Color("#FFC83D"), 2.0, true, 0.35)
@@ -132,6 +136,12 @@ func _build_dunes() -> void:
 
 
 func _build_baseplate() -> void:
+	var deck := Models.instance("base/deck_%dx%d" % [cols, rows])
+	_deck_model = deck != null
+	if deck != null:
+		deck.name = "Baseplate"
+		add_child(deck)
+		return
 	var plate := Node3D.new()
 	plate.name = "Baseplate"
 	add_child(plate)
@@ -197,6 +207,8 @@ func _build_slots() -> void:
 	slots_root = Node3D.new()
 	slots_root.name = "Slots"
 	add_child(slots_root)
+	if _deck_model:
+		return
 
 	var edge_mat := LowPoly.material(C_PAD_EDGE, 0.0, 0.9)
 	var pad_mat := LowPoly.material(C_PAD, 0.0, 0.8)
@@ -771,14 +783,34 @@ func _build_camera() -> void:
 	add_child(camera)
 
 
-func fit_camera(viewport_size: Vector2i) -> void:
+## Frames the board (the slab, plus room above it for bombs and labels) inside `free_area`,
+## the part of the viewport the HUD leaves open (viewport pixels; empty = all of it).
+func fit_camera(viewport_size: Vector2i, free_area: Rect2 = Rect2()) -> void:
 	if camera == null:
 		return
-	var aspect := float(viewport_size.x) / float(maxi(1, viewport_size.y))
-	var plot_w := float((cols - 1) * SLOT_SPACING + 2.6)
-	var plot_h := float((rows - 1) * SLOT_SPACING + 2.6)
-	var required_v := maxf(plot_h, plot_w / maxf(aspect, 0.01)) * 1.25
-	camera.size = clampf(required_v, 18.0, 40.0)
+	var view := Vector2(maxi(1, viewport_size.x), maxi(1, viewport_size.y))
+	if free_area.size.x < 1.0 or free_area.size.y < 1.0:
+		free_area = Rect2(Vector2.ZERO, view)
+	# The board's corners on the camera plane: x right, y up, in metres.
+	var half_x := float(cols) * SLOT_SPACING * 0.5 + 1.0
+	var half_z := float(rows) * SLOT_SPACING * 0.5 + 1.0
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for corner in range(8):
+		var p := Vector3(
+			half_x if corner & 1 else -half_x,
+			BOARD_CLEARANCE if corner & 2 else -SLAB_THICKNESS,
+			half_z if corner & 4 else -half_z
+		)
+		var on_plane := Vector2(camera.basis.x.dot(p), camera.basis.y.dot(p))
+		lo = lo.min(on_plane)
+		hi = hi.max(on_plane)
+	# The orthographic size is the view height in metres; keep an 8 percent margin.
+	camera.size = maxf((hi.x - lo.x) * view.y / free_area.size.x, (hi.y - lo.y) * view.y / free_area.size.y) * 1.08
+	# Slide the camera on its plane so the board's centre lands on the free area's centre.
+	var shift := (free_area.get_center() - view * 0.5) * camera.size / view.y
+	var centre := (lo + hi) * 0.5
+	camera.position = camera.basis.x * (centre.x - shift.x) + camera.basis.y * (centre.y + shift.y) + camera.basis.z * 40.0
 
 
 func _process(delta: float) -> void:
