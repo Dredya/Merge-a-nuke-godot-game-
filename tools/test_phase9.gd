@@ -40,6 +40,7 @@ func _ready() -> void:
 func _run() -> void:
 	_test_data()
 	_test_factory()
+	_test_models()
 
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
@@ -174,6 +175,59 @@ func _test_factory() -> void:
 		)
 		first.free()
 		second.free()
+
+
+# --- Models -----------------------------------------------------------------
+
+## Every model in the manifest loads with the meshes, surfaces (and the game material of the
+## same name), markers and moving parts the manifest declares; deck slot markers sit on
+## BaseWorld.slot_position().
+func _test_models() -> void:
+	var issues: Array[String] = []
+	var models := Models.manifest()
+	for key: String in models:
+		var info: Dictionary = models[key]
+		var path := Models.ROOT + key + ".glb"
+		if FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".import"):
+			# An artist's new model that this checkout has not imported yet.
+			print("      note: %s is not imported yet (godot --headless --path . --import)" % key)
+			continue
+		var model := Models.instance(key)
+		if model == null:
+			issues.append("%s does not load" % key)
+			continue
+		var nodes: Dictionary = info.get("nodes", {})
+		for node_name: String in nodes:
+			var mesh := model.get_node_or_null(node_name) as MeshInstance3D
+			var surfaces: Array = (nodes[node_name] as Dictionary).get("surfaces", [])
+			if mesh == null or mesh.mesh.get_surface_count() != surfaces.size():
+				issues.append("%s: mesh %s missing or with the wrong number of surfaces" % [key, node_name])
+				continue
+			for i in range(surfaces.size()):
+				var want := String(surfaces[i])
+				var imported := mesh.mesh.surface_get_material(i)
+				var named := imported != null and imported.resource_name == want
+				if not named or mesh.get_surface_override_material(i) != Models.material(want):
+					issues.append("%s: %s surface %d is not %s" % [key, node_name, i, want])
+		for marker: String in info.get("markers", {}):
+			if model.get_node_or_null(marker) == null:
+				issues.append("%s: marker %s missing" % [key, marker])
+		for part: Dictionary in info.get("moving_parts", []):
+			if model.get_node_or_null(String(part.get("node", ""))) == null:
+				issues.append("%s: moving part %s missing" % [key, part.get("node", "")])
+		if info.get("kind") == "deck":
+			var board := BaseWorld.new()
+			board.cols = int(info["cols"])
+			board.rows = int(info["rows"])
+			for i in range(board.cols * board.rows):
+				var slot := model.get_node_or_null("Mk_Slot%d" % i) as Node3D
+				if slot == null or slot.position.distance_to(board.slot_position(i)) > 0.001:
+					issues.append("%s: Mk_Slot%d is not on slot_position(%d)" % [key, i, i])
+			board.free()
+		model.free()
+	_check(issues.is_empty() and not models.is_empty(), "models: the %d manifest models load with their declared parts" % models.size())
+	for issue in issues:
+		print("      ", issue)
 
 
 # --- Base UI ----------------------------------------------------------------
