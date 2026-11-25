@@ -1,14 +1,26 @@
-"""Base screen models: the launch deck (one mesh per board layout).
+"""Base screen models: the launch decks (one mesh per board layout) and the ground kit
+(sand island with its dunes, the tarmac apron of every board, the mesa).
 
 The numbers come from data/art_layout.json, which mirrors BaseWorld in the game:
 slot i sits at Godot x = (col - (cols-1)/2) * spacing, z = (row - (rows-1)/2) * spacing,
 where col = i % cols and row = i / cols; bombs stand at y = pad_top_y.
 Godot (x, y, z) is Blender (x, -z, y).
+
+The props of the base (fence, tower, hangar, radar, runway, sign, sell bin, clouds, ...) are
+in env_base_props.py, which also uses the helpers at the top of this file.
 """
 import math
 
+from mathutils import Matrix, Vector
+
 from mn_core import (LAYOUT_JSON, MAT_GLOW, MAT_PAINT, Model, Part, darken, front,
-                     lighten, load_json, mix, move, rot_z)
+                     lighten, load_json, mix, move, rot_x, rot_z)
+
+# BaseWorld.GROUND_TOP_Y: the top of the sand island, where every ground prop stands.
+# (Not in data/art_layout.json yet; the game script holds the same constant.)
+GROUND_Y = -1.9
+# BaseWorld._build_props: the apron is this much wider than the deck slab on every side.
+APRON_MARGIN = 2.0
 
 CONCRETE = "#7B8088"
 CONCRETE_ALT = "#737984"
@@ -20,6 +32,109 @@ HAZARD_DARK = "#1E222B"
 HAZARD = "#FFC83D"
 PAD_SIDE = "#8A8F99"
 PAD_FLOOR = "#59616F"
+
+
+SAND = "#D6BF96"
+SAND_DARK = "#B89B6E"
+SAND_DEEP = "#9C8259"
+SAND_LIGHT = "#E6D3AC"
+TARMAC = "#3A3F47"
+TARMAC_SIDE = "#2A2E35"
+LANE = "#D8DEE8"
+ROCK = "#C8A97E"
+ROCK_BAND = "#B98A5E"
+ROCK_DEEP = "#A8754C"
+
+
+# --------------------------------------------------------------------------- helpers
+# Small building blocks shared with env_base_props.py. They only wrap Part calls.
+
+def face_to(part, points, toward, color, mat=MAT_PAINT, xf=None, bake=None):
+    """One flat face from 3D points whose front looks along `toward`. The order of the
+    points is put right for you, so a face can never come out inside-out."""
+    n = Vector((0.0, 0.0, 0.0))
+    for i in range(len(points)):
+        a, b = Vector(points[i]), Vector(points[(i + 1) % len(points)])
+        n += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+    if n.dot(Vector(toward)) < 0.0:
+        points = points[::-1]
+    return part.poly(points, color, mat=mat, xf=xf, bake=bake)
+
+
+def _aim(p0, p1):
+    """Matrix that puts local z = 0 at p0 and local +Z along p0 -> p1, and the distance."""
+    d = Vector(p1) - Vector(p0)
+    return Matrix.Translation(Vector(p0)) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4(), d.length
+
+
+def tube(part, p0, p1, radius, color, segs=6, radius_end=None, mat=MAT_PAINT, caps=(False, False),
+         xf=None):
+    """Round bar from p0 to p1 (legs, masts, pipes). color may be a (start, end) pair.
+    caps closes the start and the end."""
+    place, length = _aim(p0, p1)
+    if xf is not None:
+        place = xf @ place
+    r1 = radius if radius_end is None else radius_end
+    pair = isinstance(color, tuple) and len(color) == 2 and not isinstance(color[0], float)
+    c0, c1 = color if pair else (color, color)
+    pts, rows = [(radius, 0.0), (r1, length)], [(c0, c1)]
+    if caps[0]:
+        pts.insert(0, (0.0, 0.0))
+        rows.insert(0, c0)
+    if caps[1]:
+        pts.append((0.0, length))
+        rows.append(c1)
+    part.lathe(pts, rows, segs=segs, mat=mat, xf=place, sharp=tuple(range(len(pts))))
+
+
+def bar(part, p0, p1, width, depth, color, mat=MAT_PAINT, bevel=0.0, xf=None):
+    """Square bar from p0 to p1. For a level bar, width is its thickness seen from above
+    and depth its height."""
+    place, length = _aim(p0, p1)
+    if xf is not None:
+        place = xf @ place
+    part.box((width, depth, length), (0.0, 0.0, length * 0.5), color, bevel=bevel, mat=mat, xf=place)
+
+
+def wall(az_deg):
+    """Matrix for drawing on an upright wall whose outside looks along azimuth az_deg:
+    local x runs to the right and local y up as a viewer in front of the wall sees them,
+    local z points out of the wall."""
+    return rot_z(az_deg + 90.0) @ rot_x(90.0)
+
+
+def frame_walls(part, hx, hy, thick, z0, z1, outer, top, inner, xf=None):
+    """Rectangular collar (parapet, bin rim): outer faces, a flat top ring, inner faces."""
+    out = [(hx, -hy), (hx, hy), (-hx, hy), (-hx, -hy)]
+    ins = [(hx - thick, -hy + thick), (hx - thick, hy - thick), (-hx + thick, hy - thick),
+           (-hx + thick, -hy + thick)]
+    for i in range(4):
+        j = (i + 1) % 4
+        mid = Vector(((out[i][0] + out[j][0]) * 0.5, (out[i][1] + out[j][1]) * 0.5, 0.0))
+        face_to(part, [(out[i][0], out[i][1], z0), (out[j][0], out[j][1], z0),
+                       (out[j][0], out[j][1], z1), (out[i][0], out[i][1], z1)], mid, outer, xf=xf)
+        face_to(part, [(out[i][0], out[i][1], z1), (out[j][0], out[j][1], z1),
+                       (ins[j][0], ins[j][1], z1), (ins[i][0], ins[i][1], z1)], (0.0, 0.0, 1.0), top,
+                xf=xf)
+        face_to(part, [(ins[i][0], ins[i][1], z0), (ins[j][0], ins[j][1], z0),
+                       (ins[j][0], ins[j][1], z1), (ins[i][0], ins[i][1], z1)], -mid, inner, xf=xf)
+
+
+def flat_trefoil(part, place, radius, color, mat=MAT_PAINT, steps=3):
+    """Radiation emblem on a flat face (one blade points down, as on the store icon).
+    place maps local (x right, y up) onto the face, for example move(...) @ wall(az)."""
+    r_in = radius * 0.30
+    for centre in (30.0, 150.0, 270.0):
+        for i in range(steps):
+            a0 = math.radians(centre - 30.0 + 60.0 * i / steps)
+            a1 = math.radians(centre - 30.0 + 60.0 * (i + 1) / steps)
+            part.poly([(r_in * math.cos(a0), r_in * math.sin(a0), 0.0),
+                       (radius * math.cos(a0), radius * math.sin(a0), 0.0),
+                       (radius * math.cos(a1), radius * math.sin(a1), 0.0),
+                       (r_in * math.cos(a1), r_in * math.sin(a1), 0.0)], color, mat=mat, xf=place)
+    hub = radius * 0.19
+    part.poly([(hub * math.cos(math.tau * i / 6), hub * math.sin(math.tau * i / 6), 0.0)
+               for i in range(6)], color, mat=mat, xf=place)
 
 
 def slot_positions(cols, rows, spacing):
@@ -134,7 +249,12 @@ def deck(cols, rows):
 
 
 # The table build_assets.py looks for: file name (without folder) -> builder.
-# build_deck() works for every layout in data/art_layout.json; only 2x3 is built so far.
+# One deck per board layout of data/art_layout.json (the Grid Size upgrade walks through them).
 MODELS = {
     "deck_2x3": deck(2, 3),
+    "deck_2x4": deck(2, 4),
+    "deck_2x5": deck(2, 5),
+    "deck_3x4": deck(3, 4),
+    "deck_2x7": deck(2, 7),
+    "deck_4x4": deck(4, 4),
 }

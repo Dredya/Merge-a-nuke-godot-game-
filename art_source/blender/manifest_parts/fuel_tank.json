@@ -1,0 +1,38 @@
+{
+  "model": "fuel_tank",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/fuel_tank.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 336,
+    "draw_items": 2,
+    "size": [
+      1.52,
+      1.76,
+      1.52
+    ],
+    "bounds_min": [
+      -0.76,
+      0.0,
+      -0.76
+    ],
+    "bounds_max": [
+      0.76,
+      1.76,
+      0.76
+    ],
+    "radius": 0.76,
+    "nodes": {
+      "Body": {
+        "triangles": 336,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

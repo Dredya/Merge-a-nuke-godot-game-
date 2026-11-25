@@ -1,0 +1,37 @@
+{
+  "model": "crates",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/crates.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 204,
+    "draw_items": 1,
+    "size": [
+      1.2353,
+      0.79,
+      1.1353
+    ],
+    "bounds_min": [
+      -0.36,
+      0.0,
+      -0.36
+    ],
+    "bounds_max": [
+      0.8753,
+      0.79,
+      0.7753
+    ],
+    "radius": 0.9697,
+    "nodes": {
+      "Body": {
+        "triangles": 204,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

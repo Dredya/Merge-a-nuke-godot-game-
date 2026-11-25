@@ -1,0 +1,39 @@
+{
+  "model": "fence_post",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/fence_post.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 88,
+    "draw_items": 3,
+    "size": [
+      0.2,
+      2.1,
+      0.2
+    ],
+    "bounds_min": [
+      -0.1,
+      0.0,
+      -0.1
+    ],
+    "bounds_max": [
+      0.1,
+      2.1,
+      0.1
+    ],
+    "radius": 0.1414,
+    "nodes": {
+      "Body": {
+        "triangles": 88,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Metal",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

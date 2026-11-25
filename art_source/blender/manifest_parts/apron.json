@@ -1,0 +1,37 @@
+{
+  "model": "apron",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/apron.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 12,
+    "draw_items": 1,
+    "size": [
+      1.0,
+      0.12,
+      1.0
+    ],
+    "bounds_min": [
+      -0.5,
+      0.0,
+      -0.5
+    ],
+    "bounds_max": [
+      0.5,
+      0.12,
+      0.5
+    ],
+    "radius": 0.7071,
+    "nodes": {
+      "Body": {
+        "triangles": 12,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

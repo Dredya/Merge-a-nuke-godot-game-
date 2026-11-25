@@ -1,0 +1,39 @@
+{
+  "model": "tower",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/tower.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 344,
+    "draw_items": 3,
+    "size": [
+      1.7052,
+      3.9837,
+      1.7052
+    ],
+    "bounds_min": [
+      -0.8526,
+      -0.0037,
+      -0.8526
+    ],
+    "bounds_max": [
+      0.8526,
+      3.98,
+      0.8526
+    ],
+    "radius": 1.195,
+    "nodes": {
+      "Body": {
+        "triangles": 344,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

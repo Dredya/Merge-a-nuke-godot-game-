@@ -1,0 +1,88 @@
+{
+  "model": "deck_2x4",
+  "module": "env_base",
+  "entry": {
+    "file": "base/deck_2x4.glb",
+    "kind": "deck",
+    "module": "env_base",
+    "triangles": 1826,
+    "draw_items": 2,
+    "size": [
+      7.22,
+      2.028,
+      12.32
+    ],
+    "bounds_min": [
+      -3.61,
+      -1.84,
+      -6.16
+    ],
+    "bounds_max": [
+      3.61,
+      0.188,
+      6.16
+    ],
+    "radius": 6.8473,
+    "cols": 2,
+    "rows": 4,
+    "slot_spacing": 2.55,
+    "pad_top_y": 0.16,
+    "slab": [
+      7.1,
+      1.84,
+      12.2
+    ],
+    "nodes": {
+      "Body": {
+        "triangles": 1826,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Slot0": [
+        -1.275,
+        0.16,
+        -3.825
+      ],
+      "Mk_Slot1": [
+        1.275,
+        0.16,
+        -3.825
+      ],
+      "Mk_Slot2": [
+        -1.275,
+        0.16,
+        -1.275
+      ],
+      "Mk_Slot3": [
+        1.275,
+        0.16,
+        -1.275
+      ],
+      "Mk_Slot4": [
+        -1.275,
+        0.16,
+        1.275
+      ],
+      "Mk_Slot5": [
+        1.275,
+        0.16,
+        1.275
+      ],
+      "Mk_Slot6": [
+        -1.275,
+        0.16,
+        3.825
+      ],
+      "Mk_Slot7": [
+        1.275,
+        0.16,
+        3.825
+      ]
+    },
+    "moving_parts": []
+  }
+}

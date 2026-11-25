@@ -1,0 +1,37 @@
+{
+  "model": "dune",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/dune.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 20,
+    "draw_items": 1,
+    "size": [
+      1.7889,
+      2.0,
+      1.7013
+    ],
+    "bounds_min": [
+      -0.8944,
+      -1.0,
+      -0.8506
+    ],
+    "bounds_max": [
+      0.8944,
+      1.0,
+      0.8506
+    ],
+    "radius": 0.8944,
+    "nodes": {
+      "Body": {
+        "triangles": 20,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

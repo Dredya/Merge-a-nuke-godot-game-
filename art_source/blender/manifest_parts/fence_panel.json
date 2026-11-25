@@ -1,0 +1,38 @@
+{
+  "model": "fence_panel",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/fence_panel.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 56,
+    "draw_items": 2,
+    "size": [
+      1.024,
+      1.47,
+      0.07
+    ],
+    "bounds_min": [
+      -0.512,
+      0.015,
+      -0.035
+    ],
+    "bounds_max": [
+      0.512,
+      1.485,
+      0.035
+    ],
+    "radius": 0.512,
+    "nodes": {
+      "Body": {
+        "triangles": 56,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

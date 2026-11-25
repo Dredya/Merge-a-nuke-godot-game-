@@ -1,0 +1,39 @@
+{
+  "model": "antenna",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/antenna.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 156,
+    "draw_items": 3,
+    "size": [
+      1.8,
+      3.2678,
+      0.6683
+    ],
+    "bounds_min": [
+      -0.9,
+      0.0,
+      -0.2
+    ],
+    "bounds_max": [
+      0.9,
+      3.2678,
+      0.4683
+    ],
+    "radius": 0.9199,
+    "nodes": {
+      "Body": {
+        "triangles": 156,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Metal",
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "model": "sign",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/sign.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 98,
+    "draw_items": 2,
+    "size": [
+      1.46,
+      1.83,
+      0.09
+    ],
+    "bounds_min": [
+      -0.73,
+      0.0,
+      -0.045
+    ],
+    "bounds_max": [
+      0.73,
+      1.83,
+      0.045
+    ],
+    "radius": 0.7302,
+    "nodes": {
+      "Body": {
+        "triangles": 98,
+        "surfaces": [
+          "MN_Metal",
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

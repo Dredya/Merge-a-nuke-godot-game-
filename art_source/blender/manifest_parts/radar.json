@@ -1,0 +1,60 @@
+{
+  "model": "radar",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/radar.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 304,
+    "draw_items": 3,
+    "size": [
+      2.1729,
+      3.0087,
+      2.1729
+    ],
+    "bounds_min": [
+      -1.0865,
+      0.0,
+      -1.0865
+    ],
+    "bounds_max": [
+      1.0865,
+      3.0087,
+      1.0865
+    ],
+    "radius": 1.1,
+    "nodes": {
+      "Body": {
+        "triangles": 172,
+        "surfaces": [
+          "MN_Paint",
+          "MN_Glow"
+        ]
+      },
+      "Spin_Dish": {
+        "triangles": 132,
+        "surfaces": [
+          "MN_Metal"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": [
+      {
+        "node": "Spin_Dish",
+        "kind": "spin",
+        "axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "speed": 0.8,
+        "pivot": [
+          0,
+          2.25,
+          0
+        ]
+      }
+    ]
+  }
+}

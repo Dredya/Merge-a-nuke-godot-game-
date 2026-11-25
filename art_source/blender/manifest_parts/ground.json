@@ -1,0 +1,37 @@
+{
+  "model": "ground",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/ground.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 264,
+    "draw_items": 1,
+    "size": [
+      40.0,
+      1.83,
+      40.0
+    ],
+    "bounds_min": [
+      -20.0,
+      -1.8,
+      -20.0
+    ],
+    "bounds_max": [
+      20.0,
+      0.03,
+      20.0
+    ],
+    "radius": 20.0,
+    "nodes": {
+      "Body": {
+        "triangles": 264,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

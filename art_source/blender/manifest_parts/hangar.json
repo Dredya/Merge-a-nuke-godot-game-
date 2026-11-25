@@ -1,0 +1,37 @@
+{
+  "model": "hangar",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/hangar.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 462,
+    "draw_items": 1,
+    "size": [
+      6.6,
+      2.9898,
+      3.6698
+    ],
+    "bounds_min": [
+      -3.3,
+      0.0,
+      -1.8349
+    ],
+    "bounds_max": [
+      3.3,
+      2.9898,
+      1.8349
+    ],
+    "radius": 3.7495,
+    "nodes": {
+      "Body": {
+        "triangles": 462,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

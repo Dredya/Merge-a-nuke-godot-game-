@@ -1,0 +1,37 @@
+{
+  "model": "sandbags",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/sandbags.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 308,
+    "draw_items": 1,
+    "size": [
+      1.1,
+      0.55,
+      1.8
+    ],
+    "bounds_min": [
+      -0.55,
+      0.0,
+      -0.21
+    ],
+    "bounds_max": [
+      0.55,
+      0.55,
+      1.59
+    ],
+    "radius": 1.6525,
+    "nodes": {
+      "Body": {
+        "triangles": 308,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      }
+    },
+    "markers": {},
+    "moving_parts": []
+  }
+}

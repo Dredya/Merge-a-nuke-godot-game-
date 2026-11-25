@@ -1,0 +1,59 @@
+{
+  "model": "sell_bin",
+  "module": "env_base_props",
+  "entry": {
+    "file": "base/sell_bin.glb",
+    "kind": "prop",
+    "module": "env_base_props",
+    "triangles": 244,
+    "draw_items": 2,
+    "size": [
+      1.7,
+      1.272,
+      1.4209
+    ],
+    "bounds_min": [
+      -0.85,
+      0.02,
+      -0.7249
+    ],
+    "bounds_max": [
+      0.85,
+      1.292,
+      0.696
+    ],
+    "radius": 1.0982,
+    "nodes": {
+      "Body": {
+        "triangles": 168,
+        "surfaces": [
+          "MN_Paint"
+        ]
+      },
+      "Pulse_SellMark": {
+        "triangles": 76,
+        "surfaces": [
+          "MN_Glow"
+        ]
+      }
+    },
+    "markers": {
+      "Mk_Label": [
+        0,
+        1.9,
+        0
+      ]
+    },
+    "moving_parts": [
+      {
+        "node": "Pulse_SellMark",
+        "kind": "pulse",
+        "pivot": [
+          0,
+          0.56,
+          0.64
+        ]
+      }
+    ]
+  }
+}

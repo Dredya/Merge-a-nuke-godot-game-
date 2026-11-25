@@ -110,7 +110,9 @@ func _run() -> void:
 	world.set_sell_highlight(true)
 	world.set_sell_highlight(false)
 	_check(
-		mark != null and (mark.material_override as StandardMaterial3D).emission_enabled and mark.material_overlay == null,
+		# The code-built mark glows by emission; the Blender coin is on the shared glow material.
+		mark != null and mark.material_overlay == null and (mark.material_override == null
+			or (mark.material_override as StandardMaterial3D).emission_enabled),
 		"sell bin: highlight leaves the $ mark's own glow on"
 	)
 
