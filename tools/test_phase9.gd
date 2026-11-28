@@ -241,9 +241,7 @@ func _prepare_base() -> void:
 		var popup := _base.get(popup_name) as Control
 		if popup != null:
 			popup.visible = false
-	var auto_timer := _base.get("_auto_timer") as Timer
-	if auto_timer != null:
-		auto_timer.stop()
+	GameState.spawn_enabled = false
 	for i in range(GameState.slot_count):
 		GameState.slots[i] = 0
 	GameState.cash = 1000.0
@@ -289,7 +287,7 @@ func _test_base_ui() -> void:
 		GameState.slots[i] = 0
 	_base.call("_refresh_all_slots")
 	await get_tree().process_frame
-	_base.call("_on_auto_spawn")
+	GameState.spawn_next()
 	await get_tree().process_frame
 	_check(GameState.slots[0] == 1, "base: free spawn places a tier 1 bomb")
 

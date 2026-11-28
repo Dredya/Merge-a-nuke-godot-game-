@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_offline()
 	_test_prestige()
 	_test_revenge()
+	_test_spawner()
 	if _failures == 0:
 		print("LOGIC TEST: PASS")
 		get_tree().quit(0)
@@ -127,6 +128,36 @@ func _test_revenge() -> void:
 			emptied = emptied or float(target.get("cash", 0.0)) < 1.0
 	_check(revenge == RaidService.MAX_REVENGE_TARGETS and not emptied, "raid: refresh keeps the last 5 revenge targets that still hold loot")
 	_check(GameState.get_tier(1).tier == 1 and GameState.get_tier(100).tier == 100 and GameState.get_tier(0) == null, "tiers: index lookup returns the right tier")
+
+
+func _test_spawner() -> void:
+	var saved := GameState.slots.duplicate()
+	var wait := Economy.spawn_wait()
+	for i in range(GameState.slot_count):
+		GameState.slots[i] = 0
+	GameState.spawn_elapsed = 0.0
+	# Live timer: runs without any screen, one bomb per spawn_wait().
+	GameState._process(wait * 0.5)
+	_check(GameState.empty_slot_count() == GameState.slot_count, "spawn: nothing before the wait is over")
+	GameState._process(wait * 0.5)
+	_check(GameState.slots[0] == GameState.free_spawn_tier(), "spawn: the timer places a bomb with no Base screen")
+	# A busy board (drag/merge) delays the bomb instead of skipping it.
+	GameState.spawn_gate = func() -> bool: return true
+	GameState._process(wait * 3.0)
+	_check(GameState.slots[1] == 0, "spawn: waits while the board is busy")
+	GameState.spawn_gate = Callable()
+	GameState._process(0.01)
+	_check(GameState.slots[1] > 0, "spawn: the delayed bomb lands once the board is free")
+	# Offline catch-up: one bomb per wait away, up to the empty slots.
+	for i in range(GameState.slot_count):
+		GameState.slots[i] = 0
+	GameState.spawn_elapsed = 0.0
+	_check(GameState.catch_up_spawns(wait * 2.5) == 2, "spawn: 2.5 waits offline give 2 bombs")
+	_check(absf(GameState.spawn_elapsed - wait * 0.5) < 1.0e-6, "spawn: the offline remainder carries into the timer")
+	GameState.catch_up_spawns(wait * 1000.0)
+	_check(GameState.empty_slot_count() == 0 and GameState.spawn_elapsed == 0.0, "spawn: a long absence fills the board, no more")
+	for i in range(saved.size()):
+		GameState.slots[i] = saved[i]
 
 
 func _check(condition: bool, label: String) -> void:

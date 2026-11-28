@@ -6,6 +6,8 @@ extends Node
 signal cash_changed(new_cash: float)
 signal slots_changed
 signal slot_count_changed
+## A free spawn landed in `index` (live timer or offline catch-up).
+signal bomb_spawned(index: int, tier: int)
 
 const TIER_DATA_PATH := "res://data/nuke_tiers.json"
 ## Starting board size (2x3) before any Grid Size upgrades.
@@ -31,6 +33,16 @@ var mission_last_reset_date: String = ""
 var tutorial_completed: bool = false
 # Prestige progression (persists across resets of run progress).
 var prestige_level: int = 0
+# Free bomb spawner. It lives here (an autoload) so bombs keep arriving on every
+# screen, not only while the Base screen exists.
+## Seconds counted toward the next free bomb.
+var spawn_elapsed: float = 0.0
+## Tests turn the spawner off so it cannot change the board under them.
+var spawn_enabled: bool = true
+## Set by the Base screen: returns true while a drag or merge animation owns the
+## board. A bomb that comes due meanwhile waits and lands as soon as it is free.
+## A Callable (not a flag) so it is read live and goes invalid with the screen.
+var spawn_gate: Callable
 
 
 func _ready() -> void:
@@ -112,6 +124,7 @@ func reset_run(keep_prestige: bool) -> void:
 	for i in range(BASE_SLOTS):
 		slots[i] = 0
 	highest_tier_reached = 0
+	spawn_elapsed = 0.0
 	lock_until = 0.0
 	lock_cooldown_until = 0.0
 	mission_progress.clear()
@@ -148,6 +161,50 @@ func empty_slot_count() -> int:
 		if t <= 0:
 			count += 1
 	return count
+
+
+func _process(delta: float) -> void:
+	if not spawn_enabled:
+		return
+	if empty_slot_count() <= 0:
+		# Full board: the timer waits at zero and starts once a slot frees up.
+		spawn_elapsed = 0.0
+		return
+	var wait := Economy.spawn_wait()
+	spawn_elapsed = minf(spawn_elapsed + delta, wait)
+	if spawn_elapsed >= wait and not (spawn_gate.is_valid() and spawn_gate.call()):
+		spawn_elapsed = 0.0
+		spawn_next()
+
+
+## Tier of a free spawn: the Spawn Tier upgrade raises it, capped at 99 so tier
+## 100 stays a merge reward.
+func free_spawn_tier() -> int:
+	return clampi(1 + Economy.spawn_tier_level, 1, 99)
+
+
+## Places one free bomb in the first empty slot; returns its index or -1.
+func spawn_next() -> int:
+	var tier := free_spawn_tier()
+	var index := spawn_free(tier)
+	if index >= 0:
+		bomb_spawned.emit(index, tier)
+	return index
+
+
+## Offline catch-up: the bombs that would have spawned during `seconds` away,
+## up to the empty slots. The remainder carries into the live timer.
+func catch_up_spawns(seconds: float) -> int:
+	if seconds <= 0.0:
+		return 0
+	var wait := Economy.spawn_wait()
+	var total := spawn_elapsed + seconds
+	var due := int(floor(total / wait))
+	var placed := 0
+	while placed < due and spawn_next() >= 0:
+		placed += 1
+	spawn_elapsed = fmod(total, wait) if empty_slot_count() > 0 else 0.0
+	return placed
 
 
 func spawn_free(tier_number: int = 1) -> int:

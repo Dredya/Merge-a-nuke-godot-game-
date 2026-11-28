@@ -65,10 +65,8 @@ var _drag_tier: int = 0
 var _drag_offset: Vector2 = Vector2.ZERO
 var _drag_start_local: Vector2 = Vector2.ZERO
 var _drag_moved: bool = false
-var _suppress_slot_refresh: bool = false
 var _selected_slot: int = -1
 
-var _auto_timer: Timer
 var _ui_timer: Timer
 var _ad_timer: Timer
 var _income_pool: Array[Label3D] = []
@@ -156,11 +154,9 @@ func _ready() -> void:
 	AdService.rewarded_finished.connect(_on_rewarded_finished)
 	EventManager.event_changed.connect(func(_event): _update_event_banner())
 
-	_auto_timer = Timer.new()
-	_auto_timer.wait_time = Economy.spawn_wait()
-	_auto_timer.autostart = true
-	_auto_timer.timeout.connect(_on_auto_spawn)
-	add_child(_auto_timer)
+	# The spawner itself runs in GameState so it keeps going on other screens.
+	GameState.bomb_spawned.connect(_on_bomb_spawned)
+	GameState.spawn_gate = func() -> bool: return _is_dragging or _is_animating
 
 	_ui_timer = Timer.new()
 	_ui_timer.wait_time = 0.2
@@ -247,6 +243,7 @@ func _move_to_shell_overlay() -> void:
 
 
 func _exit_tree() -> void:
+	GameState.spawn_gate = Callable()
 	for node in _overlay_nodes:
 		if is_instance_valid(node):
 			node.queue_free()
@@ -390,10 +387,28 @@ func _board_copy() -> Array[int]:
 
 
 func _on_slots_changed() -> void:
-	if _suppress_slot_refresh or _is_dragging or _is_animating:
+	if _is_dragging or _is_animating:
 		return
-	_refresh_all_slots()
+	_sync_changed_slots()
 	_update_hud()
+
+
+## Rebuilds only the slots whose tier changed, so a free spawn elsewhere on the
+## board does not restart every other bomb's bob and glow.
+func _sync_changed_slots() -> void:
+	if slot_bombs.size() != GameState.slot_count:
+		_refresh_all_slots()
+		return
+	for i in range(GameState.slot_count):
+		var tier := GameState.slots[i]
+		if tier == slot_tiers[i] and (tier > 0) == (slot_bombs[i] != null):
+			continue
+		if slot_bombs[i] != null:
+			slot_bombs[i].queue_free()
+			slot_bombs[i] = null
+		slot_tiers[i] = tier
+		if tier > 0:
+			_create_bomb(i, tier, false)
 
 
 func _on_slot_count_changed() -> void:
@@ -1077,8 +1092,8 @@ func _update_hud() -> void:
 		free_progress.value = 100.0
 		free_seconds.text = "FULL"
 	else:
-		var wait := maxf(_auto_timer.wait_time, 0.01)
-		var left := clampf(_auto_timer.time_left, 0.0, wait)
+		var wait := maxf(Economy.spawn_wait(), 0.01)
+		var left := clampf(wait - GameState.spawn_elapsed, 0.0, wait)
 		free_progress.value = (1.0 - left / wait) * 100.0
 		free_seconds.text = "%ds" % int(ceil(left))
 
@@ -1456,16 +1471,14 @@ func _on_claim_daily() -> void:
 
 # --- Auto spawn -------------------------------------------------------------
 
-func _on_auto_spawn() -> void:
-	if _is_dragging or _is_animating:
+## GameState placed a free bomb; slots_changed already built it, so pop it in.
+func _on_bomb_spawned(index: int, tier: int) -> void:
+	if index < 0 or index >= slot_bombs.size():
 		return
-	if tutorial_popup.visible or daily_popup.visible or offline_popup.visible:
+	var bomb := slot_bombs[index]
+	if bomb == null or slot_tiers[index] != tier:
 		return
-	_suppress_slot_refresh = true
-	# Spawn Tier upgrade raises free-spawn tier; cap at 99 so tier 100 stays a merge reward.
-	var spawn_tier := clampi(1 + Economy.spawn_tier_level, 1, 99)
-	var index := GameState.spawn_free(spawn_tier)
-	_suppress_slot_refresh = false
-	if index >= 0:
-		_create_bomb(index, spawn_tier, true)
-		_update_hud()
+	bomb.scale = Vector3(0.2, 0.2, 0.2)
+	var tween := create_tween()
+	tween.tween_property(bomb, "scale", Vector3(1.12, 1.12, 1.12), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(bomb, "scale", Vector3.ONE, 0.10)

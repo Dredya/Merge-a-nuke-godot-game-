@@ -85,7 +85,7 @@ func _run() -> void:
 	_check(GameState.slots[0] == 100 and GameState.slots[1] == 100, "max tier: 100 + 100 stays 100")
 
 	# 6. Tap-to-select + SELL button: the selected bomb is cashed in.
-	(_base.get("_auto_timer") as Timer).stop()
+	GameState.spawn_enabled = false
 	for i in range(GameState.slot_count):
 		GameState.slots[i] = 0
 	GameState.slots[0] = 4

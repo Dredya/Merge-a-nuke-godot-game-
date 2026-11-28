@@ -197,12 +197,20 @@ func load_save() -> void:
 	if last_time > 0.0:
 		_last_save_time = last_time
 		_accrue_offline(last_time)
+		_catch_up_spawns(last_time)
 
 
 func _handle_resume() -> void:
 	if _last_save_time > 0.0:
 		_accrue_offline(_last_save_time)
+		_catch_up_spawns(_last_save_time)
 	_last_save_time = Time.get_unix_time_from_system()
+
+
+## Free bombs keep spawning while the game is closed or in the background.
+## Uncapped by the offline-cap upgrade: the empty slots are the only limit.
+func _catch_up_spawns(since: float) -> void:
+	GameState.catch_up_spawns(maxf(Time.get_unix_time_from_system() - since, 0.0))
 
 
 ## Adds the earnings since `since` to the unclaimed amount. Each absence is capped
