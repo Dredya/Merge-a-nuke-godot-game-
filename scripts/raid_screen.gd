@@ -1,11 +1,18 @@
-extends Control
+﻿extends Control
 
 ## Raid screen (Figma 10 and 11b): the 3D raid diorama in a frame, the ENEMY BASES and
-## REVENGE sections (avatar, what the player gets, LAUNCH / WAIT / LOCKED), the launch
-## animation and the RAID SUCCESS pop-up.
+## REVENGE sections (avatar, what the player gets, LAUNCH / WAIT / LOCKED), the RAID
+## SUCCESS pop-up, and the full-screen raid view where the launch animation plays.
 
-## Raid world height on the 1080 canvas (layout.sub-screen.raid-world-height).
-const WORLD_HEIGHT := 396.0
+## Preview diorama height on the 1080 canvas.
+const WORLD_HEIGHT := 560.0
+## Launch site and target size: the preview, and the full-screen raid view.
+const PREVIEW_SITES := 1.25
+const VIEW_SITES := 1.45
+## Full-screen camera: a smaller yaw than the preview's 45 stacks the launch site
+## (bottom left) and the target (top right) so they fill a tall screen.
+const VIEW_YAW := -38.0
+const VIEW_PITCH := -38.0
 
 var world: RaidWorld
 var result_popup: Control
@@ -13,9 +20,12 @@ var _result_amount: Label
 var _result_name: Label
 var _result_avatar: PanelContainer
 var _refs: Dictionary
-var _world_clip: Control
-var _world_view: SubViewportContainer
-var _sub_viewport: SubViewport
+## The preview diorama: {"clip", "viewport", "world", "yaw", "pitch"}.
+var _preview: Dictionary
+## The full-screen raid view while a raid plays (null otherwise) and its diorama.
+var _view: Control
+var _view_world: Dictionary
+var _view_status: Label
 var _enemies: Dictionary
 var _revenge: Dictionary
 var _raiding: bool = false
@@ -51,43 +61,59 @@ func _build_world(column: VBoxContainer) -> void:
 	frame.custom_minimum_size.y = WORLD_HEIGHT
 	column.add_child(frame)
 	column.move_child(frame, 1)
-	_world_clip = Control.new()
-	_world_clip.clip_contents = true
-	_world_clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_world_clip.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.add_child(_world_clip)
-	_world_view = SubViewportContainer.new()
-	_world_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_world_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world_clip.add_child(_world_view)
-	_sub_viewport = SubViewport.new()
-	_sub_viewport.own_world_3d = true
-	_sub_viewport.handle_input_locally = false
-	_sub_viewport.size = Vector2i(2, 2)
-	_sub_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_world_view.add_child(_sub_viewport)
-	world = RaidWorld.new()
-	world.name = "RaidWorld"
-	_sub_viewport.add_child(world)
-	world.setup(AudioManager.is_low_quality(), GameState.highest_tier_reached)
-	_world_clip.resized.connect(_sync_viewport_size)
-	get_viewport().size_changed.connect(_sync_viewport_size)
-	_sync_viewport_size.call_deferred()
+	_preview = _make_world(frame, PREVIEW_SITES, 45.0, -32.0)
+	world = _preview["world"] as RaidWorld
 
 
-func _sync_viewport_size() -> void:
-	if _sub_viewport == null:
+## A clipped SubViewport with its own RaidWorld, filling `parent`.
+func _make_world(parent: Control, sites: float, yaw: float, pitch: float) -> Dictionary:
+	var clip := Control.new()
+	clip.clip_contents = true
+	clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clip.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(clip)
+	if not (parent is Container):
+		clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var view := SubViewportContainer.new()
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip.add_child(view)
+	var sub := SubViewport.new()
+	sub.own_world_3d = true
+	sub.handle_input_locally = false
+	sub.size = Vector2i(2, 2)
+	sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	view.add_child(sub)
+	var raid_world := RaidWorld.new()
+	raid_world.name = "RaidWorld"
+	sub.add_child(raid_world)
+	raid_world.setup(AudioManager.is_low_quality(), GameState.highest_tier_reached, sites)
+	var entry := {"clip": clip, "viewport": sub, "world": raid_world, "yaw": yaw, "pitch": pitch}
+	# A lambda, not bind(): bound copies of one method count as the same callable.
+	var sync := func() -> void: _sync_world(entry)
+	entry["sync"] = sync
+	clip.resized.connect(sync)
+	get_viewport().size_changed.connect(sync)
+	sync.call_deferred()
+	return entry
+
+
+func _sync_world(entry: Dictionary) -> void:
+	var clip := entry["clip"] as Control
+	if not is_instance_valid(clip):
 		return
+	var sub := entry["viewport"] as SubViewport
 	# Driven from the clip wrapper: a SubViewportContainer's minimum size follows its
 	# SubViewport, so reading the container would lock the view at its first size.
-	var target := Vector2i(maxi(2, int(_world_clip.size.x)), maxi(2, int(_world_clip.size.y)))
-	if _sub_viewport.size != target:
-		_sub_viewport.size = target
+	var target := Vector2i(maxi(2, int(clip.size.x)), maxi(2, int(clip.size.y)))
+	if sub.size != target:
+		sub.size = target
 	# Layout units are 1080 wide (canvas_items stretch); render 3D at real screen pixels.
-	_sub_viewport.scaling_3d_scale = clampf(
+	sub.scaling_3d_scale = clampf(
 		float(DisplayServer.window_get_size().x) / get_viewport().get_visible_rect().size.x, 0.5, 1.0
 	) * (0.75 if AudioManager.is_low_quality() else 1.0)
-	world.fit_camera(target)
+	(entry["world"] as RaidWorld).fit_camera(target, float(entry["yaw"]), float(entry["pitch"]))
 
 
 func _tick() -> void:
@@ -179,8 +205,14 @@ func _on_launch(target: Dictionary) -> void:
 	for button in _launch_buttons:
 		button.disabled = true
 	var stolen := maxf(float(target.get("cash", 0.0)) * RaidService.STEAL_FRACTION, 1.0)
+	var raid_world := open_raid_view(target)
+	# Two frames so the view has its size and the camera is fitted before the flight.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	AudioManager.play_sfx("raid")
-	await world.launch()
+	await raid_world.launch()
+	if is_instance_valid(_view_status):
+		_view_status.text = "DIRECT HIT!"
 	GameState.add_cash(stolen)
 	MissionManager.on_raid()
 	# Consume the loot and start a short cooldown.
@@ -194,6 +226,96 @@ func _on_launch(target: Dictionary) -> void:
 	_refresh_targets()
 
 
+# --- Full-screen raid view ------------------------------------------------------
+
+## Opens the raid view over the whole screen (nav included) for `target` and returns
+## its world; the launch animation plays there. Closed with the result pop-up.
+func open_raid_view(target: Dictionary) -> RaidWorld:
+	_close_raid_view()
+	var overlay := _overlay()
+	_view = Control.new()
+	_view.name = "RaidView"
+	_view.mouse_filter = Control.MOUSE_FILTER_STOP
+	(overlay if overlay != null else self).add_child(_view)
+	_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop := ColorRect.new()
+	backdrop.color = UiKit.color(&"ink")
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_view.add_child(backdrop)
+	_view_world = _make_world(_view, VIEW_SITES, VIEW_YAW, VIEW_PITCH)
+
+	# Header: who is being raided, under the status bar inset.
+	var gap := UiKit.num(&"space_5")
+	var top := MarginContainer.new()
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.add_theme_constant_override("margin_left", gap)
+	top.add_theme_constant_override("margin_right", gap)
+	top.add_theme_constant_override("margin_top", _safe_top() + gap)
+	_view.add_child(top)
+	var header := PanelContainer.new()
+	header.theme_type_variation = &"PanelSection"
+	top.add_child(header)
+	var who := UiKit.hbox(UiKit.num(&"space_4"))
+	header.add_child(who)
+	var look := _look(target)
+	who.add_child(UiKit.avatar(look[0], look[1]))
+	var names := UiKit.vbox(-6)
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	who.add_child(names)
+	names.add_child(UiKit.label("RAIDING", &"LockedLabel"))
+	names.add_child(UiKit.label(str(target.get("name", "Base")), &"WhiteLabel"))
+
+	# Status ribbon near the bottom: LAUNCHING... then DIRECT HIT!
+	var bottom := MarginContainer.new()
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.add_theme_constant_override("margin_bottom", _safe_bottom() + gap * 2)
+	_view.add_child(bottom)
+	var ribbon := PanelContainer.new()
+	ribbon.theme_type_variation = &"PanelRibbon"
+	ribbon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	bottom.add_child(ribbon)
+	_view_status = UiKit.label("LAUNCHING...", &"TitleLabel")
+	ribbon.add_child(_view_status)
+
+	# The result pop-up shares the overlay and must stay above the view.
+	if result_popup.get_parent() == _view.get_parent():
+		result_popup.get_parent().move_child(result_popup, -1)
+	# The covered preview stops rendering while the view is up.
+	(_preview["viewport"] as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
+	return _view_world["world"] as RaidWorld
+
+
+func _close_raid_view() -> void:
+	if is_instance_valid(_view):
+		_view.queue_free()
+	if _view_world.has("sync") and get_viewport().size_changed.is_connected(_view_world["sync"]):
+		get_viewport().size_changed.disconnect(_view_world["sync"])
+	_view = null
+	_view_world = {}
+	_view_status = null
+	if not _preview.is_empty():
+		(_preview["viewport"] as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+
+func _overlay() -> Control:
+	var main := find_parent("Main")
+	return main.get_node_or_null("Overlay") as Control if main != null else null
+
+
+## Safe-area insets in canvas units, from the shell (0 outside it).
+func _safe_top() -> int:
+	var main := find_parent("Main")
+	var safe := main.get("safe_area") as MarginContainer if main != null else null
+	return safe.get_theme_constant(&"margin_top") if safe != null else 0
+
+
+func _safe_bottom() -> int:
+	var main := find_parent("Main")
+	var nav := main.get("nav_margin") as MarginContainer if main != null else null
+	return nav.get_theme_constant(&"margin_bottom") if nav != null else 0
+
+
 # --- Result pop-up ---------------------------------------------------------------
 
 func _build_result_popup() -> void:
@@ -202,8 +324,7 @@ func _build_result_popup() -> void:
 	result_popup.visible = false
 	result_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# On the shell's Overlay, above the nav, so the dim covers the whole screen.
-	var main := find_parent("Main")
-	var overlay := main.get_node_or_null("Overlay") as Control if main != null else null
+	var overlay := _overlay()
 	(overlay if overlay != null else self).add_child(result_popup)
 	var dim := ColorRect.new()
 	dim.color = UiKit.color(&"dim")
@@ -266,8 +387,10 @@ func _exit_tree() -> void:
 	# The pop-up may live on the shell's Overlay: it leaves with this screen.
 	if is_instance_valid(result_popup) and result_popup.get_parent() != self:
 		result_popup.queue_free()
+	if is_instance_valid(_view) and _view.get_parent() != self:
+		_view.queue_free()
 
 
 func _close_result() -> void:
 	result_popup.visible = false
-	world.reset_raid()
+	_close_raid_view()

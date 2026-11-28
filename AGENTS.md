@@ -99,7 +99,10 @@ The art direction, pipeline and budgets in full: `art_source/blender/README.md`.
   price buttons, tags, switches, segmented controls and the confirm pop-up.
 - Raid: the diorama in a framed panel; ENEMY BASES (time to the next refresh) and REVENGE rows
   with avatar and emblem, what the player gets (20% of the loot), LAUNCH / WAIT / LOCKED;
-  the RAID SUCCESS pop-up.
+  LAUNCH opens the full-screen raid view (on the shell overlay, over the nav: RAIDING header,
+  the diorama with bigger sites and a corner-to-corner camera, LAUNCHING... / DIRECT HIT!
+  ribbon) where the missile flies; the RAID SUCCESS pop-up closes it. `RaidWorld.fit_camera`
+  frames the model bounds and the arc.
 - Upgrades: level, the effect now and after the next level, progress, price button or MAXED;
   PRESTIGE row with its confirm pop-up.
 - Shop: DAILY REWARD and MISSIONS (debug builds also show the stub BUY CASH section).

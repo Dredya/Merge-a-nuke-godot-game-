@@ -1,8 +1,9 @@
 class_name RaidWorld
 extends Node3D
 
-## Tiny 3D raid diorama from the Blender models in assets/models/raid: the player's launch
+## 3D raid diorama from the Blender models in assets/models/raid: the player's launch
 ## site, the dotted arc, and the target of the player's rank (village to galaxy).
+## Shown as the framed preview on the Raid screen and full screen while a raid plays.
 
 signal raid_complete
 
@@ -14,6 +15,9 @@ const ARC_END := Vector3(4.3, 1.6, -2.7)
 
 
 var low_quality: bool = false
+## Size of the launch site and the target (their spacing stays). The arc's ends,
+## the impact ring and the mushroom follow it.
+var site_scale: float = 1.0
 var camera: Camera3D
 var missile: Bomb
 var trail: CPUParticles3D
@@ -38,10 +42,21 @@ var _spinners: Array[Dictionary] = []
 var _progress: float = 0.0
 var _shake_time: float = 0.0
 var _rng := RandomNumberGenerator.new()
+## The arc for this site_scale (ARC_* are for scale 1).
+var _arc_start := ARC_START
+var _arc_control := ARC_CONTROL
+var _arc_end := ARC_END
+## World points the camera keeps in frame: model bounds and the arc.
+var _frame_points: PackedVector3Array = []
 
 
-func setup(quality_low: bool = false, highest_tier: int = 0) -> void:
+func setup(quality_low: bool = false, highest_tier: int = 0, sites: float = 1.0) -> void:
 	low_quality = quality_low
+	site_scale = sites
+	# The arc leaves the gantry top and lands on the target's top, both scaled.
+	_arc_start = PLAYER_POS + (ARC_START - PLAYER_POS) * site_scale
+	_arc_end = ENEMY_POS + (ARC_END - ENEMY_POS) * site_scale
+	_arc_control = ARC_CONTROL + Vector3(0.0, (site_scale - 1.0) * 2.0, 0.0)
 	target_index = _target_index_for(highest_tier)
 	player_tier = clampi(highest_tier, 1, GameState.MAX_TIER)
 	_rng.randomize()
@@ -78,7 +93,9 @@ func _build_ground() -> void:
 
 func _build_player_base() -> void:
 	var root := Node3D.new()
+	root.name = "PlayerSite"
 	root.position = PLAYER_POS
+	root.scale = Vector3.ONE * site_scale
 	add_child(root)
 	var launcher := Models.instance("raid/launcher")
 	if launcher != null:
@@ -89,6 +106,7 @@ func _build_enemy_base() -> void:
 	var root := Node3D.new()
 	root.name = "EnemyTarget"
 	root.position = ENEMY_POS
+	root.scale = Vector3.ONE * site_scale
 	add_child(root)
 	var model := _target_model()
 	if model != null:
@@ -114,7 +132,7 @@ func _target_model() -> Node3D:
 				_spinners.append({"node": node, "axis": Vector3(axis[0], axis[1], axis[2]).normalized(), "speed": float(part["speed"])})
 		# The ring and the mushroom start at the target's Mk_Fx (its ground).
 		var fx: Array = (info.get("markers", {}) as Dictionary).get("Mk_Fx", [0.0, impact_ring_y, 0.0])
-		impact_ring_y = float(fx[1])
+		impact_ring_y = float(fx[1]) * site_scale
 		return model
 	return null
 
@@ -206,7 +224,7 @@ func _build_camera() -> void:
 
 func _arc_point(t: float) -> Vector3:
 	var u := 1.0 - t
-	return u * u * ARC_START + 2.0 * u * t * ARC_CONTROL + t * t * ARC_END
+	return u * u * _arc_start + 2.0 * u * t * _arc_control + t * t * _arc_end
 
 
 func _arc_side(t: float) -> Vector3:
@@ -227,7 +245,7 @@ func launch() -> void:
 	await tween.finished
 	_set_exhaust(false)
 	missile.visible = false
-	_explode(ARC_END)
+	_explode(_arc_end)
 	await get_tree().create_timer(0.55).timeout
 	_launching = false
 	raid_complete.emit()
@@ -257,7 +275,7 @@ func _set_progress(value: float) -> void:
 		return
 	missile.position = _arc_point(value)
 	# The nose (+Y of every bomb) follows the path: the arc's tangent.
-	var heading := (1.0 - value) * (ARC_CONTROL - ARC_START) + value * (ARC_END - ARC_CONTROL)
+	var heading := (1.0 - value) * (_arc_control - _arc_start) + value * (_arc_end - _arc_control)
 	missile.quaternion = Quaternion(Vector3.UP, heading.normalized())
 	for i in range(_puffs.size()):
 		var t := value - 0.085 - 0.058 * float(i)
@@ -287,7 +305,7 @@ func _explode(pos: Vector3) -> void:
 	ring.scale = Vector3.ONE * 0.53
 	add_child(ring)
 	var ring_tween := create_tween()
-	ring_tween.tween_property(ring, "scale", Vector3.ONE * 5.7, 0.5)
+	ring_tween.tween_property(ring, "scale", Vector3.ONE * 5.7 * site_scale, 0.5)
 	ring_tween.parallel().tween_property(ring.material_override as StandardMaterial3D, "albedo_color:a", 0.0, 0.55)
 	ring_tween.finished.connect(func(): ring.queue_free())
 
@@ -297,7 +315,7 @@ func _explode(pos: Vector3) -> void:
 		cloud.scale = Vector3.ONE * 0.2
 		add_child(cloud)
 		var cloud_tween := create_tween()
-		cloud_tween.tween_property(cloud, "scale", Vector3.ONE * 1.4, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		cloud_tween.tween_property(cloud, "scale", Vector3.ONE * 1.4 * site_scale, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		cloud_tween.tween_interval(0.9)
 		cloud_tween.tween_property(cloud, "scale", Vector3.ZERO, 0.3).set_trans(Tween.TRANS_SINE)
 		cloud_tween.finished.connect(cloud.queue_free)
@@ -327,14 +345,49 @@ func _explode(pos: Vector3) -> void:
 		get_tree().create_timer(1.6).timeout.connect(particles.queue_free)
 
 
-func fit_camera(viewport_size: Vector2i) -> void:
+## Frames the launch site, the target and the arc as tightly as `margin` allows.
+## yaw 45 lays the two sites side by side (the wide preview); a smaller yaw stacks
+## them corner to corner, which fills a tall full-screen view.
+func fit_camera(viewport_size: Vector2i, yaw_deg: float = 45.0, pitch_deg: float = -32.0, margin: float = 1.1) -> void:
 	if camera == null:
 		return
+	if _frame_points.is_empty():
+		_collect_frame_points()
+	var basis := Basis.from_euler(Vector3(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), 0.0))
+	var right := basis.x
+	var up := basis.y
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in _frame_points:
+		var q := Vector2(p.dot(right), p.dot(up))
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var mid := (lo + hi) * 0.5
+	var extent := hi - lo
 	var aspect := float(viewport_size.x) / float(maxi(1, viewport_size.y))
-	var plot_w := 13.0
-	var plot_h := 10.0
-	var required_v := maxf(plot_h, plot_w / maxf(aspect, 0.01)) * 1.3
-	camera.size = clampf(required_v, 12.0, 20.0)
+	camera.rotation_degrees = Vector3(pitch_deg, yaw_deg, 0.0)
+	# Orthographic: the centre of the frame is placed on the view axis, well back.
+	camera.position = right * mid.x + up * mid.y + basis.z * 40.0
+	# Camera3D keeps the height: size is the visible height in world units.
+	camera.size = maxf(extent.y, extent.x / maxf(aspect, 0.01)) * margin
+
+
+func _collect_frame_points() -> void:
+	_frame_points.clear()
+	for root_name: String in ["PlayerSite", "EnemyTarget"]:
+		var root := get_node_or_null(root_name) as Node3D
+		if root == null:
+			continue
+		for node in root.find_children("*", "VisualInstance3D", true, false):
+			var visual := node as VisualInstance3D
+			var box := visual.global_transform * visual.get_aabb()
+			for k in range(8):
+				_frame_points.append(box.get_endpoint(k))
+	for k in range(11):
+		var p := _arc_point(float(k) / 10.0)
+		# Room for the missile body around the path.
+		_frame_points.append(p + Vector3.UP * 0.9)
+		_frame_points.append(p - Vector3.UP * 0.6)
 
 
 func _process(delta: float) -> void:

@@ -73,13 +73,19 @@ func _run() -> void:
 		if entry is Dictionary and str(entry.get("id", "")) == str(target.get("id", "")):
 			cooldown_ok = float(entry.get("cooldown_until", 0.0)) > Time.get_unix_time_from_system()
 	_check(cooldown_ok, "raid: target cooldown applied")
+	var view := raid.get("_view") as Control
+	_check(view != null and view.is_visible_in_tree(), "raid: the launch plays in the full-screen raid view")
+	var popup := raid.get("result_popup") as Control
+	_check(view != null and popup.get_index() > view.get_index(), "raid: the result pop-up sits above the raid view")
 
 	if DisplayServer.get_name() != "headless":
 		var image := get_viewport().get_texture().get_image()
 		if image != null:
 			image.save_png("user://step6_raid.png")
-		(raid.call("_close_result"))
-		await get_tree().create_timer(0.25).timeout
+	raid.call("_close_result")
+	await get_tree().create_timer(0.25).timeout
+	_check(raid.get("_view") == null and not is_instance_valid(view), "raid: TAKE THE LOOT closes the raid view")
+	if DisplayServer.get_name() != "headless":
 		var list_image := get_viewport().get_texture().get_image()
 		if list_image != null:
 			list_image.save_png("user://step6_raid_list.png")

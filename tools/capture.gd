@@ -93,7 +93,13 @@ func _process(_delta: float) -> bool:
 			base.call("_show_milestone", 25)
 	if _frames == 30 and _scenario in ["launch", "impact"]:
 		var raid := root.find_child("RaidScreen", true, false)
-		(raid.get("world") as Node).call("launch")
+		# The raid plays in the full-screen raid view, as LAUNCH opens it.
+		var target: Dictionary = {}
+		for entry in root.get_node("RaidService").call("get_targets"):
+			if entry is Dictionary and not bool(entry.get("locked", false)):
+				target = entry
+				break
+		(raid.call("open_raid_view", target) as Node).call("launch")
 		_launch_ms = Time.get_ticks_msec()
 	if _launch_ms > 0:
 		# The flight takes 1.2 s: mid-flight at 0.72 s, the mushroom near full size at 1.75 s.
